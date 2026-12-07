@@ -2,8 +2,10 @@ name: Update Garmin Dashboard
 
 on:
   schedule:
-    # Twice daily at 8:30am and 8:00pm Pacific (follows daylight saving automatically).
+    # Three times daily at 8:30am, 2:00pm and 8:00pm Pacific (follows daylight saving automatically).
     - cron: '30 8 * * *'    # 8:30am: captures overnight sleep/HRV/readiness
+      timezone: "America/Los_Angeles"
+    - cron: '0 14 * * *'    # 2:00pm: midday refresh
       timezone: "America/Los_Angeles"
     - cron: '0 20 * * *'    # 8:00pm: captures the day's workouts
       timezone: "America/Los_Angeles"

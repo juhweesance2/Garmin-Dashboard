@@ -844,7 +844,7 @@ const GROUP = { speed:{label:'Speed', c:'var(--speed)'}, strength:{label:'Streng
 const GROUP_COLORS = { stronger:'var(--strengthc)', lighter:'var(--endurance)', faster:'var(--speed)' };
 (DATA.progress.groups || []).forEach((g, i) => { GROUP[g.id] = { label: g.label, habits: g.habits, c: GROUP_COLORS[g.id] || ['var(--speed)','var(--strengthc)','var(--endurance)'][i % 3] }; });
 const GOAL_GROUPS = (DATA.progress.groups || []).map(g => g.id);
-const ST = { achieved:['good', ICON.star, 'Achieved'], ahead:['good', ICON.up, 'Ahead'], 'on-track':['good', ICON.check, 'On track'], behind:['warn', ICON.clock, 'Behind'], 'no-data':['neutral', ICON.flat, 'No data yet'], 'no-target':['neutral', ICON.flat, 'Set a target'], started:['neutral', ICON.clock, 'Just started'] };
+const ST = { achieved:['good', ICON.star, 'Achieved'], ahead:['good', ICON.up, 'Ahead'], 'on-track':['good', ICON.check, 'On track'], behind:['warn', ICON.clock, 'Behind'], 'no-data':['neutral', ICON.flat, 'No data yet'], 'no-target':['neutral', ICON.flat, 'Set a target'], started:['neutral', ICON.clock, 'Just started'], 'not-started':['neutral', ICON.clock, 'Starts ' + (DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon')] };
 const READ = { improving:['improving', ICON.up, 'Improving'], declining:['declining', ICON.down, 'Declining'], flat:['flat', ICON.flat, 'Steady'] };
 function unitStr(g){ return g.fmt === 'time' || g.fmt === 'pct' ? '' : g.unit === '/mi' ? '/mi' : g.unit; }
 

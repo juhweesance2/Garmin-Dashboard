@@ -226,19 +226,16 @@ def m_late_cadence(ctx, as_of, w=21):
 
 
 def m_pace_hr150(ctx, as_of, w=28, hr=150):
-    pts = [(a["avgHr"], run_pace(a)) for a in ctx.acts_in(*_win(as_of, w or 28), "run")
-           if not a.get("isRace") and a.get("avgHr") and run_pace(a) and (a.get("distanceM") or 0) >= 1.5 * M_PER_MI]
-    if len(pts) < 3:
-        return None
-    hrs = [p[0] for p in pts]
-    if not (min(hrs) - 6 <= hr <= max(hrs) + 6) or statistics.pstdev(hrs) < 2:
-        near = [p[1] for p in pts if abs(p[0] - hr) <= 4]
-        return mean(near)
-    mx, my = mean(hrs), mean([p[1] for p in pts])
-    b = sum((x - mx) * (y - my) for x, y in pts) / sum((x - mx) ** 2 for x in hrs)
-    b = min(b, 0.0)  # pace can't get slower as HR rises; noise guard
-    v = my + b * (hr - mx)
-    return v if 7 <= v <= 20 else None
+    """Average pace of steady runs whose average HR was within 5 bpm of 150.
+
+    A regression across all runs was tried and rejected: run-to-run noise (GPS,
+    wrist HR, walk breaks) gave a flat slope that read as 'already at 12:00'.
+    Needs at least 2 qualifying runs in the window, otherwise no value.
+    """
+    pts = [run_pace(a) for a in ctx.acts_in(*_win(as_of, w or 28), "run")
+           if not a.get("isRace") and a.get("avgHr") and abs(a["avgHr"] - hr) <= 5 and run_pace(a)
+           and (a.get("distanceM") or 0) >= 1.5 * M_PER_MI]
+    return mean(pts) if len(pts) >= 2 else None
 
 
 def m_z2_share(ctx, as_of, w=14):
@@ -412,6 +409,8 @@ def eval_goals(ctx, goals_cfg):
                 status = "on-track" if trend == "improving" else "behind"
             if just_started and status not in ("achieved",):
                 status = "started"
+        if start > ctx.today:
+            status, pct = "not-started", None  # don't grade a plan that hasn't begun
         out.append({
             "id": g.get("id") or g["metric"], "name": g.get("name") or label, "metric": g["metric"], "group": g.get("group") or group,
             "unit": unit, "fmt": fmt, "better": better, "suggested": bool(g.get("suggested")), "note": g.get("note"),

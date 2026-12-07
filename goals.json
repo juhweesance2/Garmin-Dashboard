@@ -21,7 +21,7 @@
      "note": "0.5–1 lb a week. Starting number is 172 lb (last known). Weigh in on waking each morning so Garmin records it."},
     {"id": "vo2", "group": "faster", "metric": "vo2max", "name": "VO2 max 43–44", "baseline": 42, "target": 43, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true},
     {"id": "pace150", "group": "faster", "metric": "pace_hr150", "name": "12:00/mi at HR 150", "baseline": 13.0, "target": 12.0, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true,
-     "note": "Pace you hold at a heart rate of 150, estimated from your runs in the last 4 weeks. Start is the plan's estimate of 13:00."},
+     "note": "Average pace of your runs averaging HR 145–155 in the last 4 weeks (needs 2+ such runs; your Monday Zone 2 runs will supply them). Start is the plan's estimate of 13:00."},
     {"id": "half", "group": "faster", "metric": "race_half", "name": "Half prediction 2:24–2:26", "baseline": 8917, "target": 8760, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true,
      "note": "Garmin's prediction (2:28:37 at the start). The 2:24–2:26 target is the plan's estimate."},
     {"id": "rhr", "group": "faster", "metric": "rhr", "name": "Resting HR 58 or lower", "baseline": 61, "target": 58, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true},

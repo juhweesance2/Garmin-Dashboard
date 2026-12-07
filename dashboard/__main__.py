@@ -57,6 +57,8 @@ def main():
 
     goals = load_json("goals.json", {"goals": []})
     plan = load_json("plan.json", {"days": {}})
+    if args.mock:
+        plan.pop("start", None)  # mock history is graded against the plan so the charts have something to show
     manual = load_json("manual_data.json", {})
 
     ctx = Ctx(days, acts, details, cache.fitness(), manual, plan, today)

@@ -305,6 +305,9 @@ def eval_goals(ctx, goals_cfg):
         prev = eval_metric(ctx, g["metric"], ctx.today - timedelta(days=28))
         trend = trend_read(current, prev, better, 0.03 if g["metric"] in LOOSE else 0.01)
         pct, status = None, "no-data"
+        just_started = baseline is None and current is not None
+        if just_started:
+            baseline = current  # first value we have: progress is measured from here
         if current is not None and target is None:
             status = "no-target"
         if current is not None and target is not None:
@@ -317,9 +320,16 @@ def eval_goals(ctx, goals_cfg):
                 status, pct = "achieved", 1.0
             elif by and start and by > start:
                 expected = max(0.0, min(1.0, (ctx.today - start).days / (by - start).days))
-                status = "ahead" if pct >= expected + 0.1 else ("on-track" if pct >= expected - 0.1 else "behind")
+                if pct >= expected + 0.1:
+                    status = "ahead"
+                elif pct < expected - 0.1 or (trend == "declining" and pct < expected):
+                    status = "behind"
+                else:
+                    status = "on-track"
             else:
                 status = "on-track" if trend == "improving" else "behind"
+            if just_started and status not in ("achieved",):
+                status = "started"
         out.append({
             "id": g.get("id") or g["metric"], "name": g.get("name") or label, "metric": g["metric"], "group": g.get("group") or group,
             "unit": unit, "fmt": fmt, "better": better, "suggested": bool(g.get("suggested")), "note": g.get("note"),
@@ -341,6 +351,9 @@ def rings(goals):
 
 
 def plan_for(ctx, d):
+    start = parse_date(ctx.plan.get("start"))
+    if start and d < start:
+        return []  # don't grade past weeks against a routine that didn't exist yet
     return (ctx.plan.get("days") or {}).get(DOW[d.weekday()], []) or []
 
 

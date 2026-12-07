@@ -1,14 +1,46 @@
 {
-  "_readme": "Your weekly routine. Each day lists sessions with cat = run | strength | walk | cycle | other. 'intensity': 'hard' marks quality days. The Training view checks each planned session against what Garmin recorded that day.",
+  "_readme": "Your weekly routine. Each day lists sessions with cat = run | strength | walk | cycle | other. 'intensity': 'hard' marks quality days. The Training view checks each planned session against what Garmin recorded that day. Days before 'start' aren't graded against this plan.",
   "suggested": true,
+  "start": "2026-12-07",
   "note": "Suggested from your runs since the race (Tue/Thu/Sat), with two strength days added. Edit to match your real routine.",
   "days": {
-    "mon": [{"cat": "strength", "title": "Strength · lower body", "detail": "Squat, Romanian deadlift, split squat, calf raises. 3–4 sets of 6–10."}],
-    "tue": [{"cat": "run", "title": "Easy run", "detail": "Conversational pace, 30–40 min. Focus on quick, light steps (cadence)."}],
+    "mon": [
+      {
+        "cat": "strength",
+        "title": "Strength · lower body",
+        "detail": "Squat, Romanian deadlift, split squat, calf raises. 3–4 sets of 6–10."
+      }
+    ],
+    "tue": [
+      {
+        "cat": "run",
+        "title": "Easy run",
+        "detail": "Conversational pace, 30–40 min. Focus on quick, light steps (cadence)."
+      }
+    ],
     "wed": [],
-    "thu": [{"cat": "run", "title": "Speed session", "intensity": "hard", "detail": "Warm up, then intervals (e.g. 6×400 m) or a 15–20 min tempo. Cool down."}],
-    "fri": [{"cat": "strength", "title": "Strength · upper + core", "detail": "Press, row, pull-up/pulldown, plank. 3–4 sets of 6–10."}],
-    "sat": [{"cat": "run", "title": "Long run", "detail": "Easy effort, build distance gradually."}],
+    "thu": [
+      {
+        "cat": "run",
+        "title": "Speed session",
+        "intensity": "hard",
+        "detail": "Warm up, then intervals (e.g. 6×400 m) or a 15–20 min tempo. Cool down."
+      }
+    ],
+    "fri": [
+      {
+        "cat": "strength",
+        "title": "Strength · upper + core",
+        "detail": "Press, row, pull-up/pulldown, plank. 3–4 sets of 6–10."
+      }
+    ],
+    "sat": [
+      {
+        "cat": "run",
+        "title": "Long run",
+        "detail": "Easy effort, build distance gradually."
+      }
+    ],
     "sun": []
   }
 }

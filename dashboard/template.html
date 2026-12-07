@@ -712,6 +712,7 @@ function renderTraining(){
     <div class="grid g2">
       <div class="card"><div class="sec-head" style="margin:0 0 6px"><h3>Sticking to the plan</h3><span class="small muted">${isNum(avgAdh) ? `Last 4 weeks: <b class="num">${Math.round(avgAdh*100)}%</b> of planned sessions` : ''}</span></div>
         <div class="small muted">Share of planned sessions done each week. Green weeks hit 80% or more. The dashed bar is the current week still in progress.</div>
+        ${plan.start && weeks.filter(w => w.adherence.planned || w.adherence.upcoming).length < 3 ? `<div class="small muted" style="margin-top:6px">This plan started ${fmtDay(plan.start)}, so there are only a few weeks to show so far.</div>` : ''}
         ${barChart(adh, {height:170, fmt: v => Math.round(v) + '%', ref: 80, refLabel: '80%'})}</div>
       <div class="card"><div class="sec-head" style="margin:0 0 6px"><h3>Weekly training time</h3><span class="small muted">This week so far <b class="num">${fmtInt(curMin)} min</b> · 4-wk avg ${fmtInt(avgMin)} min</span></div>
         <div class="legend" style="margin:4px 0 6px">${usedCats.map(c => `<span><i style="background:${CAT[c].c}"></i>${CAT[c].label}</span>`).join('')}</div>
@@ -800,7 +801,7 @@ function actDetail(a){
 
 /* ------------------------------------------------------------ PROGRESS */
 const GROUP = { speed:{label:'Speed', c:'var(--speed)'}, strength:{label:'Strength', c:'var(--strengthc)'}, endurance:{label:'Endurance', c:'var(--endurance)'}, health:{label:'Health', c:'var(--ink-violet)'} };
-const ST = { achieved:['good', ICON.star, 'Achieved'], ahead:['good', ICON.up, 'Ahead'], 'on-track':['good', ICON.check, 'On track'], behind:['warn', ICON.clock, 'Behind'], 'no-data':['neutral', ICON.flat, 'No data yet'], 'no-target':['neutral', ICON.flat, 'Set a target'] };
+const ST = { achieved:['good', ICON.star, 'Achieved'], ahead:['good', ICON.up, 'Ahead'], 'on-track':['good', ICON.check, 'On track'], behind:['warn', ICON.clock, 'Behind'], 'no-data':['neutral', ICON.flat, 'No data yet'], 'no-target':['neutral', ICON.flat, 'Set a target'], started:['neutral', ICON.clock, 'Just started'] };
 const READ = { improving:['improving', ICON.up, 'Improving'], declining:['declining', ICON.down, 'Declining'], flat:['flat', ICON.flat, 'Steady'] };
 function unitStr(g){ return g.fmt === 'time' ? '' : g.unit === '/mi' ? '/mi' : g.unit; }
 
@@ -830,7 +831,7 @@ function renderProgress(){
   const preds = P.series.predictions;
   const predChart = preds.length >= 2 ? lineChart(preds.map(p => ({v:p['5K'], tip:`${fmtDay(p.date)}\n5K ${fmtTime(p['5K'])} · 10K ${fmtTime(p['10K'])} · Half ${fmtTime(p.Half)}`})), {height:170, color:'var(--speed)', fmt:fmtTime, invert:true, dots:false, xLabels: xl(preds)}) : empty('Prediction history starts with the next sync', 'Garmin only gives today’s prediction, so the dashboard saves one per day from now on.');
   const lastPred = preds[preds.length-1];
-  const prCards = P.prs.filter(p => p.isTime).map(p => `<div class="card" style="padding:16px"><div class="eyebrow">${esc(p.label)}${p.isNew ? ' <span class="badge-pr">NEW</span>' : ''}</div><div class="rec-big num" style="font-size:26px">${fmtTime(p.value)}</div>${p.date ? `<div class="tiny muted">${fmtDay(p.date)}</div>` : ''}${lastPred && ({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label] && lastPred[({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label]] ? `<div class="tiny muted">Predicted now: ${fmtTime(lastPred[({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label]])}</div>` : ''}</div>`).join('');
+  const prCards = P.prs.filter(p => p.isTime).map(p => `<div class="card" style="padding:16px"><div class="eyebrow">${esc(p.label)}${p.isNew ? ' <span class="badge-pr">NEW</span>' : ''}</div><div class="rec-big num" style="font-size:26px">${fmtTime(p.value)}</div>${p.date ? `<div class="tiny muted">${fmtDay(p.date)}, ${dt(p.date).getFullYear()}</div>` : ''}${lastPred && ({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label] && lastPred[({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label]] ? `<div class="tiny muted">Predicted now: ${fmtTime(lastPred[({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label]])}</div>` : ''}</div>`).join('');
 
   // strength
   const S = P.strength;
@@ -902,6 +903,7 @@ function renderProgress(){
       ${sm('Overnight HRV', wk(ser.hrv, fmtInt, ' ms'), 'var(--ink-violet)', fmtInt, ' ms', false, 'Up over time is better.')}
       ${sm('Sleep', wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, usually within ±${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
       ${sm('Daily steps', wk(ser.steps, fmtInt, ' steps'), 'var(--ink-slate)', v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v), '')}
+      ${loadBalanceCard(P.loadBalance, DATA.today.recovery.trainingStatus)}
       ${weight.length ? sm('Weight', weight, 'var(--ink-slate)', fmt1, ' lb') : `<div class="card"><h3>Weight</h3>${empty('No weigh-ins', 'Log weight in Garmin Connect (or use a Garmin scale) to see this trend.')}</div>`}
     </div>
   </section>
@@ -918,6 +920,18 @@ function renderProgress(){
     </div>
   </section>`;
   fillCharts(el); animateRings(el);
+}
+function loadBalanceCard(lb, ts){
+  const status = ts && ts.status ? String(ts.status).replace(/_\d+$/, '').replace(/_/g, ' ').toLowerCase() : null;
+  if(!lb) return `<div class="card"><h3>Training load balance</h3>${empty('No load balance from Garmin', 'Garmin needs a few weeks of training with heart rate to estimate it.')}</div>`;
+  const rows = [['Low aerobic', lb.aerobicLow, lb.aerobicLowTarget, 'Easy runs and walks'], ['High aerobic', lb.aerobicHigh, lb.aerobicHighTarget, 'Tempo and threshold'], ['Anaerobic', lb.anaerobic, lb.anaerobicTarget, 'Intervals and sprints']];
+  const max = Math.max(...rows.map(r => Math.max(r[1] || 0, (r[2] || [])[1] || 0)), 1);
+  const fb = lb.feedback ? String(lb.feedback).replace(/_/g, ' ').toLowerCase() : '';
+  return `<div class="card"><h3>Training load balance</h3><div class="tiny muted">Last 4 weeks of training load by intensity. The shaded band is Garmin's target range.${status ? ` Training status: <b>${esc(status)}</b>.` : ''}</div>
+    ${rows.map(([n, v, t, hint]) => { const lo = (t||[])[0], hi = (t||[])[1]; const st = !isNum(v) || !isNum(lo) ? '' : v < lo ? 'below target' : v > hi ? 'above target' : 'in range';
+      return `<div style="margin-top:10px"><div style="display:flex;justify-content:space-between" class="small"><span>${n} <span class="faint tiny">${hint}</span></span><span class="num">${fmtInt(v)} <span class="faint tiny">${st}</span></span></div>
+      <div style="position:relative;height:10px;border-radius:99px;background:var(--bar-empty);margin-top:4px;overflow:hidden">${isNum(lo) ? `<span style="position:absolute;top:0;bottom:0;left:${lo/max*100}%;width:${(hi-lo)/max*100}%;background:var(--good);opacity:.22"></span>` : ''}<span style="position:absolute;top:2px;bottom:2px;left:0;width:${Math.max(1, (v||0)/max*100)}%;background:var(--endurance);border-radius:99px"></span></div></div>`; }).join('')}
+    ${fb ? `<div class="read" style="text-transform:none">Garmin's read: ${esc(fb)}.</div>` : ''}</div>`;
 }
 function goalCard(g){
   const [cls, ic, txt] = ST[g.status] || ST['no-data'];

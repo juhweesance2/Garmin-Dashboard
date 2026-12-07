@@ -1,19 +1,31 @@
 {
-  "_readme": "Your goals. Edit names, targets and dates freely; the dashboard recomputes on the next sync. 'suggested': true shows a 'Suggested' tag until you confirm a goal (set it to false). Leave baseline null to use your value on the start date. Times are in seconds, pace in minutes per mile, weights in lb. Metrics: race_5k, race_10k, race_half, run_pace, efficiency, cadence, vo2max, runs_week, run_mi_week, intensity_week, strength_week, strength_volume, lift:<exercise name>, rhr, hrv, sleep_h, sleep_score, steps, weight.",
+  "_readme": "Your goals, from 'Stronger, Lighter, Faster: 12-Week Fitness Plan'. Edit targets and dates freely; the dashboard recomputes on the next sync. Leave baseline null to use your value on the start date. Times in seconds, pace in minutes per mile (12:00 = 12.0), weight in lb, shares as 0-1. Metrics: long_run_mi, hr_drift, late_cadence, pace_hr150, z2_share, race_5k, race_10k, race_half, run_pace, efficiency, cadence, vo2max, runs_week, run_mi_week, intensity_week, strength_week, strength_volume, lift:<exercise>, rhr, hrv, sleep_h, sleep_score, steps, weight.",
   "units": {"distance": "mi", "weight": "lb"},
+  "plan": "Stronger, Lighter, Faster: 12-Week Fitness Plan",
+  "groups": [
+    {"id": "stronger", "label": "Stronger legs", "habits": "Tuesday heavy legs · Saturday long run"},
+    {"id": "lighter", "label": "Lighter", "habits": "Weigh in every morning · 140–160 g protein a day"},
+    {"id": "faster", "label": "Faster", "habits": "Thursday quality run · every other run truly easy (HR 138–152)"}
+  ],
+  "checkpoints": ["2026-12-28", "2027-01-25", "2027-02-22"],
   "goals": [
-    {"id": "5k", "group": "speed", "metric": "race_5k", "name": "Faster 5K", "target": 1560, "start": "2026-12-01", "by": "2027-03-01", "suggested": true,
-     "note": "Garmin's 5K prediction under 26:00 (your PR is 26:58)."},
-    {"id": "pace", "group": "speed", "metric": "run_pace", "name": "Faster everyday runs", "target": 10.5, "start": "2026-12-01", "by": "2027-03-01", "suggested": true,
-     "note": "Average pace on runs of 2 mi or more, over the last 4 weeks."},
-    {"id": "cadence", "group": "speed", "metric": "cadence", "name": "Quicker cadence", "target": 170, "start": "2026-12-01", "by": "2027-03-01", "suggested": true,
-     "note": "Long-standing focus area: about 160 spm today, 170+ is the target."},
-    {"id": "vo2", "group": "endurance", "metric": "vo2max", "name": "Higher VO2 max", "target": 46, "start": "2026-12-01", "by": "2027-03-01", "suggested": true},
-    {"id": "runs", "group": "endurance", "metric": "runs_week", "name": "Run 3× a week", "target": 3, "start": "2026-12-01", "suggested": true},
-    {"id": "strength-freq", "group": "strength", "metric": "strength_week", "name": "Lift 2× a week", "target": 2, "start": "2026-12-01", "suggested": true},
-    {"id": "volume", "group": "strength", "metric": "strength_volume", "name": "More lifting volume", "target": null, "start": "2026-12-01", "suggested": true,
-     "note": "Set a target once you have ~4 weeks of lifts logged on the watch."},
-    {"id": "squat", "group": "strength", "metric": "lift:squat", "name": "Stronger squat", "target": null, "start": "2026-12-01", "suggested": true,
-     "note": "Estimated 1-rep max from your best set. Set a target once you've logged a few sessions."}
+    {"id": "long-run", "group": "stronger", "metric": "long_run_mi", "name": "9.5 mi long run", "target": 9.5, "start": "2026-12-07", "by": "2027-02-28",
+     "note": "Longest run in the last 3 weeks. Builds from 4.5 mi; week 11 is the 9.5 mi test. Goal is no cramping."},
+    {"id": "drift", "group": "stronger", "metric": "hr_drift", "name": "Long-run HR drift under 5%", "target": 5, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true,
+     "note": "Heart rate vs pace, first third vs last third of your latest long run (4+ mi). First measured on the week 2 long run."},
+    {"id": "late-cadence", "group": "stronger", "metric": "late_cadence", "name": "Cadence late in long runs", "target": 160, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true,
+     "note": "Average cadence over the last 2 miles of your latest long run. It fell to 135 spm late in the race."},
+    {"id": "strength", "group": "stronger", "metric": "strength_week", "name": "Strength A + B every week", "target": 2, "start": "2026-12-07",
+     "note": "Tuesday heavy legs and Friday upper body, hamstrings and core. Log them as Strength activities on the watch."},
+    {"id": "weight", "group": "lighter", "metric": "weight", "name": "160–166 lb (7-day avg)", "baseline": 172, "target": 166, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true,
+     "note": "0.5–1 lb a week. Starting number is 172 lb (last known). Weigh in on waking each morning so Garmin records it."},
+    {"id": "vo2", "group": "faster", "metric": "vo2max", "name": "VO2 max 43–44", "baseline": 42, "target": 43, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true},
+    {"id": "pace150", "group": "faster", "metric": "pace_hr150", "name": "12:00/mi at HR 150", "baseline": 13.0, "target": 12.0, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true,
+     "note": "Pace you hold at a heart rate of 150, estimated from your runs in the last 4 weeks. Start is the plan's estimate of 13:00."},
+    {"id": "half", "group": "faster", "metric": "race_half", "name": "Half prediction 2:24–2:26", "baseline": 8917, "target": 8760, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true,
+     "note": "Garmin's prediction (2:28:37 at the start). The 2:24–2:26 target is the plan's estimate."},
+    {"id": "rhr", "group": "faster", "metric": "rhr", "name": "Resting HR 58 or lower", "baseline": 61, "target": 58, "start": "2026-12-07", "by": "2027-02-28", "scoreboard": true},
+    {"id": "easy", "group": "faster", "metric": "z2_share", "name": "80% of miles truly easy", "target": 0.8, "start": "2026-12-07",
+     "note": "Share of run miles over the last 2 weeks from runs averaging HR 152 or lower (Zone 2)."}
   ]
 }

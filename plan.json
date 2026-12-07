@@ -1,46 +1,340 @@
 {
-  "_readme": "Your weekly routine. Each day lists sessions with cat = run | strength | walk | cycle | other. 'intensity': 'hard' marks quality days. The Training view checks each planned session against what Garmin recorded that day. Days before 'start' aren't graded against this plan.",
-  "suggested": true,
-  "start": "2026-12-07",
-  "note": "Suggested from your runs since the race (Tue/Thu/Sat), with two strength days added. Edit to match your real routine.",
-  "days": {
-    "mon": [
-      {
-        "cat": "strength",
-        "title": "Strength · lower body",
-        "detail": "Squat, Romanian deadlift, split squat, calf raises. 3–4 sets of 6–10."
-      }
-    ],
-    "tue": [
-      {
-        "cat": "run",
-        "title": "Easy run",
-        "detail": "Conversational pace, 30–40 min. Focus on quick, light steps (cadence)."
-      }
-    ],
-    "wed": [],
-    "thu": [
-      {
-        "cat": "run",
-        "title": "Speed session",
-        "intensity": "hard",
-        "detail": "Warm up, then intervals (e.g. 6×400 m) or a 15–20 min tempo. Cool down."
-      }
-    ],
-    "fri": [
-      {
-        "cat": "strength",
-        "title": "Strength · upper + core",
-        "detail": "Press, row, pull-up/pulldown, plank. 3–4 sets of 6–10."
-      }
-    ],
-    "sat": [
-      {
-        "cat": "run",
-        "title": "Long run",
-        "detail": "Easy effort, build distance gradually."
-      }
-    ],
-    "sun": []
+ "_readme": "Your weekly routine from the 12-week plan. 'days' is the normal week; 'weeks' overrides specific days by plan week (1-12). cat = run | strength | walk | cycle | other. 'optional': true sessions don't count against you if skipped. Days before 'start' aren't graded.",
+ "name": "Stronger, Lighter, Faster",
+ "start": "2026-12-07",
+ "end": "2027-02-28",
+ "rhrBaseline": 61,
+ "missedRule": "Missed a session? Skip it and carry on with the next one. Never stack two hard days.",
+ "days": {
+  "mon": [
+   {
+    "cat": "run",
+    "title": "Easy run + 4 strides",
+    "detail": "Zone 2, HR 138–152, 3–5 mi, RPE 3–4. Finish with 4–6 x 20 s relaxed fast, 60 s walk. Cadence 165–170."
+   }
+  ],
+  "tue": [
+   {
+    "cat": "strength",
+    "title": "Strength A · heavy legs",
+    "detail": "RPE 7–8. Lower for 3 seconds on single-leg and calf moves.",
+    "exercises": [
+     [
+      "Squat (barbell or goblet)",
+      "4 x 5",
+      "2-3 min",
+      "7-8"
+     ],
+     [
+      "Dumbbell Bulgarian split squat, 3 s down",
+      "3 x 8 per leg",
+      "90 s",
+      "7"
+     ],
+     [
+      "Romanian deadlift",
+      "3 x 8",
+      "2 min",
+      "7"
+     ],
+     [
+      "Single-leg calf raise, knee straight, 3 s down",
+      "3 x 12 per leg",
+      "60 s",
+      "8"
+     ],
+     [
+      "Single-leg calf raise, knee bent (seated)",
+      "3 x 12 per leg",
+      "60 s",
+      "8"
+     ],
+     [
+      "Plank + side plank",
+      "3 x 30-45 s",
+      "45 s",
+      "6"
+     ]
+    ]
+   }
+  ],
+  "wed": [
+   {
+    "cat": "cycle",
+    "title": "Zone 2 bike (or rest)",
+    "detail": "45–60 min, HR 125–145, RPE 3–4. Swap for rest if legs feel heavy.",
+    "optional": true
+   }
+  ],
+  "thu": [
+   {
+    "cat": "run",
+    "title": "Quality run",
+    "detail": "See this week's session.",
+    "intensity": "hard"
+   }
+  ],
+  "fri": [
+   {
+    "cat": "strength",
+    "title": "Strength B · upper, hamstrings, core",
+    "detail": "RPE 6–7. Pogo hops 2 x 20 after the warm-up (weeks 1–4).",
+    "exercises": [
+     [
+      "Bench step-up, 3 s lowering",
+      "3 x 8 per leg",
+      "90 s",
+      "6"
+     ],
+     [
+      "Hip thrust, shoulders on bench",
+      "3 x 10",
+      "90 s",
+      "7"
+     ],
+     [
+      "Single-leg RDL or slider hamstring curl",
+      "3 x 8 per leg",
+      "60 s",
+      "7"
+     ],
+     [
+      "Dumbbell bench press",
+      "3 x 8",
+      "90 s",
+      "7"
+     ],
+     [
+      "One-arm dumbbell row",
+      "3 x 10 per arm",
+      "60 s",
+      "7"
+     ],
+     [
+      "Skill finisher: L-sit and handstand holds",
+      "10 min total",
+      "as needed",
+      "5"
+     ]
+    ]
+   }
+  ],
+  "sat": [
+   {
+    "cat": "run",
+    "title": "Long run",
+    "detail": "Zone 2; last 15–20 min steady from week 5. RPE 4–5. Practice 60–75 g carbs/hr from minute 20."
+   }
+  ],
+  "sun": [
+   {
+    "cat": "cycle",
+    "title": "Rest, or 30 min easy spin",
+    "detail": "HR under 130.",
+    "optional": true
+   }
+  ]
+ },
+ "weeks": {
+  "1": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "Hill sprints",
+     "detail": "20 min easy, 6 x 10 s hill sprints, walk down. Near-max for 10 s, full recovery.",
+     "intensity": "hard"
+    }
+   ],
+   "targetMi": 11
+  },
+  "2": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "Hill sprints",
+     "detail": "20 min easy, 6 x 10 s hill sprints, walk down. Near-max for 10 s, full recovery.",
+     "intensity": "hard"
+    }
+   ],
+   "targetMi": 12
+  },
+  "3": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "4 x 1 min at 5K effort",
+     "detail": "4 x 1 min at 5K effort (about 9:30–9:50/mi), 90 s jog between. HR climbing to 168–175.",
+     "intensity": "hard"
+    }
+   ],
+   "targetMi": 13
+  },
+  "4": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "Hill sprints (step-back week)",
+     "detail": "6 x 10 s hill sprints.",
+     "intensity": "hard"
+    }
+   ],
+   "targetMi": 10,
+   "note": "Step-back week: about 25% less volume, strength sets cut by a third."
+  },
+  "5": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "VO2: 4 x 3 min",
+     "detail": "12 min easy, 4 x 3 min at VO2 effort (about 9:30–9:50/mi, 3–5% grade if you can), 2–3 min jog, 8 min cool-down.",
+     "intensity": "hard"
+    }
+   ]
+  },
+  "6": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "VO2: 5 x 3 min",
+     "detail": "12 min easy, 5 x 3 min at VO2 effort, 2–3 min jog, 8 min cool-down.",
+     "intensity": "hard"
+    }
+   ]
+  },
+  "7": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "VO2: 6 x 3 min",
+     "detail": "12 min easy, 6 x 3 min at VO2 effort, 2–3 min jog, 8 min cool-down. Completing this closes block 2.",
+     "intensity": "hard"
+    }
+   ]
+  },
+  "8": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "VO2: 3 x 3 min (step-back)",
+     "detail": "12 min easy, 3 x 3 min at VO2 effort, 2–3 min jog, 8 min cool-down.",
+     "intensity": "hard"
+    }
+   ],
+   "note": "Step-back week: about 25% less volume, strength sets cut by a third."
+  },
+  "9": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "VO2: 4 x 4 min",
+     "detail": "4 x 4 min at VO2 effort, HR 172–180 by the last 30 s.",
+     "intensity": "hard"
+    }
+   ]
+  },
+  "10": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "Threshold: 3 x 8 min",
+     "detail": "3 x 8 min at threshold (HR 160–168, about 10:45–11:15/mi), 2 min jog.",
+     "intensity": "hard"
+    }
+   ]
+  },
+  "11": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "VO2: 4 x 4 min",
+     "detail": "4 x 4 min at VO2 effort.",
+     "intensity": "hard"
+    }
+   ],
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run: 9.5 mi",
+     "detail": "The 9.5 mi test. Zone 2, last 15–20 min steady. Fuel 60–75 g carbs/hr from minute 20.",
+     "key": true
+    }
+   ]
+  },
+  "12": {
+   "thu": [
+    {
+     "cat": "run",
+     "title": "VO2: 3 x 3 min",
+     "detail": "3 x 3 min at VO2 effort (step-back week).",
+     "intensity": "hard"
+    }
+   ],
+   "note": "Step-back week: about 25% less volume, strength sets cut by a third."
   }
+ },
+ "blocks": [
+  {
+   "n": 1,
+   "start": "2026-12-07",
+   "end": "2027-01-03",
+   "focus": "Build the habit: easy runs easy, both strength days",
+   "doneWhen": "Weeks of 11, 12, 13 and 10 mi finished"
+  },
+  {
+   "n": 2,
+   "start": "2027-01-04",
+   "end": "2027-01-31",
+   "focus": "Get faster: VO2 reps on Thursday",
+   "doneWhen": "Week 7's 6 x 3 min completed"
+  },
+  {
+   "n": 3,
+   "start": "2027-02-01",
+   "end": "2027-02-28",
+   "focus": "Go longer: long run builds to 9.5 mi",
+   "doneWhen": "Week 11's 9.5 mi long run done"
+  }
+ ],
+ "zones": [
+  {
+   "name": "Zone 2 (easy)",
+   "hr": [
+    138,
+    152
+   ],
+   "pace": "13:00–13:30/mi",
+   "use": "80% of weekly miles, long runs, bike"
+  },
+  {
+   "name": "Steady",
+   "hr": [
+    153,
+    165
+   ],
+   "pace": "11:30–12:30/mi",
+   "use": "Last miles of long runs, 70 min cap"
+  },
+  {
+   "name": "Threshold",
+   "hr": [
+    166,
+    172
+   ],
+   "pace": "10:30–11:15/mi",
+   "use": "Short hill and tempo work only"
+  },
+  {
+   "name": "VO2",
+   "hr": [
+    172,
+    182
+   ],
+   "pace": "9:30–9:50/mi",
+   "use": "Thursday reps from week 5"
+  }
+ ],
+ "flags": [
+  "Run easy instead of the Thursday session if resting HR is 5+ bpm above 61, or if the last rep is 15+ s/mi slower than the first.",
+  "Red flags: Achilles or calf pain that lasts past the warm-up, HR 10+ bpm above normal at easy pace, or two poor sleeps before a hard day. Swap that day for the bike."
+ ]
 }

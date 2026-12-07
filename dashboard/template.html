@@ -274,6 +274,11 @@ dialog textarea{ min-height:110px; resize:vertical; }
   <div class="dlg-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="note-save">Save note</button></div>
 </dialog>
 
+<dialog id="session-dlg">
+  <div id="session-body"></div>
+  <div class="dlg-actions" style="margin-top:14px"><button class="btn" data-close>Close</button></div>
+</dialog>
+
 <dialog id="token-dlg">
   <h3>Save notes and check-offs</h3>
   <p class="small muted" style="margin-top:8px">Notes and manual check-offs are saved to <code>manual_data.json</code> in your repo. Paste a fine-grained GitHub token that can only write to this repo (Contents: read &amp; write). It's stored only in this browser on this device, never in the page, so it can't leak through the public site.</p>
@@ -297,7 +302,7 @@ function fmtTime(sec){ if(!isNum(sec)) return '—'; sec = Math.round(sec); cons
 function fmtPace(min){ if(!isNum(min)) return '—'; let m = Math.floor(min), s = Math.round((min-m)*60); if(s===60){ m++; s=0; } return `${m}:${String(s).padStart(2,'0')}`; }
 function fmtDur(sec){ if(!isNum(sec)) return '—'; const m = Math.round(sec/60); return m >= 60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m} min`; }
 function fmtHM(sec){ if(!isNum(sec)) return '—'; const m = Math.round(sec/60); return `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`; }
-function fmtBy(v, f){ if(f==='time') return fmtTime(v); if(f==='pace') return fmtPace(v); if(f==='2') return isNum(v) ? v.toFixed(2) : '—'; if(f==='1') return fmt1(v); return fmtInt(v); }
+function fmtBy(v, f){ if(f==='pct') return isNum(v) ? Math.round(v*100) + '%' : '—'; if(f==='time') return fmtTime(v); if(f==='pace') return fmtPace(v); if(f==='2') return isNum(v) ? v.toFixed(2) : '—'; if(f==='1') return fmt1(v); return fmtInt(v); }
 const MI = 1609.344;
 const mi = m => isNum(m) ? m / MI : null;
 function dt(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d); }
@@ -532,7 +537,7 @@ $('#token-clear').addEventListener('click', () => { Store.setToken(''); $('#toke
 
 /* ------------------------------------------------------------ shared bits */
 function statusIcon(st){ return st === 'done' ? `<svg class="st-done" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : st === 'missed' ? `<svg class="st-missed" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>` : `<svg class="st-upcoming" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>`; }
-const STATUS_TXT = { done:'Done', missed:'Missed', today:'Today', upcoming:'Upcoming' };
+const STATUS_TXT = { done:'Done', missed:'Missed', today:'Today', upcoming:'Upcoming', skipped:'Optional, skipped' };
 function dayStatus(card, p){
   // re-evaluate against current manual logs so a check-off shows immediately
   if(p.status === 'done') return 'done';
@@ -668,7 +673,8 @@ function recoveryCards(R){
 function renderTodayWorkout(){
   const card = DATA.today.workout, box = $('#today-workout'); if(!box) return;
   const planned = card.planned.map(p => { const st = dayStatus(card, p); return `<div class="wo"><span class="cat-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><div style="flex:1"><div class="wo-title">${esc(p.title)} <span class="pill ${st === 'done' ? 'good' : 'neutral'}">${st === 'done' ? ICON.check + 'Done' : ICON.clock + 'To do'}</span></div><div class="wo-detail">${esc(p.detail || '')}</div>
-    ${st !== 'done' && p.cat !== 'run' ? `<button class="btn" style="margin-top:8px" data-manual="${card.date}|${p.cat}|${esc(p.title)}">${ICON.check} Mark done</button>` : ''}</div></div>`; }).join('');
+    ${p.exercises ? `<button class="btn" style="margin-top:8px" data-session="${card.date}|${card.planned.indexOf(p)}">See exercises</button> ` : ''}
+    ${st !== 'done' && p.cat !== 'run' && !p.optional ? `<button class="btn" style="margin-top:8px" data-manual="${card.date}|${p.cat}|${esc(p.title)}">${ICON.check} Mark done</button>` : ''}</div></div>`; }).join('');
   const extra = card.activities.filter(a => !card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo"><span class="cat-dot" style="background:${CAT[a.cat].c}"></span><div><div class="wo-title">${esc(a.name)}</div><div class="wo-detail">${actLine(a)}</div></div></div>`).join('');
   const done = card.activities.filter(a => card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo-detail" style="margin-left:22px">Recorded: ${esc(a.name)} · ${actLine(a)}</div>`).join('');
   const note = manualNote(card.date);
@@ -701,12 +707,16 @@ function renderTraining(){
   const avgMin = prev4.reduce((s, w) => s + Object.values(w.minutes).reduce((a, b) => a + b, 0), 0) / 4;
   const curMin = Object.values(thisWk.minutes).reduce((a, b) => a + b, 0);
 
-  const plan = TR.plan || {};
+  const plan = TR.plan || {}; const PS = TR.planStatus;
+  const preStart = PS && PS.startsInDays > 0 && PS.startsInDays <= 7;
+  const cards = preStart ? TR.nextWeek.map(c => dayCardHtml(c)).join('') : weekCards;
   el.innerHTML = `
+  ${PS ? planBanner(PS) : ''}
   <section>
-    <div class="sec-head"><h2>This week</h2><span class="sec-note">Your routine against what Garmin recorded. Tap Mark done for sessions you didn't record on the watch, or add a note to any day.</span></div>
+    <div class="sec-head"><h2>${preStart ? 'Week 1 (starts Monday)' : 'This week'}</h2><span class="sec-note">${preStart ? 'Your first plan week.' : 'Your plan against what Garmin recorded.'} Tap a session for details. Use Mark done for sessions you didn't record on the watch, or add a note to any day.</span></div>
     ${plan.suggested ? `<div class="small muted" style="margin-bottom:10px"><span class="tag">Suggested routine</span> ${esc(plan.note || '')} Edit <code>plan.json</code> in the repo to change it.</div>` : ''}
-    <div class="week-row">${weekCards}</div>
+    <div class="week-row">${cards}</div>
+    ${PS && PS.missedRule ? `<div class="small muted" style="margin-top:10px">${esc(PS.missedRule)}</div>` : ''}
   </section>
   <section>
     <div class="grid g2">
@@ -732,11 +742,36 @@ function renderTraining(){
       <div class="card"><h3>Weekly running distance</h3>${runMi}</div>
       <div class="card"><h3>Pace of every run</h3><div class="small muted">Each dot is one run (lower is faster). Races are marked in orange.</div>${paceChart(TR.running.pace)}</div>
       <div class="card"><h3>Aerobic efficiency</h3><div class="small muted">Distance covered per heartbeat on steady runs, 4-week rolling. Up means you're faster at the same heart rate.</div>${lineChart(TR.running.efficiency.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : p.v.toFixed(2) + ' m/beat'}`})), {height:150, color:'var(--s-run)', fmt: v => v.toFixed(2), xLabels: xl(TR.running.efficiency)})}</div>
-      <div class="card"><h3>Cadence</h3><div class="small muted">Average steps per minute on runs, 4-week rolling. Target range 170–180 spm.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:170, refLabel:'170 target', xLabels: xl(TR.running.cadence)})}</div>
+      <div class="card"><h3>Cadence</h3><div class="small muted">Average steps per minute on runs, 4-week rolling. Easy-run target 165–170 spm.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:165, refLabel:'165 target', xLabels: xl(TR.running.cadence)})}</div>
     </div>
+    ${zonesHtml((TR.planStatus || {}).zones, TR.z2Weekly)}
   </section>`;
   renderLog();
   fillCharts(el);
+}
+function planBanner(PS){
+  const b = PS.block;
+  if(PS.finished) return `<section><div class="card"><div class="eyebrow">${esc(PS.name || 'Plan')}</div><div class="call-head">Plan complete. Pick your next goal.</div></div></section>`;
+  const pct = PS.week && PS.weeks ? Math.min(1, PS.week / PS.weeks) : 0;
+  const head = PS.startsInDays > 0 ? `Starts ${fmtDow(PS.start)} ${fmtDay(PS.start)}${PS.startsInDays === 1 ? ' (tomorrow)' : ` (in ${PS.startsInDays} days)`}` : `Week ${PS.week} of ${PS.weeks}`;
+  return `<section><div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center">
+    ${ring(pct, {size:96, stroke:10, color:'var(--ink-blue)', label: PS.week ? String(PS.week) : '0', sub: `of ${PS.weeks || '?'} wk`})}
+    <div><div class="eyebrow">${esc(PS.name || 'Training plan')}</div>
+      <div class="call-head" style="margin:4px 0 6px">${esc(head)}${b ? ` · Block ${b.n}: ${esc(b.focus)}` : ''}</div>
+      ${b ? `<div class="small muted">Block ${b.n} runs ${fmtDay(b.start)} to ${fmtDay(b.end)}. Done when: ${esc(b.doneWhen)}.</div>` : ''}
+      ${PS.weekNote ? `<div class="small" style="margin-top:4px">${esc(PS.weekNote)}</div>` : ''}
+      ${PS.startsInDays === 0 ? `<div class="small" style="margin-top:4px">Running this week: <b class="num">${fmt1(PS.runMiThisWeek)} mi</b>${isNum(PS.targetMi) ? ` of ${PS.targetMi} mi planned` : ''}</div>` : ''}
+    </div></div></section>`;
+}
+function zonesHtml(zones, z2){
+  if(!zones || !zones.length) return '';
+  const cols = ['var(--ink-green)', 'var(--s-cycle)', 'var(--s-strength)', 'var(--bad)'];
+  const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b></td><td class="r num">${z.hr[0]}–${z.hr[1]}</td><td class="r num hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
+  const bars = (z2 || []).map(w => ({label: weekLabel(w.weekStart), v: isNum(w.share) ? w.share * 100 : null, color: isNum(w.share) && w.share >= .8 ? 'var(--good)' : 'var(--ink-green)', tip: `Week of ${weekLabel(w.weekStart)}: ${isNum(w.share) ? Math.round(w.share*100) + '% of ' + fmt1(w.runMi) + ' mi' : 'no runs'} in Zone 2 (avg HR ≤ 152)`}));
+  return `<div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Your heart-rate zones</h3><div class="small muted">From your plan. Working threshold is about 172 bpm.</div><div class="table-wrap"><table><thead><tr><th>Zone</th><th class="r">HR</th><th class="r hide-sm">Pace</th><th>Use</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    <div class="card"><h3>Easy runs kept easy</h3><div class="small muted">Share of each week's run miles from runs averaging Zone 2 (HR 152 or lower). The plan aims for 80% or more.</div>${barChart(bars, {height:160, fmt: v => Math.round(v) + '%', ref: 80, refLabel: '80%'})}</div>
+  </div>`;
 }
 function xl(series){ const n = series.length; return [[0, fmtDay(series[0].date)], [Math.floor((n-1)/2), fmtDay(series[Math.floor((n-1)/2)].date)], [n-1, fmtDay(series[n-1].date)]]; }
 function paceChart(pts){ if(!pts.length) return empty('No runs yet', ''); return slot(W => _paceChart(pts, W)); }
@@ -752,9 +787,14 @@ function _paceChart(pts, W){
   [t0, (t0+t1)/2, t1].forEach(t => { s += `<text class="lbl" x="${x(t)}" y="${H-6}" text-anchor="middle">${new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</text>`; });
   return s + '</svg>' + `<div class="legend" style="margin-top:6px"><span><i style="background:var(--s-run);border-radius:50%"></i>Run (bigger = longer)</span><span><i style="background:var(--s-strength);border-radius:50%"></i>Race</span></div>`;
 }
+function sessionHtml(p, iso){
+  const ex = p.exercises && p.exercises.length ? `<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Exercise</th><th>Sets × reps</th><th class="r">Rest</th><th class="r">RPE</th></tr></thead><tbody>${p.exercises.map(e => `<tr><td>${esc(e[0])}</td><td class="num">${esc(e[1])}</td><td class="r num">${esc(e[2])}</td><td class="r num">${esc(e[3])}</td></tr>`).join('')}</tbody></table></div>` : '';
+  return `<div class="eyebrow">${fmtDow(iso)} ${fmtDay(iso)} · ${CAT[p.cat]?.label || ''}${p.optional ? ' · optional' : ''}${p.intensity === 'hard' ? ' · hard day' : ''}</div><h3 style="margin:4px 0 6px;font-size:20px">${esc(p.title)}</h3><div class="small muted">${esc(p.detail || '')}</div>${ex}`;
+}
+function findCard(iso){ const TR = DATA.training; return [...TR.thisWeek, ...TR.nextWeek, DATA.today.workout].find(c => c.date === iso); }
 function dayCardHtml(c){
   const d = dt(c.date);
-  const items = c.planned.map(p => { const st = dayStatus(c, p); return `<div class="day-item" title="${esc(p.detail || '')}">${statusIcon(st)}<span><b style="font-weight:600">${esc(p.title)}</b><br><span class="faint tiny">${STATUS_TXT[st] || ''}</span></span></div>`; }).join('');
+  const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="day-item" style="text-align:left" data-session="${c.date}|${i}">${statusIcon(st)}<span><b style="font-weight:600">${esc(p.title)}</b><br><span class="faint tiny">${STATUS_TXT[st] || ''}</span></span></button>`; }).join('');
   const extras = c.extra.map(a => `<div class="day-item"><span class="cat-dot" style="margin:5px 3px 0;background:${CAT[a.cat].c}"></span><span>${esc(a.name)}<br><span class="faint tiny">${actLine(a)}</span></span></div>`).join('');
   const recorded = c.activities.filter(a => c.planned.some(p => p.cat === a.cat)).map(a => `<div class="tiny muted" style="padding-left:21px">${actLine(a)}</div>`).join('');
   const note = manualNote(c.date);
@@ -801,23 +841,27 @@ function actDetail(a){
 
 /* ------------------------------------------------------------ PROGRESS */
 const GROUP = { speed:{label:'Speed', c:'var(--speed)'}, strength:{label:'Strength', c:'var(--strengthc)'}, endurance:{label:'Endurance', c:'var(--endurance)'}, health:{label:'Health', c:'var(--ink-violet)'} };
+const GROUP_COLORS = { stronger:'var(--strengthc)', lighter:'var(--endurance)', faster:'var(--speed)' };
+(DATA.progress.groups || []).forEach((g, i) => { GROUP[g.id] = { label: g.label, habits: g.habits, c: GROUP_COLORS[g.id] || ['var(--speed)','var(--strengthc)','var(--endurance)'][i % 3] }; });
+const GOAL_GROUPS = (DATA.progress.groups || []).map(g => g.id);
 const ST = { achieved:['good', ICON.star, 'Achieved'], ahead:['good', ICON.up, 'Ahead'], 'on-track':['good', ICON.check, 'On track'], behind:['warn', ICON.clock, 'Behind'], 'no-data':['neutral', ICON.flat, 'No data yet'], 'no-target':['neutral', ICON.flat, 'Set a target'], started:['neutral', ICON.clock, 'Just started'] };
 const READ = { improving:['improving', ICON.up, 'Improving'], declining:['declining', ICON.down, 'Declining'], flat:['flat', ICON.flat, 'Steady'] };
-function unitStr(g){ return g.fmt === 'time' ? '' : g.unit === '/mi' ? '/mi' : g.unit; }
+function unitStr(g){ return g.fmt === 'time' || g.fmt === 'pct' ? '' : g.unit === '/mi' ? '/mi' : g.unit; }
 
 function renderProgress(){
   const P = DATA.progress, el = $('#view-progress');
   const rings = P.rings;
   const ringSvg = (() => { const size = 220, sw = 16, gap = 6; let s = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Goal progress rings">`;
-    ['speed','endurance','strength'].forEach((g, i) => { const r = size/2 - sw/2 - i*(sw+gap); const c = 2*Math.PI*r; const p = isNum(rings[g]) ? Math.max(0.005, rings[g]) : 0;
+    GOAL_GROUPS.forEach((g, i) => { const r = size/2 - sw/2 - i*(sw+gap); const c = 2*Math.PI*r; const p = isNum(rings[g]) ? Math.max(0.005, rings[g]) : 0;
       s += `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bar-empty)" stroke-width="${sw}"/>`;
       if(isNum(rings[g])) s += `<circle class="ring-fill" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${GROUP[g].c}" stroke-width="${sw}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-offset="${c*(1-p)}" data-tip="${GROUP[g].label}: ${Math.round(rings[g]*100)}% of the way from baseline to target"/>`; });
     return s + '</svg>'; })();
-  const groups = ['speed','endurance','strength'];
-  const ringLegend = groups.map(g => { const gs = P.goals.filter(x => x.group === g); const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length; const counted = gs.filter(x => x.status !== 'no-data' && x.status !== 'no-target').length;
-    return `<div class="row"><i style="background:${GROUP[g].c}"></i><div><b>${GROUP[g].label}</b><div class="tiny muted">${counted ? `${ok} of ${counted} goal${counted === 1 ? '' : 's'} on track or better` : 'No measurable goals yet'}</div></div><span class="num" style="font-size:22px;font-weight:650">${isNum(rings[g]) ? Math.round(rings[g]*100) + '%' : '—'}</span></div>`; }).join('');
+  const ringLegend = GOAL_GROUPS.map(g => { const gs = P.goals.filter(x => x.group === g); const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length; const counted = gs.filter(x => x.status !== 'no-data' && x.status !== 'no-target').length;
+    return `<div class="row"><i style="background:${GROUP[g].c}"></i><div><b>${GROUP[g].label}</b><div class="tiny muted">${counted ? `${ok} of ${counted} goal${counted === 1 ? '' : 's'} on track or better` : 'No measurable goals yet'}${GROUP[g].habits ? `<br>Habits: ${esc(GROUP[g].habits)}` : ''}</div></div><span class="num" style="font-size:22px;font-weight:650">${isNum(rings[g]) ? Math.round(rings[g]*100) + '%' : '—'}</span></div>`; }).join('');
 
-  const goalCards = P.goals.map(goalCard).join('');
+  const goalCards = GOAL_GROUPS.map(gid => { const gs = P.goals.filter(g => g.group === gid); if(!gs.length) return '';
+    return `<h3 style="margin:18px 0 4px;display:flex;align-items:center;gap:8px"><span class="cat-dot" style="margin:0;background:${GROUP[gid].c}"></span>${esc(GROUP[gid].label)}</h3>${GROUP[gid].habits ? `<div class="small muted" style="margin-bottom:10px">Habits: ${esc(GROUP[gid].habits)}</div>` : ''}<div class="grid g3">${gs.map(goalCard).join('')}</div>`; }).join('')
+    + (P.goals.some(g => !GOAL_GROUPS.includes(g.group)) ? `<div class="grid g3" style="margin-top:16px">${P.goals.filter(g => !GOAL_GROUPS.includes(g.group)).map(goalCard).join('')}</div>` : '');
   const anySuggested = P.goals.some(g => g.suggested);
 
   // improvements table
@@ -875,9 +919,10 @@ function renderProgress(){
     <div class="card rings-card">${ringSvg}<div class="ring-legend">${ringLegend}</div></div>
   </section>
   <section>
-    <div class="sec-head"><h2>Goals</h2><span class="sec-note">${anySuggested ? 'Goals tagged Suggested are starting points. Edit <code>goals.json</code> in the repo to set your own targets and dates.' : ''}</span></div>
-    <div class="grid g3">${goalCards || empty('No goals set', 'Add goals to goals.json.')}</div>
+    <div class="sec-head"><h2>Goals</h2><span class="sec-note">${P.planName ? `From your plan, <i>${esc(P.planName)}</i>. Targets are for Feb 28.` : ''} ${anySuggested ? 'Goals tagged Suggested are starting points.' : ''} Edit <code>goals.json</code> to change them.</span></div>
+    ${goalCards || empty('No goals set', 'Add goals to goals.json.')}
   </section>
+  ${scoreboardHtml(P.scoreboard)}
   <section>
     <div class="sec-head"><h2>Am I improving?</h2><span class="sec-note">Each metric now compared with 4 and 12 weeks ago. Training metrics use 4-week windows. Health metrics use 4-week averages.</span></div>
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Metric</th><th class="r">Now</th><th class="r">4 wk ago</th><th class="r hide-sm">12 wk ago</th><th>vs 4 wk ago</th></tr></thead><tbody>${impRows}</tbody></table></div></div>
@@ -933,6 +978,16 @@ function loadBalanceCard(lb, ts){
       <div style="position:relative;height:10px;border-radius:99px;background:var(--bar-empty);margin-top:4px;overflow:hidden">${isNum(lo) ? `<span style="position:absolute;top:0;bottom:0;left:${lo/max*100}%;width:${(hi-lo)/max*100}%;background:var(--good);opacity:.22"></span>` : ''}<span style="position:absolute;top:2px;bottom:2px;left:0;width:${Math.max(1, (v||0)/max*100)}%;background:var(--endurance);border-radius:99px"></span></div></div>`; }).join('')}
     ${fb ? `<div class="read" style="text-transform:none">Garmin's read: ${esc(fb)}.</div>` : ''}</div>`;
 }
+function scoreboardHtml(sb){
+  if(!sb || !sb.rows.length) return '';
+  const head = sb.dates.map(d => `<th class="r">${fmtDay(d)}</th>`).join('');
+  const rows = sb.rows.map(r => { const u = r.fmt === 'time' || r.fmt === 'pct' ? '' : (r.unit === '/mi' ? '/mi' : ' ' + r.unit); const [cls, ic, txt] = ST[r.status] || ST['no-data'];
+    return `<tr><td><b>${esc(r.name)}</b></td><td class="r num muted">${fmtBy(r.baseline, r.fmt)}</td>
+      ${r.checkpoints.map(c => `<td class="r num ${c.reached ? '' : 'faint'}">${c.reached ? fmtBy(c.v, r.fmt) : 'upcoming'}</td>`).join('')}
+      <td class="r num"><b>${fmtBy(r.current, r.fmt)}</b></td><td class="r num">${r.target == null ? '—' : fmtBy(r.target, r.fmt)}${esc(u)}</td><td><span class="pill ${cls}">${ic}${txt}</span></td></tr>`; }).join('');
+  return `<section><div class="sec-head"><h2>Scoreboard</h2><span class="sec-note">The plan's check-in numbers. Each column is filled in automatically on its date.${sb.next ? ` Next check-in: <b>${fmtDow(sb.next)} ${fmtDay(sb.next)}</b>${sb.daysToNext ? ` (in ${sb.daysToNext} day${sb.daysToNext === 1 ? '' : 's'})` : ' (today)'}.` : ''}</span></div>
+    <div class="card"><div class="table-wrap"><table><thead><tr><th>Metric</th><th class="r">Start</th>${head}<th class="r">Now</th><th class="r">Feb 28 target</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
+}
 function goalCard(g){
   const [cls, ic, txt] = ST[g.status] || ST['no-data'];
   const col = GROUP[g.group]?.c || 'var(--ink-blue)';
@@ -978,6 +1033,7 @@ document.addEventListener('click', e => {
   if(e.target.closest('[data-more]')){ logLimit += 30; return renderLog(); }
   const a = e.target.closest('[data-act]'); if(a){ const id = a.dataset.act; logOpen.has(id) ? logOpen.delete(id) : logOpen.add(id); return renderLog(); }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
+  const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); const c = findCard(iso); if(c){ $('#session-body').innerHTML = sessionHtml(c.planned[+i], iso); $('#session-dlg').showModal(); } return; }
   const m = e.target.closest('[data-manual]'); if(m){ const [iso, cat, title] = m.dataset.manual.split('|'); return toggleManual(iso, cat, title, m); }
 });
 $('#theme-toggle').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try{ localStorage.setItem('dash.theme', t); }catch(e){} });

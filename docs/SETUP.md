@@ -41,9 +41,21 @@ Status rules: **Achieved** when you reach the target. With a `by` date, **Ahead 
 compares your progress so far with how much of the time has passed (±10%). Without a date, it's
 **On track** while the 4-week trend is improving.
 
+### Your 12-week plan
+
+`goals.json` and `plan.json` hold your plan, *Stronger, Lighter, Faster* (Dec 7 to Feb 28). That covers the three goals with
+their Feb 28 targets, the Scoreboard check-ins (Dec 28, Jan 25, Feb 22), the weekly template, the three 4-week blocks,
+each week's Thursday session and the HR zones. Measures computed from your runs:
+
+- **Pace at HR 150**: a fit of pace against average HR across your last 4 weeks of runs, read at 150 bpm.
+- **Long-run HR drift**: pace-to-heart-rate ratio, first third vs last third of the mile laps of your latest 4+ mi run.
+- **Late cadence**: average cadence over the last 2 mile laps of that run.
+- **Zone 2 share**: share of run miles from runs averaging HR 152 or lower.
+- **Weight**: 7-day average of Garmin weigh-ins. It's empty until you weigh in.
+
 ### Editing the weekly plan
 
-`plan.json` lists sessions per weekday with a `cat` of `run`, `strength`, `walk`, `cycle` or `other`.
+`plan.json` has a normal week in `days` and per-week overrides in `weeks` (by plan week 1-12). It lists sessions per weekday with a `cat` of `run`, `strength`, `walk`, `cycle` or `other`.
 A planned session counts as done when Garmin has an activity of that type on that day, or when you tap
 **Mark done** on the page (for sessions not recorded on the watch).
 

@@ -179,6 +179,74 @@ def m_efficiency(ctx, as_of, w=28):
     return mean(vals)
 
 
+Z2_MAX_HR = 152
+
+
+def _long_runs(ctx, as_of, w=21, min_mi=4.0):
+    return [a for a in ctx.acts_in(*_win(as_of, w), "run")
+            if (a.get("distanceM") or 0) >= min_mi * M_PER_MI and not a.get("isRace")]
+
+
+def m_long_run(ctx, as_of, w=21):
+    runs = [a for a in ctx.acts_in(*_win(as_of, w or 21), "run") if not a.get("isRace")]
+    return max(((a.get("distanceM") or 0) / M_PER_MI for a in runs), default=None) if ctx.acts else None
+
+
+def _mile_laps(ctx, a):
+    sp = (ctx.details.get(str(a["id"])) or {}).get("splits") or []
+    return [l for l in sp if l.get("distM") and l["distM"] >= 0.9 * M_PER_MI and l.get("durSec") and l.get("avgHr")]
+
+
+def drift_pct(laps):
+    """Pace:HR decoupling between the first and last third of a run, in %."""
+    if len(laps) < 4:
+        return None
+    k = max(1, len(laps) // 3)
+
+    def ef(ls):
+        return sum(l["distM"] for l in ls) / sum(l["durSec"] for l in ls) / mean([l["avgHr"] for l in ls])
+    a, b = ef(laps[:k]), ef(laps[-k:])
+    return (a - b) / a * 100
+
+
+def m_hr_drift(ctx, as_of, w=21):
+    for a in _long_runs(ctx, as_of, w or 21):  # newest first
+        d = drift_pct(_mile_laps(ctx, a))
+        if d is not None:
+            return max(d, 0.0)
+    return None
+
+
+def m_late_cadence(ctx, as_of, w=21):
+    for a in _long_runs(ctx, as_of, w or 21):
+        laps = [l for l in _mile_laps(ctx, a) if l.get("cadence")]
+        if len(laps) >= 4:
+            return mean([l["cadence"] for l in laps[-2:]])
+    return None
+
+
+def m_pace_hr150(ctx, as_of, w=28, hr=150):
+    pts = [(a["avgHr"], run_pace(a)) for a in ctx.acts_in(*_win(as_of, w or 28), "run")
+           if not a.get("isRace") and a.get("avgHr") and run_pace(a) and (a.get("distanceM") or 0) >= 1.5 * M_PER_MI]
+    if len(pts) < 3:
+        return None
+    hrs = [p[0] for p in pts]
+    if not (min(hrs) - 6 <= hr <= max(hrs) + 6) or statistics.pstdev(hrs) < 2:
+        near = [p[1] for p in pts if abs(p[0] - hr) <= 4]
+        return mean(near)
+    mx, my = mean(hrs), mean([p[1] for p in pts])
+    b = sum((x - mx) * (y - my) for x, y in pts) / sum((x - mx) ** 2 for x in hrs)
+    b = min(b, 0.0)  # pace can't get slower as HR rises; noise guard
+    v = my + b * (hr - mx)
+    return v if 7 <= v <= 20 else None
+
+
+def m_z2_share(ctx, as_of, w=14):
+    runs = [a for a in ctx.acts_in(*_win(as_of, w or 14), "run") if a.get("avgHr") and a.get("distanceM")]
+    tot = sum(a["distanceM"] for a in runs)
+    return sum(a["distanceM"] for a in runs if a["avgHr"] <= Z2_MAX_HR) / tot if tot else None
+
+
 def _latest_on_or_before(series, as_of, max_age=45):
     best = None
     for k, v in series.items():
@@ -200,7 +268,13 @@ def _pred(key):
 
 
 def m_weight_lb(ctx, as_of, w=None):
-    v = _latest_on_or_before(ctx.fit.get("weight", {}), as_of, 21)
+    """7-day average of weigh-ins; falls back to the latest one within 3 weeks."""
+    ws = ctx.fit.get("weight", {})
+    lo = (as_of - timedelta(days=6)).isoformat()
+    week = [v["kg"] for k, v in ws.items() if lo <= k <= as_of.isoformat()]
+    if week:
+        return mean(week) * KG_TO_LB
+    v = _latest_on_or_before(ws, as_of, 21)
     return v["kg"] * KG_TO_LB if v else None
 
 
@@ -232,13 +306,18 @@ METRICS = {
     "intensity_week": (m_intensity_week, "Intensity minutes", "min/wk", "higher", "0", "endurance"),
     "strength_week": (m_strength_week, "Strength sessions", "/wk", "higher", "1", "strength"),
     "strength_volume": (m_strength_volume_week, "Lifting volume", "lb/wk", "higher", "0", "strength"),
+    "long_run_mi": (m_long_run, "Longest run (3 wk)", "mi", "higher", "1", "endurance"),
+    "hr_drift": (m_hr_drift, "Long-run HR drift", "%", "lower", "1", "endurance"),
+    "late_cadence": (m_late_cadence, "Cadence, last 2 mi of long run", "spm", "higher", "0", "speed"),
+    "pace_hr150": (m_pace_hr150, "Pace at HR 150", "/mi", "lower", "pace", "speed"),
+    "z2_share": (m_z2_share, "Easy (Zone 2) share of miles", "", "higher", "pct", "endurance"),
     "rhr": (m_rhr, "Resting heart rate", "bpm", "lower", "0", "health"),
     "hrv": (m_hrv, "Overnight HRV", "ms", "higher", "0", "health"),
     "sleep_h": (m_sleep_h, "Sleep", "h", "higher", "1", "health"),
     "sleep_score": (m_sleep_score, "Sleep score", "", "higher", "0", "health"),
     "steps": (m_steps, "Daily steps", "", "higher", "0", "health"),
     "stress": (m_stress, "Avg stress", "", "lower", "0", "health"),
-    "weight": (m_weight_lb, "Weight", "lb", "lower", "1", "health"),
+    "weight": (m_weight_lb, "Weight (7-day avg)", "lb", "lower", "1", "health"),
 }
 
 
@@ -267,7 +346,7 @@ def weekly_spark(ctx, key, weeks=12, window=None):
     return [{"date": d.isoformat(), "v": rnd(eval_metric(ctx, key, d, window), 3)} for d in ends]
 
 
-LOOSE = {"steps", "sleep_h", "sleep_score", "stress", "strength_volume", "run_mi_week", "intensity_week", "runs_week", "strength_week"}
+LOOSE = {"z2_share", "long_run_mi", "steps", "sleep_h", "sleep_score", "stress", "strength_volume", "run_mi_week", "intensity_week", "runs_week", "strength_week"}
 
 
 def trend_read(cur, prev, better, rel_threshold=0.01):
@@ -312,10 +391,13 @@ def eval_goals(ctx, goals_cfg):
             status = "no-target"
         if current is not None and target is not None:
             met = current <= target if better == "lower" else current >= target
-            if baseline is not None and baseline != target:
+            base_met = baseline is not None and (baseline <= target if better == "lower" else baseline >= target)
+            if baseline is not None and baseline != target and not base_met:
                 pct = max(0.0, min(1.0, (current - baseline) / (target - baseline)))
             else:
                 pct = 1.0 if met else 0.0
+            if not met:
+                pct = min(pct, 0.99)
             if met:
                 status, pct = "achieved", 1.0
             elif by and start and by > start:
@@ -335,14 +417,32 @@ def eval_goals(ctx, goals_cfg):
             "unit": unit, "fmt": fmt, "better": better, "suggested": bool(g.get("suggested")), "note": g.get("note"),
             "baseline": rnd(baseline, 3), "current": rnd(current, 3), "target": target, "pct": rnd(pct, 3),
             "status": status, "trend": trend, "start": start.isoformat(), "by": by.isoformat() if by else None,
-            "spark": weekly_spark(ctx, g["metric"]),
+            "spark": weekly_spark(ctx, g["metric"]), "scoreboard": bool(g.get("scoreboard")),
         })
     return out
 
 
-def rings(goals):
+DEFAULT_GROUPS = [{"id": "speed", "label": "Speed"}, {"id": "endurance", "label": "Endurance"}, {"id": "strength", "label": "Strength"}]
+
+
+def scoreboard(ctx, goals_cfg, goals):
+    cps = [parse_date(c) for c in goals_cfg.get("checkpoints", []) if parse_date(c)]
+    rows = []
+    for g in goals:
+        if not g["scoreboard"]:
+            continue
+        rows.append({"id": g["id"], "name": g["name"], "metric": g["metric"], "fmt": g["fmt"], "unit": g["unit"], "better": g["better"],
+                     "baseline": g["baseline"], "current": g["current"], "target": g["target"], "status": g["status"],
+                     "checkpoints": [{"date": c.isoformat(), "reached": c <= ctx.today,
+                                      "v": rnd(eval_metric(ctx, g["metric"], c), 3) if c <= ctx.today else None} for c in cps]})
+    nxt = next((c for c in cps if c >= ctx.today), None)
+    return {"rows": rows, "dates": [c.isoformat() for c in cps], "next": nxt.isoformat() if nxt else None,
+            "daysToNext": (nxt - ctx.today).days if nxt else None}
+
+
+def rings(goals, groups):
     out = {}
-    for grp in ("speed", "strength", "endurance"):
+    for grp in [g["id"] for g in groups]:
         ps = [g["pct"] for g in goals if g["group"] == grp and g["pct"] is not None]
         out[grp] = rnd(mean(ps), 3) if ps else None
     return out
@@ -350,11 +450,51 @@ def rings(goals):
 # ------------------------------------------------------------------ plan
 
 
-def plan_for(ctx, d):
+def plan_week(ctx, d):
     start = parse_date(ctx.plan.get("start"))
-    if start and d < start:
-        return []  # don't grade past weeks against a routine that didn't exist yet
-    return (ctx.plan.get("days") or {}).get(DOW[d.weekday()], []) or []
+    return (d - start).days // 7 + 1 if start and d >= start else None
+
+
+def plan_for(ctx, d):
+    start, end = parse_date(ctx.plan.get("start")), parse_date(ctx.plan.get("end"))
+    if (start and d < start) or (end and d > end):
+        return []  # don't grade weeks outside the plan
+    dow = DOW[d.weekday()]
+    wk = plan_week(ctx, d)
+    over = ((ctx.plan.get("weeks") or {}).get(str(wk)) or {}).get(dow) if wk else None
+    base = (ctx.plan.get("days") or {}).get(dow, []) or []
+    if over is None:
+        return base
+    # an override replaces the base session of the same category, keeping its fields as defaults
+    out = []
+    for o in over:
+        b = next((x for x in base if x.get("cat") == o.get("cat")), {})
+        out.append({**b, **o})
+    return out + [x for x in base if x.get("cat") not in {o.get("cat") for o in over}]
+
+
+def current_block(ctx, d):
+    for b in ctx.plan.get("blocks") or []:
+        if parse_date(b["start"]) <= d <= parse_date(b["end"]):
+            return b
+    return None
+
+
+def plan_status(ctx):
+    t = ctx.today
+    start, end = parse_date(ctx.plan.get("start")), parse_date(ctx.plan.get("end"))
+    if not start:
+        return None
+    wk = plan_week(ctx, t)
+    ws = week_start(t)
+    over = (ctx.plan.get("weeks") or {}).get(str(wk)) or {} if wk else {}
+    run_mi = sum((a.get("distanceM") or 0) for a in ctx.acts_in(ws, ws + timedelta(days=6), "run")) / M_PER_MI
+    return {"name": ctx.plan.get("name"), "start": start.isoformat(), "end": end.isoformat() if end else None,
+            "week": wk, "weeks": ((end - start).days + 1) // 7 if end else None,
+            "startsInDays": (start - t).days if t < start else 0, "finished": bool(end and t > end),
+            "block": current_block(ctx, t) or (current_block(ctx, start) if t < start else None),
+            "targetMi": over.get("targetMi"), "weekNote": over.get("note"), "runMiThisWeek": rnd(run_mi, 1),
+            "missedRule": ctx.plan.get("missedRule"), "flags": ctx.plan.get("flags") or [], "zones": ctx.plan.get("zones") or []}
 
 
 def day_card(ctx, d):
@@ -366,7 +506,7 @@ def day_card(ctx, d):
     items = []
     for p in planned:
         hit = p.get("cat") in done_cats
-        st = "done" if hit else ("today" if d == ctx.today else ("missed" if d < ctx.today else "upcoming"))
+        st = "done" if hit else ("today" if d == ctx.today else ("skipped" if p.get("optional") and d < ctx.today else ("missed" if d < ctx.today else "upcoming")))
         items.append({**p, "status": st})
     extra = [a for a in done if a["cat"] not in {p.get("cat") for p in planned}]
     return {"date": ds, "dow": DOW[d.weekday()], "planned": items, "activities": [act_brief(a) for a in done],
@@ -381,6 +521,8 @@ def week_adherence(ctx, ws):
         d = ws + timedelta(days=i)
         today_done = {a["cat"] for a in ctx.acts if a["date"] == d.isoformat()} | {m["cat"] for m in ctx.manual_sessions if m["date"] == d.isoformat()}
         for p in plan_for(ctx, d):
+            if p.get("optional"):
+                continue  # optional sessions (bike or rest) never count against adherence
             if d > ctx.today or (d == ctx.today and p.get("cat") not in today_done):
                 upcoming += 1
                 continue
@@ -508,6 +650,10 @@ def todays_call(ctx, rec, card):
         caution.append("load")
         notes.append(f"Training load is ramping fast (acute:chronic {acwr:.1f}).")
     planned = [p for p in card["planned"] if p["status"] != "done"]
+    base = ctx.plan.get("rhrBaseline")
+    if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
+        caution.append("rhr-plan")
+        notes.insert(0, f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: the plan says run easy instead of the hard session.")
     done = [p for p in card["planned"] if p["status"] == "done"]
     plan_txt = planned[0]["title"] if planned else None
     hard = any(p.get("intensity") == "hard" for p in planned)
@@ -551,6 +697,9 @@ def build_training(ctx):
     return {
         "activities": acts,
         "thisWeek": [day_card(ctx, ws + timedelta(days=i)) for i in range(7)],
+        "planStatus": plan_status(ctx),
+        "z2Weekly": [{"weekStart": w["weekStart"], "share": rnd(m_z2_share(ctx, min(parse_date(w["weekStart"]) + timedelta(days=6), t), 7), 3),
+                      "runMi": w["runMi"]} for w in weeks[-10:] if not w["upcoming"]],
         "nextWeek": [day_card(ctx, ws + timedelta(days=7 + i)) for i in range(7)],
         "plan": ctx.plan,
         "weeks": weeks,
@@ -565,9 +714,10 @@ def build_training(ctx):
 def build_progress(ctx, goals_cfg):
     t = ctx.today
     goals = eval_goals(ctx, goals_cfg)
+    groups = goals_cfg.get("groups") or DEFAULT_GROUPS
     improvements = []
-    for key in ("race_5k", "race_half", "run_pace", "efficiency", "cadence", "vo2max", "runs_week", "run_mi_week",
-                "strength_week", "strength_volume", "rhr", "hrv", "sleep_h", "steps", "weight"):
+    for key in ("pace_hr150", "race_5k", "race_half", "run_pace", "efficiency", "cadence", "vo2max", "runs_week", "run_mi_week",
+                "long_run_mi", "z2_share", "strength_week", "strength_volume", "rhr", "hrv", "sleep_h", "steps", "weight"):
         md = metric_def(key)
         win = 28 if key in ("rhr", "hrv", "sleep_h", "steps", "stress") else None
         cur = eval_metric(ctx, key, t, win)
@@ -644,7 +794,8 @@ def build_progress(ctx, goals_cfg):
     bed_sd = rnd(statistics.pstdev(beds), 0) if len(beds) >= 5 else None
     bed_avg = mean(beds)
     return {
-        "goals": goals, "rings": rings(goals), "improvements": improvements,
+        "goals": goals, "groups": groups, "rings": rings(goals, groups), "improvements": improvements,
+        "scoreboard": scoreboard(ctx, goals_cfg, goals), "planName": goals_cfg.get("plan"),
         "strength": {"weeks": strength_weeks, "exercises": exercises, "hasData": bool(sess), "hasWeights": any(s["volumeKg"] for s in sess)},
         "consistency": {"heatmap": heat, "weekStreak": streak, "planStreak": plan_streak, "active28": active28, "adherence": list(reversed(adh))},
         "prs": prs,

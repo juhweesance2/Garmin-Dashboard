@@ -23,7 +23,9 @@ def generate(root, today=None, seed=20):
     aid = 90000000000
     race_day = date(2026, 11, 8)
 
-    def add(d, cat, type_key, name, mi=None, pace=None, dur_min=None, hr=None, sets=None, race=False):
+    plan_start = date(2026, 12, 7)
+
+    def add(d, cat, type_key, name, mi=None, pace=None, dur_min=None, hr=None, sets=None, race=False, drift=0.08):
         nonlocal aid
         aid += rnd.randint(10, 999)
         dur = (pace * mi * 60) if mi else dur_min * 60
@@ -39,8 +41,10 @@ def generate(root, today=None, seed=20):
         acts[str(aid)] = a
         if cat == "run":
             n = int(mi)
-            splits = [{"distM": M_PER_MI, "durSec": round(pace * 60 * rnd.uniform(0.96, 1.05)), "avgHr": hr + rnd.randint(-6, 6),
-                       "cadence": a["cadence"] + rnd.randint(-3, 3), "elevGainM": rnd.randint(0, 10)} for _ in range(n)]
+            # drift: HR creeps up through the run at the same pace (decoupling)
+            splits = [{"distM": M_PER_MI, "durSec": round(pace * 60 * rnd.uniform(0.98, 1.02)),
+                       "avgHr": round(hr * (1 - drift / 2 + drift * k / max(1, n - 1))) + rnd.randint(-1, 1),
+                       "cadence": a["cadence"] + rnd.randint(-2, 2) - (round(drift * 60) if k >= n - 2 else 0), "elevGainM": rnd.randint(0, 10)} for k in range(n)]
             rem = mi - n
             if rem > 0.05:
                 splits.append({"distM": rem * M_PER_MI, "durSec": round(pace * 60 * rem), "avgHr": hr, "cadence": a["cadence"], "elevGainM": 1})
@@ -60,6 +64,30 @@ def generate(root, today=None, seed=20):
             continue  # post-race rest week
         if i == 0:
             continue  # today's workout not done yet
+        if d >= plan_start:
+            wk = (d - plan_start).days // 7 + 1
+            prog = min(1.0, (d - plan_start).days / 84)
+            if dow == 0 and rnd.random() > 0.1:
+                add(d, "run", "running", "Easy Run + Strides", round(rnd.uniform(3.0, 4.0), 2), 13.2 - 0.9 * prog + rnd.uniform(-0.15, 0.15), hr=rnd.randint(144, 151))
+            if dow == 3 and rnd.random() > 0.1:
+                add(d, "run", "running", "Hill Sprints" if wk <= 4 else "VO2 Intervals", round(rnd.uniform(2.6, 3.6), 2), 12.2 - 0.6 * prog, hr=rnd.randint(150, 158))
+            if dow == 5 and rnd.random() > 0.05:
+                lr = min(9.5, 4.5 + 0.5 * (wk - 1)) * (0.75 if wk in (4, 8) else 1)
+                add(d, "run", "running", "Long Run", round(lr, 2), 13.3 - 0.8 * prog + rnd.uniform(-0.1, 0.1), hr=rnd.randint(146, 151), drift=0.09 - 0.05 * prog)
+            if dow == 2 and rnd.random() > 0.45:
+                add(d, "cycle", "indoor_cycling", "Zone 2 Bike", dur_min=rnd.randint(40, 55), hr=rnd.randint(125, 140))
+            if dow in (1, 4) and rnd.random() > 0.15:
+                wkf = (d - plan_start).days / 7
+                if dow == 1:
+                    plan = [("Barbell Back Squat", 50 + 2.0 * wkf, 5), ("Bulgarian Split Squat", 10 + 0.7 * wkf, 8), ("Romanian Deadlift", 40 + 2.0 * wkf, 8), ("Single Leg Calf Raise", 8 + 0.5 * wkf, 12), ("Plank", 0, 1)]
+                else:
+                    plan = [("Step Up", 10 + 0.5 * wkf, 8), ("Hip Thrust", 40 + 2.5 * wkf, 10), ("Dumbbell Bench Press", 16 + 0.6 * wkf, 8), ("One Arm Dumbbell Row", 18 + 0.6 * wkf, 10)]
+                sets = []
+                for ex, kg, reps in plan:
+                    for _ in range(4 if ex == "Barbell Back Squat" else 3):
+                        sets.append({"exercise": ex, "reps": max(1, reps - rnd.randint(0, 1)) if reps > 1 else reps, "weightKg": round(kg, 1) or None, "durSec": 45})
+                add(d, "strength", "strength_training", "Strength A" if dow == 1 else "Strength B", dur_min=rnd.randint(45, 55), hr=rnd.randint(105, 125), sets=sets)
+            continue
         pre_race = d < race_day
         if dow == 1 and rnd.random() > 0.1:
             add(d, "run", "running", "Easy Run", round(rnd.uniform(2.8, 3.6), 2), 11.9 - 0.6 * progress + rnd.uniform(-0.2, 0.2), hr=rnd.randint(148, 158))
@@ -72,7 +100,7 @@ def generate(root, today=None, seed=20):
         if dow == 6 and rnd.random() > 0.6:
             add(d, "walk", "walking", "Walk", round(rnd.uniform(1.5, 3), 2), 19.5, hr=rnd.randint(95, 110))
         # strength: last ~5 weeks, Mon + most Fridays, with progressive loads (kg)
-        if i <= 36 and (dow == 0 or (dow == 4 and rnd.random() > 0.3)):
+        if False:  # the real account logged no strength before the plan
             wk = (36 - i) / 7
             if dow == 0:
                 plan = [("Barbell Back Squat", 40 + 2.5 * wk, 8), ("Romanian Deadlift", 45 + 2.5 * wk, 8), ("Split Squat", 12 + wk, 10), ("Calf Raise", 0, 15)]
@@ -128,13 +156,20 @@ def generate(root, today=None, seed=20):
         c.put_day(rec)
 
     # ---- fitness
-    vo2 = {(today - timedelta(days=i)).isoformat(): round(43 + 1.5 * (119 - i) / 119 + rnd.uniform(-0.2, 0.2), 1) for i in range(119, -1, -7)}
+    vo2 = {(today - timedelta(days=i)).isoformat(): round(41.6 + 1.2 * (119 - i) / 119 + rnd.uniform(-0.2, 0.2), 1) for i in range(119, -1, -7)}
     preds = {}
     for i in range(119, -1, -1):
         p = (119 - i) / 119
-        preds[(today - timedelta(days=i)).isoformat()] = {"5K": int(1650 - 70 * p + rnd.randint(-8, 8)), "10K": int(3480 - 150 * p), "Half": int(8000 - 330 * p), "Marathon": int(17200 - 700 * p)}
+        preds[(today - timedelta(days=i)).isoformat()] = {"5K": int(1850 - 60 * p + rnd.randint(-6, 6)), "10K": int(3900 - 130 * p), "Half": int(9000 - 250 * p + rnd.randint(-10, 10)), "Marathon": int(19000 - 500 * p)}
+    weight = {}
+    d = plan_start
+    while d <= today:
+        if rnd.random() > 0.15:
+            lb = 172 - 0.7 * (d - plan_start).days / 7 + rnd.uniform(-0.8, 0.8)
+            weight[d.isoformat()] = {"kg": round(lb / 2.20462, 2), "bodyFat": None}
+        d += timedelta(days=1)
     c.put_fitness({
-        "vo2": vo2, "racePredictions": preds,
+        "vo2": vo2, "racePredictions": preds, "weight": weight,
         "prs": [{"typeId": 2, "label": "Mile", "value": 485.2, "isTime": True, "date": None},
                 {"typeId": 3, "label": "5K", "value": 1618.5, "isTime": True, "date": None},
                 {"typeId": 4, "label": "10K", "value": 3733.5, "isTime": True, "date": None},

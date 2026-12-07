@@ -92,7 +92,7 @@ python -m dashboard --no-fetch                                       # re-render
 ```
 
 Pushing to a `claude/**` branch runs **Preview dashboard**, which builds the page from real data and
-attaches it to the workflow run as `dashboard-preview` without touching the live site.
+commits it to that branch as `preview.html` without touching the live site.
 
 ## Rollback to v19
 

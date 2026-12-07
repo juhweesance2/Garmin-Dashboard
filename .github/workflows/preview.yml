@@ -1,8 +1,9 @@
 name: Preview dashboard (branch only)
 
-# Builds the v20 page from real Garmin data on a feature branch WITHOUT
-# committing or touching the live site. The page is uploaded as a short-lived
-# workflow artifact so it can be checked before the branch is merged.
+# Builds the v20 page from real Garmin data on a feature branch without
+# touching the live site (Pages only serves main). The result is committed to
+# the same branch as preview.html, and the data/ cache it filled becomes the
+# starting history when the branch is merged.
 on:
   push:
     branches: ['claude/**']
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   preview:
@@ -27,8 +28,11 @@ jobs:
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
         run: python -m dashboard --out preview.html
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dashboard-preview
-          path: preview.html
-          retention-days: 2
+      - name: Commit preview to this branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -f preview.html data/
+          git commit -m "Preview build from real data" || echo "No changes"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

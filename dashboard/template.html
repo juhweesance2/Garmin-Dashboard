@@ -393,6 +393,8 @@ dialog#act-dlg{ max-width:780px; padding:0; }
 .route-leaflet{ position:absolute; inset:0; z-index:3; opacity:0; transition:opacity .3s; }
 .route-map.has-tiles .route-leaflet{ opacity:1; }
 .route-map.has-tiles .route-legend{ display:none; }
+.route-tiles{ filter:saturate(.55) contrast(.95); }
+:root[data-theme="dark"] .route-tiles{ filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.4); }
 .m-charts{ display:grid; gap:14px; margin-bottom:6px; }
 .m-charts h4, .m-sec h4{ font-size:14px; font-weight:650; margin-bottom:2px; }
 .m-charts h4 span, .m-sec h4 span{ font-weight:500; font-size:12px; margin-left:4px; }
@@ -1288,7 +1290,8 @@ function drawRoute(box, route, cat){
     const dark = document.documentElement.dataset.theme === 'dark';
     const map = L.map(holder, { zoomControl:true, attributionControl:true, scrollWheelZoom:false });
     let loaded = 0, failed = 0;
-    const tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, { subdomains:'abcd', maxZoom:19, attribution:'© OpenStreetMap © CARTO' });
+    // CARTO basemaps now need an API key, so use OpenStreetMap's own tiles (no key) and darken them with a CSS filter in dark mode.
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', className:'route-tiles' });
     tiles.on('tileload', () => { loaded++; if(loaded === 1) box.classList.add('has-tiles'); });
     tiles.on('tileerror', () => { failed++; if(!loaded && failed >= 3){ holder.remove(); } });
     tiles.addTo(map);

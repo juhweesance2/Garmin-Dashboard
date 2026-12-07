@@ -20,6 +20,9 @@ BACKFILL_PER_RUN = 60       # max missing days fetched per run (~5 calls/day)
 REFRESH_DAYS = 3            # always re-fetch today + the 2 previous days
 RUN_DETAIL_COUNT = 30       # recent runs that get splits
 STRENGTH_DETAIL_COUNT = 30  # recent strength sessions that get exercise sets
+TRACK_COUNT = 15            # recent runs that also get a GPS route, per-point stream and HR zones
+TRACK_ROUTE_PTS = 160       # points kept per route (map)
+TRACK_STREAM_PTS = 220      # points kept per stream (pace / HR / elevation charts)
 
 # ---------------------------------------------------------------- normalizers
 
@@ -167,6 +170,84 @@ def norm_splits(raw):
             "elevGainM": num(lap.get("elevationGain")),
         })
     return out
+
+
+def _thin(pts, n):
+    if len(pts) <= n:
+        return pts
+    step = (len(pts) - 1) / (n - 1)
+    return [pts[round(i * step)] for i in range(n)]
+
+
+def norm_track(raw):
+    """get_activity_details -> {route:[[lat,lon]], stream:[[mi, sec, hr, elevM]]}; {} when Garmin has none.
+
+    Reads the metricDescriptors / activityDetailMetrics table (the same source v19 used),
+    falling back to geoPolylineDTO for the route.
+    """
+    out = {}
+    if not isinstance(raw, dict):
+        return out
+    desc = dig(raw, "metricDescriptors") or []
+    rows = dig(raw, "activityDetailMetrics") or []
+    idx = {}
+    for d in desc:
+        if isinstance(d, dict) and d.get("metricsIndex") is not None:
+            k = str(d.get("key", ""))
+            idx.setdefault(k, d["metricsIndex"])
+    def col(*names):
+        for n in names:
+            if n in idx:
+                return idx[n]
+        return None
+    i_lat, i_lon = col("directLatitude"), col("directLongitude")
+    i_d, i_t = col("sumDistance"), col("sumElapsedDuration", "sumDuration")
+    i_hr, i_el = col("directHeartRate"), col("directElevation")
+    fuzzy = lambda word: next((i for k, i in idx.items() if word in k.lower()), None)
+    ts_ms = False
+    if i_d is None:
+        i_d = fuzzy("distance")
+    if i_t is None:
+        i_t = fuzzy("duration")
+    if i_t is None:
+        i_t, ts_ms = fuzzy("timestamp"), True
+    if i_hr is None:
+        i_hr = fuzzy("heartrate")
+    if i_el is None:
+        i_el = fuzzy("elevation")
+    route, stream = [], []
+    for r in rows:
+        v = r.get("metrics") if isinstance(r, dict) else None
+        if not isinstance(v, list):
+            continue
+        g = lambda i: v[i] if i is not None and i < len(v) and isinstance(v[i], (int, float)) else None
+        lat, lon = g(i_lat), g(i_lon)
+        if lat is not None and lon is not None and (lat or lon):
+            route.append([round(lat, 5), round(lon, 5)])
+        dm, t = g(i_d), g(i_t)
+        if dm is not None and t is not None:
+            hr, el = g(i_hr), g(i_el)
+            stream.append([round(dm / 1609.344, 3), round(t), round(hr) if hr else None, round(el, 1) if el is not None else None])
+    if len(route) < 2:
+        poly = dig(raw, "geoPolylineDTO", "polyline") or []
+        route = [[round(p["lat"], 5), round(p["lon"], 5)] for p in poly if isinstance(p, dict) and isinstance(p.get("lat"), (int, float)) and isinstance(p.get("lon"), (int, float))]
+    if len(route) >= 2:
+        out["route"] = _thin(route, TRACK_ROUTE_PTS)
+    if len(stream) >= 8:
+        stream.sort(key=lambda x: x[1])
+        if ts_ms:
+            t0 = stream[0][1]
+            stream = [[d, round((t - t0) / 1000), h, e] for d, t, h, e in stream]
+        out["stream"] = _thin(stream, TRACK_STREAM_PTS)
+    return out
+
+
+def norm_hr_zones(raw):
+    if not isinstance(raw, list):
+        return None
+    z = [{"zone": num(x.get("zoneNumber")), "sec": num(x.get("secsInZone")) or 0, "low": num(x.get("zoneLowBoundary"))}
+         for x in raw if isinstance(x, dict) and x.get("zoneNumber") is not None]
+    return sorted(z, key=lambda x: x["zone"]) or None
 
 
 def norm_sets(raw):
@@ -383,6 +464,19 @@ def refresh(client, cache, today=None):
             sp = safe_call(client.get_activity_splits, a["id"])
             if sp is not None:
                 cache.put_detail(a["id"], {"splits": norm_splits(sp)})
+    # routes + streams for the newest runs: one extra call pair per run, once ever ("track" marks it tried)
+    for a in [a for a in by_recent if a["cat"] == "run"][:TRACK_COUNT]:
+        det = cache.detail(a["id"])
+        if det is None or "track" in det:
+            continue
+        raw = safe_method(client, "get_activity_details", a["id"], maxchart=2000, maxpoly=4000)
+        if raw is None:
+            continue  # call failed: try again next run
+        det["track"] = norm_track(raw)
+        zones = norm_hr_zones(safe_method(client, "get_activity_hr_in_timezones", a["id"]))
+        if zones:
+            det["zones"] = zones
+        cache.put_detail(a["id"], det)
     for a in [a for a in by_recent if a["cat"] == "strength"][:STRENGTH_DETAIL_COUNT]:
         if cache.detail(a["id"]) is None:
             st = safe_method(client, "get_activity_exercise_sets", a["id"])

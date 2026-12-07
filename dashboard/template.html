@@ -416,6 +416,27 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
   dialog .dlg-actions{ position:sticky; bottom:0; background:var(--panel); padding-top:10px; }
 }
 
+
+/* tab reorganization */
+.glance{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0; width:100%; text-align:left; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.gl{ display:flex; flex-direction:column; gap:6px; padding:16px 20px; border-left:1px solid var(--border); }
+.gl:first-child{ border-left:none; }
+.gl-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.gl-top b{ color:var(--g); font-size:15px; }
+.gl-pct{ font-size:20px; font-weight:700; letter-spacing:-0.02em; }
+.glance:hover{ border-color:var(--faint); }
+@media (max-width:700px){ .glance{ grid-template-columns:1fr; } .gl{ border-left:none; border-top:1px solid var(--border); padding:12px 16px; } .gl:first-child{ border-top:none; } }
+.plan-line{ display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; padding:12px 18px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius-sm); font-size:14px; }
+.plan-line b{ font-size:16px; }
+.gr-btn{ display:block; width:100%; text-align:left; padding:0; border-radius:8px; }
+.gr-btn:hover .gr-name{ text-decoration:underline; text-underline-offset:3px; }
+.gr-more{ margin-left:auto; width:22px; height:22px; border-radius:50%; border:1px solid var(--border); display:inline-grid; place-items:center; color:var(--muted); font-size:14px; line-height:1; }
+.gd{ margin-top:12px; padding:12px; background:var(--raised); border-radius:var(--radius-sm); display:grid; gap:10px; }
+.gd-cps{ display:grid; grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); gap:6px; }
+.gd-cps div{ display:flex; flex-direction:column; }
+.gd-cps span{ font-size:11px; color:var(--faint); font-weight:600; }
+.gd-cps b{ font-size:15px; font-weight:650; }
+
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{ animation:none !important; transition:none !important; }
 }
@@ -768,8 +789,8 @@ function renderToday(){
     <div class="card act-card">${T.tiles.map(activityCell).join('')}</div>
   </section>
   <section>
-    <div class="sec-head"><h2>Your goals</h2><button class="link" data-view="progress">All progress →</button></div>
-    ${goalPillars()}
+    <div class="sec-head"><h2>Your goals</h2><button class="link" data-view="progress">Details in Progress →</button></div>
+    ${goalsGlance()}
   </section>
   <section>
     <div class="sec-head"><h2>${weekStripTitle()}</h2><button class="link" data-view="training">Training →</button></div>
@@ -810,6 +831,12 @@ function planTimeline(PS){
   </div>`;
 }
 
+function planLine(PS){
+  const b = PS.block, sb = (DATA.progress || {}).scoreboard || {};
+  const head = PS.finished ? 'Plan complete' : PS.startsInDays > 0 ? `Plan starts ${fmtDow(PS.start)} ${fmtDay(PS.start)}` : `Week ${PS.week} of ${PS.weeks}`;
+  return `<section class="first"><div class="plan-line"><b>${esc(head)}</b>${b && !PS.finished ? `<span>Block ${b.n}: ${esc(b.focus)}</span>` : ''}${sb.next && !PS.finished ? `<span class="muted">Next check-in ${fmtDay(sb.next)}</span>` : ''}${PS.startsInDays === 0 && isNum(PS.runMiThisWeek) ? `<span class="muted">${fmt1(PS.runMiThisWeek)} mi run this week${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''}</span>` : ''}</div></section>`;
+}
+
 /* readiness: one compact list instead of six cards */
 function readinessPanel(R){
   const rows = [];
@@ -843,16 +870,30 @@ function goalPos(g){
   if(!isNum(g.current) || !isNum(g.baseline) || !isNum(g.target) || g.target === g.baseline) return null;
   return Math.max(0, Math.min(1, (g.current - g.baseline) / (g.target - g.baseline)));
 }
-function goalRow(g){
+function goalRow(g, expand=false){
   const [cls, ic, txt] = ST[g.status] || ST['no-data'];
   const u = unitStr(g); const p = goalPos(g);
-  return `<div class="gr">
-    <div class="gr-top"><span class="gr-name">${esc(g.name)}</span><span class="pill ${cls}">${ic}${txt}</span></div>
-    <div class="gr-vals num"><b>${fmtBy(g.current, g.fmt)}</b><span class="faint">${esc(u)}</span><span class="gr-arrow">→</span><span class="muted">${g.target == null ? 'no target' : fmtBy(g.target, g.fmt) + (u && !u.startsWith('/') && u !== '%' ? ' ' : '') + esc(u)}</span></div>
-    <div class="track" role="img" aria-label="${p == null ? 'No current value yet' : Math.round(p*100) + '% of the way from start to target'}"><i style="width:${p == null ? 0 : Math.max(1.5, p*100)}%"></i>${p == null ? '' : `<b style="left:${p*100}%"></b>`}</div>
+  const head = `<div class="gr-top"><span class="gr-name">${esc(g.name)}</span><span class="pill ${cls}">${ic}${txt}</span></div>
+    <div class="gr-vals num"><b>${fmtBy(g.current, g.fmt)}</b><span class="faint">${esc(u)}</span><span class="gr-arrow">→</span><span class="muted">${g.target == null ? 'no target' : fmtBy(g.target, g.fmt) + (u && !u.startsWith('/') && u !== '%' ? ' ' : '') + esc(u)}</span>${expand ? `<span class="gr-more" aria-hidden="true">${goalOpen.has(g.id) ? '−' : '+'}</span>` : ''}</div>
+    <div class="track" role="img" aria-label="${p == null ? 'No current value yet' : Math.round(p*100) + '% of the way from start to target'}"><i style="width:${p == null ? 0 : Math.max(1.5, p*100)}%"></i>${p == null ? '' : `<b style="left:${p*100}%"></b>`}</div>`;
+  if(!expand) return `<div class="gr">${head}</div>`;
+  const open = goalOpen.has(g.id);
+  return `<div class="gr"><button class="gr-btn" data-goal="${esc(g.id)}" aria-expanded="${open}">${head}</button>${open ? goalDetail(g) : ''}</div>`;
+}
+let goalOpen = new Set();
+function goalDetail(g){
+  const col = GROUP[g.group]?.c || 'var(--ink-blue)'; const tr = READ[g.trend]; const u = unitStr(g);
+  const sb = ((DATA.progress.scoreboard || {}).rows || []).find(r => r.id === g.id);
+  const cps = sb ? `<div class="gd-cps">${[['Start', g.baseline, true], ...sb.checkpoints.map(c => [fmtDay(c.date), c.v, c.reached]), ['Now', g.current, true], ['Target', g.target, true]].map(([k, v, ok]) => `<div><span>${esc(k)}</span><b class="num ${ok ? '' : 'faint'}">${ok ? fmtBy(v, g.fmt) : 'later'}</b></div>`).join('')}</div>` : `<div class="gd-cps"><div><span>Start</span><b class="num">${fmtBy(g.baseline, g.fmt)}</b></div><div><span>Now</span><b class="num">${fmtBy(g.current, g.fmt)}</b></div><div><span>Target</span><b class="num">${g.target == null ? '—' : fmtBy(g.target, g.fmt)}</b></div></div>`;
+  return `<div class="gd">
+    ${cps}
+    <div class="gd-chart">${sparkline(g.spark.map(p => ({v:p.v})), col, g.better === 'lower' && g.fmt !== '0')}<div class="goal-range"><span>12 weeks ago</span><span>now</span></div></div>
+    ${tr ? `<div class="trend ${tr[0]}">${tr[1]}${tr[2]} over the last 4 weeks</div>` : ''}
+    ${g.note ? `<div class="small muted">${esc(g.note)}</div>` : ''}
+    ${g.by ? `<div class="tiny faint">Target date ${fmtDay(g.by)}, ${dt(g.by).getFullYear()}</div>` : ''}
   </div>`;
 }
-function goalPillars(){
+function goalPillars(expand=false){
   const P = DATA.progress;
   if(!GOAL_GROUPS.length) return empty('No goals set', 'Add goals to goals.json.');
   return `<div class="pillars">${GOAL_GROUPS.map(gid => {
@@ -865,8 +906,20 @@ function goalPillars(){
         <div class="pillar-score num">${isNum(r) ? Math.round(r*100) + '<span>%</span>' : '<span class="pillar-wait">Not started</span>'}</div>
       </div>
       <div class="pillar-sum tiny muted">${started ? `${ok} of ${gs.length} goal${gs.length === 1 ? '' : 's'} on track` : `${gs.length} goal${gs.length === 1 ? '' : 's'} · scoring starts ${DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon'}`}</div>
-      ${gs.map(goalRow).join('')}
+      ${gs.map(g => goalRow(g, expand)).join('')}
     </div>`; }).join('')}</div>`;
+}
+
+/* goals at a glance (Today): one slim row, details live in Progress */
+function goalsGlance(){
+  const P = DATA.progress; if(!GOAL_GROUPS.length) return '';
+  return `<button class="glance" data-view="progress">${GOAL_GROUPS.map(gid => {
+    const gs = P.goals.filter(g => g.group === gid); const r = P.rings[gid]; const G = GROUP[gid];
+    const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length;
+    const behind = gs.filter(x => x.status === 'behind').length;
+    return `<span class="gl" style="--g:${G.c}"><span class="gl-top"><b>${esc(G.label)}</b><span class="num gl-pct">${isNum(r) ? Math.round(r*100) + '%' : 'Not started'}</span></span>
+      <span class="track"><i style="width:${isNum(r) ? Math.max(1.5, r*100) : 0}%"></i></span>
+      <span class="tiny muted">${isNum(r) ? `${ok} of ${gs.length} on track${behind ? ` · ${behind} behind` : ''}` : `${gs.length} goal${gs.length === 1 ? '' : 's'} · starts ${DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon'}`}</span></span>`; }).join('')}</button>`;
 }
 
 /* week strip: compact version of the training week */
@@ -1000,7 +1053,7 @@ function renderTraining(){
   const preStart = PS && PS.startsInDays > 0 && PS.startsInDays <= 7;
   const cards = preStart ? TR.nextWeek.map(c => dayCardHtml(c)).join('') : weekCards;
   el.innerHTML = `
-  ${PS ? `<section class="first">${planTimeline(PS)}</section>` : ''}
+  ${PS ? planLine(PS) : ''}
   <section>
     <div class="sec-head"><h2>${preStart ? 'Week 1 (starts Monday)' : 'This week'}</h2><span class="sec-note">${preStart ? 'Your first plan week.' : 'Your plan against what Garmin recorded.'} Tap a session for details. Use Mark done for sessions you didn't record on the watch, or add a note to any day.</span></div>
     ${plan.suggested ? `<div class="small muted" style="margin-bottom:10px"><span class="tag">Suggested routine</span> ${esc(plan.note || '')} Edit <code>plan.json</code> in the repo to change it.</div>` : ''}
@@ -1257,17 +1310,7 @@ function unitStr(g){ return g.fmt === 'time' || g.fmt === 'pct' ? '' : g.unit ==
 function renderProgress(){
   const P = DATA.progress, el = $('#view-progress');
   const rings = P.rings;
-  const goalCards = GOAL_GROUPS.map(gid => { const gs = P.goals.filter(g => g.group === gid); if(!gs.length) return '';
-    return `<h3 style="margin:18px 0 4px;display:flex;align-items:center;gap:8px"><span class="cat-dot" style="margin:0;background:${GROUP[gid].c}"></span>${esc(GROUP[gid].label)}</h3>${GROUP[gid].habits ? `<div class="small muted" style="margin-bottom:10px">Habits: ${esc(GROUP[gid].habits)}</div>` : ''}<div class="grid g3">${gs.map(goalCard).join('')}</div>`; }).join('')
-    + (P.goals.some(g => !GOAL_GROUPS.includes(g.group)) ? `<div class="grid g3" style="margin-top:16px">${P.goals.filter(g => !GOAL_GROUPS.includes(g.group)).map(goalCard).join('')}</div>` : '');
   const anySuggested = P.goals.some(g => g.suggested);
-
-  // improvements table
-  const imp = P.improvements.filter(i => i.current != null || i.prev != null);
-  const impRows = imp.map(i => { const r = READ[i.read]; const g = { fmt:i.fmt, unit:i.unit };
-    return `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${GROUP[i.group].c}"></span>${esc(i.label)}</td>
-      <td class="r num"><b>${fmtBy(i.current, i.fmt)}</b> <span class="faint">${esc(unitStr(g))}</span></td><td class="r num muted">${fmtBy(i.prev, i.fmt)}</td><td class="r num muted hide-sm">${fmtBy(i.baseline, i.fmt)}</td>
-      <td>${r ? `<span class="trend ${r[0]}">${r[1]}${r[2]}</span>` : '<span class="faint small">Not enough data</span>'}</td></tr>`; }).join('');
 
   // speed
   const preds = P.series.predictions;
@@ -1313,17 +1356,9 @@ function renderProgress(){
 
   el.innerHTML = `
   <section>
-    <div class="sec-head"><h2>Total progress</h2><span class="sec-note">How far each goal has moved from its starting point toward its Feb 28 target.</span></div>
-    ${goalPillars()}
-  </section>
-  <section>
-    <div class="sec-head"><h2>Goals</h2><span class="sec-note">${P.planName ? `From your plan, <i>${esc(P.planName)}</i>. Targets are for Feb 28.` : ''} ${anySuggested ? 'Goals tagged Suggested are starting points.' : ''} Edit <code>goals.json</code> to change them.</span></div>
-    ${goalCards || empty('No goals set', 'Add goals to goals.json.')}
-  </section>
-  ${scoreboardHtml(P.scoreboard)}
-  <section>
-    <div class="sec-head"><h2>Am I improving?</h2><span class="sec-note">Each metric now compared with 4 and 12 weeks ago. Training metrics use 4-week windows. Health metrics use 4-week averages.</span></div>
-    <div class="card"><div class="table-wrap"><table><thead><tr><th>Metric</th><th class="r">Now</th><th class="r">4 wk ago</th><th class="r hide-sm">12 wk ago</th><th>vs 4 wk ago</th></tr></thead><tbody>${impRows}</tbody></table></div></div>
+    <div class="sec-head"><h2>Goals</h2><span class="sec-note">${P.planName ? `From <i>${esc(P.planName)}</i>. ` : ''}Each bar runs from your starting point to the Feb 28 target. Tap a goal for its trend, check-in scores and plan note.${P.scoreboard && P.scoreboard.next ? ` Next check-in <b>${fmtDow(P.scoreboard.next)} ${fmtDay(P.scoreboard.next)}</b>.` : ''} ${anySuggested ? 'Goals tagged Suggested are starting points.' : ''}</span></div>
+    ${goalPillars(true)}
+    <div class="tiny faint" style="margin-top:10px">Edit <code>goals.json</code> in the repo to change goals or targets.</div>
   </section>
   <section>
     <div class="sec-head"><h2>Speed</h2><span class="sec-note">Garmin's race predictions move as your running fitness changes. Lower is faster.</span></div>
@@ -1376,35 +1411,6 @@ function loadBalanceCard(lb, ts){
       <div style="position:relative;height:10px;border-radius:99px;background:var(--bar-empty);margin-top:4px;overflow:hidden">${isNum(lo) ? `<span style="position:absolute;top:0;bottom:0;left:${lo/max*100}%;width:${(hi-lo)/max*100}%;background:var(--good);opacity:.22"></span>` : ''}<span style="position:absolute;top:2px;bottom:2px;left:0;width:${Math.max(1, (v||0)/max*100)}%;background:var(--endurance);border-radius:99px"></span></div></div>`; }).join('')}
     ${fb ? `<div class="read" style="text-transform:none">Garmin's read: ${esc(fb)}.</div>` : ''}</div>`;
 }
-function scoreboardHtml(sb){
-  if(!sb || !sb.rows.length) return '';
-  const head = sb.dates.map(d => `<th class="r">${fmtDay(d)}</th>`).join('');
-  const rows = sb.rows.map(r => { const u = r.fmt === 'time' || r.fmt === 'pct' ? '' : (r.unit === '/mi' ? '/mi' : ' ' + r.unit); const [cls, ic, txt] = ST[r.status] || ST['no-data'];
-    return `<tr><td><b>${esc(r.name)}</b></td><td class="r num muted">${fmtBy(r.baseline, r.fmt)}</td>
-      ${r.checkpoints.map(c => `<td class="r num ${c.reached ? '' : 'faint'}">${c.reached ? fmtBy(c.v, r.fmt) : 'upcoming'}</td>`).join('')}
-      <td class="r num"><b>${fmtBy(r.current, r.fmt)}</b></td><td class="r num">${r.target == null ? '—' : fmtBy(r.target, r.fmt)}${esc(u)}</td><td><span class="pill ${cls}">${ic}${txt}</span></td></tr>`; }).join('');
-  return `<section><div class="sec-head"><h2>Scoreboard</h2><span class="sec-note">The plan's check-in numbers. Each column is filled in automatically on its date.${sb.next ? ` Next check-in: <b>${fmtDow(sb.next)} ${fmtDay(sb.next)}</b>${sb.daysToNext ? ` (in ${sb.daysToNext} day${sb.daysToNext === 1 ? '' : 's'})` : ' (today)'}.` : ''}</span></div>
-    <div class="card"><div class="table-wrap"><table><thead><tr><th>Metric</th><th class="r">Start</th>${head}<th class="r">Now</th><th class="r">Feb 28 target</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
-}
-function goalCard(g){
-  const [cls, ic, txt] = ST[g.status] || ST['no-data'];
-  const col = GROUP[g.group]?.c || 'var(--ink-blue)';
-  const tr = READ[g.trend];
-  const u = unitStr(g);
-  return `<div class="card goal" style="--g:${col}">
-    <div class="goal-top"><div><div class="eyebrow" style="color:${col}">${GROUP[g.group]?.label || ''}</div><h3>${esc(g.name)}</h3></div>
-      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="pill ${cls}">${ic}${txt}</span>${g.suggested ? '<span class="tag">Suggested</span>' : ''}</div></div>
-    <div class="goal-val num">${fmtBy(g.current, g.fmt)}<span class="unit">${esc(u)}</span></div>
-    ${isNum(g.pct) ? `<div class="progress-bar" style="--ink:${col}" role="img" aria-label="${Math.round(g.pct*100)}% of the way to target"><i style="width:${Math.max(2, g.pct*100)}%"></i></div>` : ''}
-    <div class="goal-range"><span>Start ${fmtBy(g.baseline, g.fmt)}${esc(u)}</span><span>${isNum(g.pct) ? Math.round(g.pct*100) + '% there' : ''}</span><span>Target ${g.target == null ? 'not set' : fmtBy(g.target, g.fmt) + u}</span></div>
-    ${sparkline(g.spark.map(p => ({v:p.v})), col, g.better === 'lower' && g.fmt !== '0' ? true : false)}
-    <div class="goal-range" style="margin-top:-4px"><span>12 weeks ago</span><span>now</span></div>
-    ${tr ? `<div class="trend ${tr[0]}">${tr[1]}${tr[2]} over the last 4 weeks</div>` : ''}
-    ${g.by ? `<div class="goal-note">Target date ${fmtDay(g.by)}, ${dt(g.by).getFullYear()}</div>` : ''}
-    ${g.note ? `<div class="goal-note keep">${esc(g.note)}</div>` : ''}
-  </div>`;
-}
-
 /* ------------------------------------------------------------ boot */
 function renderHeader(){
   const h = new Date().getHours();
@@ -1432,6 +1438,7 @@ document.addEventListener('click', e => {
   const f = e.target.closest('[data-filter]'); if(f){ logFilter = f.dataset.filter; logLimit = 15; document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b === f)); return renderLog(); }
   if(e.target.closest('[data-more]')){ logLimit += 30; return renderLog(); }
   const a = e.target.closest('[data-act]'); if(a) return openAct(a.dataset.act);
+  const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); const c = findCard(iso); if(c){ $('#session-body').innerHTML = sessionHtml(c.planned[+i], iso); $('#session-dlg').showModal(); } return; }
   const m = e.target.closest('[data-manual]'); if(m){ const [iso, cat, title] = m.dataset.manual.split('|'); return toggleManual(iso, cat, title, m); }

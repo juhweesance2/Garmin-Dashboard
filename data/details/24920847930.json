@@ -1,0 +1,53 @@
+{
+ "splits": [
+  {
+   "avgHr": 151.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 703.026,
+   "elevGainM": 4.0
+  },
+  {
+   "avgHr": 162.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 695.402,
+   "elevGainM": 0.0
+  },
+  {
+   "avgHr": 166.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 710.821,
+   "elevGainM": 2.0
+  },
+  {
+   "avgHr": 166.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 720.025,
+   "elevGainM": 6.0
+  },
+  {
+   "avgHr": 173.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 671.526,
+   "elevGainM": 4.0
+  },
+  {
+   "avgHr": 179.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 649.328,
+   "elevGainM": 2.0
+  },
+  {
+   "avgHr": 181.0,
+   "cadence": null,
+   "distM": 167.37,
+   "durSec": 71.122,
+   "elevGainM": 1.0
+  }
+ ]
+}

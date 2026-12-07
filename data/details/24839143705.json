@@ -1,0 +1,74 @@
+{
+ "splits": [
+  {
+   "avgHr": 152.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 717.082,
+   "elevGainM": 4.0
+  },
+  {
+   "avgHr": 161.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 712.224,
+   "elevGainM": 2.0
+  },
+  {
+   "avgHr": 165.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 719.924,
+   "elevGainM": 3.0
+  },
+  {
+   "avgHr": 167.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 741.96,
+   "elevGainM": 4.0
+  },
+  {
+   "avgHr": 168.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 737.601,
+   "elevGainM": 5.0
+  },
+  {
+   "avgHr": 169.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 739.388,
+   "elevGainM": 4.0
+  },
+  {
+   "avgHr": 167.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 767.643,
+   "elevGainM": 3.0
+  },
+  {
+   "avgHr": 171.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 711.982,
+   "elevGainM": 3.0
+  },
+  {
+   "avgHr": 179.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 686.473,
+   "elevGainM": 4.0
+  },
+  {
+   "avgHr": 182.0,
+   "cadence": null,
+   "distM": 9.68,
+   "durSec": 4.396,
+   "elevGainM": 0.0
+  }
+ ]
+}

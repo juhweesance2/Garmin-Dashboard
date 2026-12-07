@@ -834,6 +834,12 @@ function planTimeline(PS){
   </div>`;
 }
 
+/* Training tab: the plan hero lives on Today, so here it is one short lead-in to "This week". */
+function planBrief(PS){
+  if(PS.finished || PS.startsInDays > 0) return '';
+  const mi = isNum(PS.runMiThisWeek) ? ` · ${fmt1(PS.runMiThisWeek)}${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''} mi run` : '';
+  return `<b>Week ${PS.week} of ${PS.weeks}${mi}.</b> `;
+}
 function planLine(PS){
   const b = PS.block, sb = (DATA.progress || {}).scoreboard || {};
   const head = PS.finished ? 'Plan complete' : PS.startsInDays > 0 ? `Plan starts ${fmtDow(PS.start)} ${fmtDay(PS.start)}` : `Week ${PS.week} of ${PS.weeks}`;
@@ -1056,9 +1062,8 @@ function renderTraining(){
   const preStart = PS && PS.startsInDays > 0 && PS.startsInDays <= 7;
   const cards = preStart ? TR.nextWeek.map(c => dayCardHtml(c)).join('') : weekCards;
   el.innerHTML = `
-  ${PS ? planLine(PS) : ''}
-  <section>
-    <div class="sec-head"><h2>${preStart ? 'Week 1 (starts Monday)' : 'This week'}</h2><span class="sec-note">${preStart ? 'Your first plan week.' : 'Your plan against what Garmin recorded.'} Tap a session for details. Use Mark done for sessions you didn't record on the watch, or add a note to any day.</span></div>
+  <section class="first">
+    <div class="sec-head"><h2>${preStart ? 'Week 1 (starts Monday)' : 'This week'}</h2><span class="sec-note">${PS && !preStart ? planBrief(PS) : ''}${preStart ? 'Your first plan week.' : 'Your plan against what Garmin recorded.'} Tap a session for details. Use Mark done for sessions you didn't record on the watch, or add a note to any day.</span></div>
     ${plan.suggested ? `<div class="small muted" style="margin-bottom:10px"><span class="tag">Suggested routine</span> ${esc(plan.note || '')} Edit <code>plan.json</code> in the repo to change it.</div>` : ''}
     <div class="week-row">${cards}</div>
     ${PS && PS.missedRule ? `<div class="small muted" style="margin-top:10px">${esc(PS.missedRule)}</div>` : ''}

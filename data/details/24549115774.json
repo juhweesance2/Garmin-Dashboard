@@ -1,0 +1,39 @@
+{
+ "splits": [
+  {
+   "avgHr": 128.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 742.405,
+   "elevGainM": 8.0
+  },
+  {
+   "avgHr": 147.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 666.03,
+   "elevGainM": 3.0
+  },
+  {
+   "avgHr": 162.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 716.336,
+   "elevGainM": 8.0
+  },
+  {
+   "avgHr": 144.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 870.41,
+   "elevGainM": 8.0
+  },
+  {
+   "avgHr": 115.0,
+   "cadence": null,
+   "distM": 7.27,
+   "durSec": 4.981,
+   "elevGainM": 0.0
+  }
+ ]
+}

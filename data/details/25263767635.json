@@ -1,0 +1,25 @@
+{
+ "splits": [
+  {
+   "avgHr": 146.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 705.355,
+   "elevGainM": 6.0
+  },
+  {
+   "avgHr": 168.0,
+   "cadence": null,
+   "distM": 1609.34,
+   "durSec": 622.75,
+   "elevGainM": 2.0
+  },
+  {
+   "avgHr": 158.0,
+   "cadence": null,
+   "distM": 1374.63,
+   "durSec": 729.59,
+   "elevGainM": 3.0
+  }
+ ]
+}

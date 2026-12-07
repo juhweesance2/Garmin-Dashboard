@@ -1,0 +1,130 @@
+# Fitness Dashboard: setup guide (v20)
+
+The dashboard is a single `index.html` page on GitHub Pages. A GitHub Action
+runs twice a day, pulls your data from Garmin Connect, and rebuilds the page.
+There's no server and nothing to host.
+
+## What's on the page
+
+| View | Answers |
+|---|---|
+| **Today** | Today's call (train, go easy, or rest), today's workout, steps, intensity minutes, active calories, floors, and recovery (sleep, readiness, HRV, resting HR, Body Battery, stress) |
+| **Training** | This week's plan against what you did, plan adherence, weekly training time by type, the full workout log (runs, strength, walks…) with splits and sets, and running detail (pace, efficiency, cadence) |
+| **Progress** | Goal cards with start, current, target and status, Speed / Endurance / Strength progress rings, an "Am I improving?" table, race predictions, PRs, lift progression, health trends, and a consistency calendar |
+
+## Files
+
+| File | What it is | Edit it? |
+|---|---|---|
+| `goals.json` | Your goals: metric, target, start date, target date | **Yes** |
+| `plan.json` | Your weekly routine (what's planned each weekday) | **Yes** |
+| `manual_data.json` | Notes and "Mark done" check-offs saved from the page | Written by the page |
+| `data/` | Cached Garmin data (one small file per day, plus activities) | Written by the Action |
+| `dashboard/` | The code: `fetch.py` (Garmin), `stats.py` (all math), `template.html` (the page) | Only to change features |
+| `update_dashboard.py` | The old v19 script, kept for rollback | No |
+
+### Editing goals
+
+Open `goals.json` on GitHub, click the pencil, change a `target` or `by` date, and commit.
+The next sync (or **Actions → Update Garmin Dashboard → Run workflow**) recomputes everything.
+
+- `"suggested": true` shows a *Suggested* tag. Set it to `false` once a goal is really yours.
+- `"baseline": null` uses your value on the `start` date. Put a number there to fix it.
+- Units: times in **seconds** (26:00 = 1560), pace in **minutes per mile** (10:30 = 10.5), weights in **lb**.
+- Metrics you can use: `race_5k`, `race_10k`, `race_half`, `run_pace`, `efficiency`, `cadence`, `vo2max`,
+  `runs_week`, `run_mi_week`, `intensity_week`, `strength_week`, `strength_volume`, `lift:<exercise>`
+  (for example `lift:squat` or `lift:bench`, which matches any exercise name containing that word), `rhr`, `hrv`,
+  `sleep_h`, `sleep_score`, `steps`, `weight`.
+- `group` (`speed`, `strength`, `endurance`) decides which progress ring a goal counts toward.
+
+Status rules: **Achieved** when you reach the target. With a `by` date, **Ahead / On track / Behind**
+compares your progress so far with how much of the time has passed (±10%). Without a date, it's
+**On track** while the 4-week trend is improving.
+
+### Your 12-week plan
+
+`goals.json` and `plan.json` hold your plan, *Stronger, Lighter, Faster* (Dec 7 to Feb 28). That covers the three goals with
+their Feb 28 targets, the Scoreboard check-ins (Dec 28, Jan 25, Feb 22), the weekly template, the three 4-week blocks,
+each week's Thursday session and the HR zones. Measures computed from your runs:
+
+- **Pace at HR 150**: a fit of pace against average HR across your last 4 weeks of runs, read at 150 bpm.
+- **Long-run HR drift**: pace-to-heart-rate ratio, first third vs last third of the mile laps of your latest 4+ mi run.
+- **Late cadence**: average cadence over the last 2 mile laps of that run.
+- **Zone 2 share**: share of run miles from runs averaging HR 152 or lower.
+- **Weight**: 7-day average of Garmin weigh-ins. It's empty until you weigh in.
+
+### Editing the weekly plan
+
+`plan.json` has a normal week in `days` and per-week overrides in `weeks` (by plan week 1-12). It lists sessions per weekday with a `cat` of `run`, `strength`, `walk`, `cycle` or `other`.
+A planned session counts as done when Garmin has an activity of that type on that day, or when you tap
+**Mark done** on the page (for sessions not recorded on the watch).
+
+## Logging strength so it shows up
+
+Start a **Strength** activity on the watch when you lift. Afterwards, open the activity in Garmin
+Connect and check that each set has the right exercise, reps and **weight**. The dashboard reads the sets
+and builds lifting volume and an estimated 1-rep max per exercise.
+
+## Saving notes and check-offs (one-time, per device)
+
+The page saves notes to `manual_data.json` in this repo through the GitHub API. Since v20 the token
+is **not** stored in the page (the repo is public, so anyone could have read it). You paste it once on
+each device, and it stays in that browser.
+
+1. GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token.
+2. Repository access: **Only select repositories** → `Garmin-Dashboard`.
+3. Permissions → Repository → **Contents: Read and write**. Nothing else.
+4. Pick an expiration date (put a reminder in your calendar).
+5. On the dashboard, tap the **pencil** icon at the top, paste the token, then tap **Save & test**.
+
+You can remove the old `DASHBOARD_EDIT_TOKEN` Actions secret. v20 doesn't use it.
+
+## Troubleshooting
+
+| You see | Means | Fix |
+|---|---|---|
+| "Saving isn't set up on this device yet" | No token in this browser | Do the steps above on this device |
+| "token is expired or wrong (401)" | Token expired or mistyped | Make a new token and paste it again |
+| "isn't allowed to write (403)" | Token lacks Contents: write | Edit the token's permissions |
+| "can't see this repo (404)" | Token was made for another repo | Re-create it for Garmin-Dashboard |
+| A card says "No data yet" | Garmin returned nothing for that metric | Normal for a day or two after setup. See "About this data" at the bottom of the page for coverage |
+| Page didn't change after a sync | Browser or Pages cache | Pull to refresh, or wait a minute. Pages can lag ~1 min behind the commit |
+| Action log says "stopping backfill" | Garmin rate-limited or was down | Nothing to do. The next run continues |
+
+The Action log prints a **data coverage** table every run, showing how many of the last 28 days had
+each metric.
+
+## Running locally
+
+```bash
+pip install garminconnect
+python -m dashboard --mock --data-dir /tmp/mock --out preview.html   # made-up data, no login
+GARMIN_EMAIL=… GARMIN_PASSWORD=… python -m dashboard                 # real data
+python -m dashboard --no-fetch                                       # re-render from data/ only
+```
+
+Pushing to a `claude/**` branch runs **Preview dashboard**, which builds the page from real data and
+commits it to that branch as `preview.html` without touching the live site.
+
+## Rollback to v19
+
+In `.github/workflows/update.yml`, change `python -m dashboard` back to `python update_dashboard.py`
+and add the `DASHBOARD_EDIT_TOKEN` and `CARTO_API_KEY` env lines back. v19 is unchanged in the repo.
+
+## Changelog
+
+**v20 (Dec 2026): health & fitness rebuild**
+- Three views (Today / Training / Progress), mobile bottom tab bar, light and dark themes. Visual style
+  follows the Vexora reference: soft tinted cards and progress rings.
+- All activity types, not only runs. Strength sessions include sets, reps, weights and estimated 1RM.
+- Goals live in `goals.json`, and the weekly routine lives in `plan.json`, so nothing is hard-coded.
+- Garmin data is cached in `data/`. Each run refreshes the last 3 days and backfills missing older days
+  (up to 60 per run), so trends survive API hiccups.
+- All rolling stats (7-day, 4-week, 12-week) are computed in Python. Every card shows a comparison, and
+  missing data shows an honest empty state.
+- Notes and check-off token moved out of the public page into per-device browser storage. Error messages
+  name the cause.
+- Uses Pacific time for "today". Before, an evening run in UTC could already see tomorrow's date.
+- Retired the race-specific sections (countdown, taper, goal reassessment), since the Nov 8 half is done.
+- Dropped since v19: route maps (Leaflet and the CARTO key), drag-and-drop day swaps, the Google Fonts
+  download (the page now uses system fonts and makes no network calls except saving).

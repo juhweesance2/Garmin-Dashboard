@@ -1,0 +1,132 @@
+{
+ "prs": [
+  {
+   "activityId": 4025211281,
+   "date": "2019-09-05",
+   "isTime": true,
+   "label": "Mile",
+   "typeId": 2,
+   "value": 485.1730041503906
+  },
+  {
+   "activityId": 4025211281,
+   "date": "2019-09-05",
+   "isTime": true,
+   "label": "5K",
+   "typeId": 3,
+   "value": 1618.509033203125
+  },
+  {
+   "activityId": 3596067067,
+   "date": "2019-04-27",
+   "isTime": true,
+   "label": "10K",
+   "typeId": 4,
+   "value": 3733.533935546875
+  },
+  {
+   "activityId": 2890051601,
+   "date": "2018-07-29",
+   "isTime": true,
+   "label": "Half Marathon",
+   "typeId": 5,
+   "value": 8326.5673828125
+  },
+  {
+   "activityId": 3892229947,
+   "date": "2019-07-28",
+   "isTime": true,
+   "label": "Marathon",
+   "typeId": 6,
+   "value": 19017.951171875
+  },
+  {
+   "activityId": 3892229947,
+   "date": "2019-07-28",
+   "isTime": false,
+   "label": "Longest Run",
+   "typeId": 7,
+   "value": 42559.94140625
+  },
+  {
+   "activityId": 2697613095,
+   "date": "2018-05-14",
+   "isTime": false,
+   "label": "Longest Ride",
+   "typeId": 8,
+   "value": 11779.0400390625
+  },
+  {
+   "activityId": null,
+   "date": "2019-07-28",
+   "isTime": false,
+   "label": "Most Steps (day)",
+   "typeId": 12,
+   "value": 56333.0
+  },
+  {
+   "activityId": null,
+   "date": "2019-05-25",
+   "isTime": false,
+   "label": "Most Steps (week)",
+   "typeId": 13,
+   "value": 144596.0
+  },
+  {
+   "activityId": null,
+   "date": "2019-05-31",
+   "isTime": false,
+   "label": "Most Steps (month)",
+   "typeId": 14,
+   "value": 474183.0
+  },
+  {
+   "activityId": null,
+   "date": "2026-05-15",
+   "isTime": false,
+   "label": "Longest Daily Goal Streak",
+   "typeId": 15,
+   "value": 86.0
+  }
+ ],
+ "racePredictions": {
+  "2026-12-06": {
+   "10K": 3876,
+   "5K": 1823,
+   "Half": 8917,
+   "Marathon": 20071
+  }
+ },
+ "trainingStatus": {
+  "acuteLoad": 229,
+  "acwr": 1.6,
+  "chronicLoad": 137,
+  "loadBalance": {
+   "aerobicHigh": 160.2272,
+   "aerobicHighTarget": [
+    205,
+    369
+   ],
+   "aerobicLow": 274.7317,
+   "aerobicLowTarget": [
+    95,
+    260
+   ],
+   "anaerobic": 0.0,
+   "anaerobicTarget": [
+    0,
+    164
+   ],
+   "feedback": "AEROBIC_HIGH_SHORTAGE"
+  },
+  "status": "PRODUCTIVE_7"
+ },
+ "updated": "2026-12-07T05:23",
+ "vo2": {
+  "2026-09-20": 42.8,
+  "2026-09-27": 42.7,
+  "2026-10-11": 43.3,
+  "2026-11-08": 42.5,
+  "2026-12-05": 42.0
+ }
+}

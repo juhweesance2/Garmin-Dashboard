@@ -45,14 +45,13 @@ jobs:
         env:
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
-          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}     # optional (v10)
-          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}   # Google Sheets export; export skips if unset
-          SHEET_ID: ${{ secrets.SHEET_ID }}
-          DASHBOARD_EDIT_TOKEN: ${{ secrets.DASHBOARD_EDIT_TOKEN }}
-        run: python update_dashboard.py
+          # v20: the edit token is no longer baked into the public page. It's
+          # pasted once on your phone (pencil icon) and kept in that browser only.
+        run: python -m dashboard   # v20 (v19 is still in update_dashboard.py for rollback)
       - name: Commit updated dashboard
         run: |
-          git add index.html
+          # v20 also commits the data/ cache, so history builds up across runs
+          git add index.html data/
           git commit -m "Auto-update dashboard" || echo "No changes to commit"
           # A second pull --rebase here is safe now (index.html is already
           # committed, so the tree is clean again) — it catches anything that

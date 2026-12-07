@@ -1178,9 +1178,10 @@ function actModal(a){
   }
   if(a.splits && a.splits.length){
     const ps = a.splits.map(s => s.pace).filter(isNum); const pmin = Math.min(...ps), pmax = Math.max(...ps);
-    body += `<div class="m-sec"><h4>Splits</h4><div class="table-wrap"><table class="splits"><thead><tr><th>Mile</th><th>Pace</th><th class="r">HR</th><th class="r hide-sm">Cadence</th><th class="r">Elev</th></tr></thead><tbody>${a.splits.map((s, i) => {
+    const hasCad = a.splits.some(s => isNum(s.cadence));
+    body += `<div class="m-sec"><h4>Splits</h4><div class="table-wrap"><table class="splits"><thead><tr><th>Mile</th><th>Pace</th><th class="r">HR</th>${hasCad ? '<th class="r hide-sm">Cadence</th>' : ''}<th class="r">Elev</th></tr></thead><tbody>${a.splits.map((s, i) => {
       const w = isNum(s.pace) && pmax > pmin ? 35 + 65 * (pmax - s.pace) / (pmax - pmin) : 70;
-      return `<tr><td class="num">${s.mi < 0.95 ? fmt1(s.mi) : i + 1}</td><td><div class="sp"><i style="width:${w}%"></i><b class="num">${fmtPace(s.pace)}</b></div></td><td class="r num">${s.avgHr ?? '—'}</td><td class="r num hide-sm">${s.cadence ?? '—'}</td><td class="r num">${isNum(s.elevGainFt) ? '+' + fmtInt(s.elevGainFt) : '—'}</td></tr>`; }).join('')}</tbody></table></div>
+      return `<tr><td class="num">${s.mi < 0.95 ? fmt1(s.mi) : i + 1}</td><td><div class="sp"><i style="width:${w}%"></i><b class="num">${fmtPace(s.pace)}</b></div></td><td class="r num">${s.avgHr ?? '—'}</td>${hasCad ? `<td class="r num hide-sm">${s.cadence ?? '—'}</td>` : ''}<td class="r num">${isNum(s.elevGainFt) ? '+' + fmtInt(s.elevGainFt) : '—'}</td></tr>`; }).join('')}</tbody></table></div>
       <div class="tiny faint">Longer bar = faster mile.</div></div>`;
   }
   if(a.exercises && a.exercises.length) body += `<div class="m-sec"><h4>Exercises</h4>${actDetail(a)}</div>`;

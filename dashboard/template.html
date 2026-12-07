@@ -352,6 +352,7 @@ section.first{ margin-top:8px; }
 .ac svg.mini{ width:100%; height:44px; margin-top:12px; overflow:visible; }
 @media (max-width:860px){ .act-card{ grid-template-columns:repeat(2, minmax(0,1fr)); } .ac:nth-child(3){ border-left:none; } .ac:nth-child(n+3){ border-top:1px solid var(--border); } }
 
+section.tight{ margin-top:-14px; }
 details.more > summary{ font-weight:600; color:var(--muted); font-size:15px; list-style:none; display:inline-flex; align-items:center; gap:8px; }
 details.more > summary::before{ content:"+"; display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1px solid var(--border); font-size:14px; }
 details.more[open] > summary::before{ content:"−"; }
@@ -360,6 +361,51 @@ details.more[open] > summary::before{ content:"−"; }
 .goal .goal-note{ display:none; }
 .goal .goal-note.keep{ display:block; }
 .goal{ border-top:4px solid var(--g, var(--border)); }
+
+/* dialogs: the global margin reset pushed them off center; on phones they become a bottom sheet */
+dialog{ margin:auto; max-height:min(88vh, 900px); overflow:auto; overscroll-behavior:contain; }
+dialog#act-dlg{ max-width:780px; padding:0; }
+#act-body{ padding:20px 22px 24px; }
+.m-head{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; position:sticky; top:0; margin:-20px -22px 14px; padding:18px 22px 12px; background:var(--panel); border-bottom:1px solid var(--border); z-index:5; }
+.m-head h3{ font-size:22px; letter-spacing:-0.02em; margin-top:2px; }
+.m-head .icon-btn{ flex:none; }
+.m-head .icon-btn svg{ stroke-width:2.2; }
+.m-stats{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; margin-bottom:16px; }
+.ms{ box-shadow:inset -1px -1px 0 var(--border); padding:10px 12px; display:flex; flex-direction:column; min-width:0; }
+.ms span{ font-size:12px; color:var(--muted); font-weight:600; }
+.ms b{ font-size:20px; font-weight:700; letter-spacing:-0.02em; line-height:1.25; white-space:nowrap; }
+.ms b small{ font-size:12px; font-weight:500; color:var(--muted); letter-spacing:0; }
+.ms em{ font-style:normal; font-size:11.5px; color:var(--faint); }
+.route-map{ position:relative; height:280px; border-radius:var(--radius-sm); overflow:hidden; border:1px solid var(--border); background:var(--raised); margin-bottom:16px; }
+.route-svg{ position:absolute; inset:0; width:100%; height:100%; }
+.route-legend{ position:absolute; left:10px; bottom:8px; display:flex; gap:10px; color:var(--muted); z-index:2; }
+.route-legend span{ display:inline-flex; gap:5px; align-items:center; } .route-legend i{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+.route-leaflet{ position:absolute; inset:0; z-index:3; opacity:0; transition:opacity .3s; }
+.route-map.has-tiles .route-leaflet{ opacity:1; }
+.route-map.has-tiles .route-legend{ display:none; }
+.m-charts{ display:grid; gap:14px; margin-bottom:6px; }
+.m-charts h4, .m-sec h4{ font-size:14px; font-weight:650; margin-bottom:2px; }
+.m-charts h4 span, .m-sec h4 span{ font-weight:500; font-size:12px; margin-left:4px; }
+.m-sec{ margin-top:18px; }
+.zbar{ display:flex; height:14px; border-radius:7px; overflow:hidden; gap:2px; margin:8px 0; }
+.zbar i{ display:block; height:100%; }
+.zlist{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; }
+.zlist span{ display:inline-flex; align-items:center; gap:6px; } .zlist i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
+.sp{ position:relative; height:24px; min-width:120px; }
+.sp i{ position:absolute; left:0; top:3px; bottom:3px; border-radius:6px; background:color-mix(in srgb, var(--speed) 22%, transparent); }
+.sp b{ position:relative; line-height:24px; padding-left:8px; font-weight:650; }
+.log-row{ border-radius:10px; }
+@media (max-width:620px){
+  dialog{ width:100%; max-width:none !important; margin:auto 0 0; border-radius:20px 20px 0 0; max-height:92vh; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  dialog#act-dlg{ padding:0; }
+  #act-body{ padding:16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .m-head{ margin:-16px -16px 12px; padding:14px 16px 10px; }
+  .m-head h3{ font-size:19px; }
+  .m-stats{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .route-map{ height:220px; }
+  dialog .dlg-actions{ position:sticky; bottom:0; background:var(--panel); padding-top:10px; }
+}
 
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{ animation:none !important; transition:none !important; }
@@ -407,6 +453,8 @@ details.more[open] > summary::before{ content:"−"; }
   <div class="save-status" id="note-status"></div>
   <div class="dlg-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="note-save">Save note</button></div>
 </dialog>
+
+<dialog id="act-dlg" aria-label="Workout details"><div id="act-body"></div></dialog>
 
 <dialog id="session-dlg">
   <div id="session-body"></div>
@@ -703,6 +751,13 @@ function renderToday(){
       <div class="card ready-card">${readinessPanel(R)}</div>
     </div>
   </section>
+  <section class="tight">
+    <details class="more"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
+  </section>
+  <section>
+    <div class="sec-head"><h2>Daily activity</h2><span class="sec-note">Last 7 days, today on the right.</span></div>
+    <div class="card act-card">${T.tiles.map(activityCell).join('')}</div>
+  </section>
   <section>
     <div class="sec-head"><h2>Your goals</h2><button class="link" data-view="progress">All progress →</button></div>
     ${goalPillars()}
@@ -711,13 +766,7 @@ function renderToday(){
     <div class="sec-head"><h2>${weekStripTitle()}</h2><button class="link" data-view="training">Training →</button></div>
     ${weekStrip()}
   </section>
-  <section>
-    <div class="sec-head"><h2>Daily activity</h2><span class="sec-note">Last 7 days, today on the right.</span></div>
-    <div class="card act-card">${T.tiles.map(activityCell).join('')}</div>
-  </section>
-  <section>
-    <details class="more"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
-  </section>`;
+  `;
   renderTodayWorkout();
   fillCharts(el); animateRings(el);
 }
@@ -916,7 +965,7 @@ function renderTodayWorkout(){
 }
 
 /* ------------------------------------------------------------ TRAINING */
-let logFilter = 'all', logOpen = new Set(), logLimit = 15;
+let logFilter = 'all', logLimit = 15;
 function renderTraining(){
   const TR = DATA.training, el = $('#view-training');
   const weekCards = TR.thisWeek.map(c => dayCardHtml(c)).join('');
@@ -961,7 +1010,7 @@ function renderTraining(){
     </div>
   </section>
   <section>
-    <div class="sec-head"><h2>Workout log</h2><span class="sec-note">Every activity from the last 6 months. Tap a row for splits (runs) or sets (strength).</span></div>
+    <div class="sec-head"><h2>Workout log</h2><span class="sec-note">Every activity from the last 6 months. Tap one for its map, charts, splits or sets.</span></div>
     <div class="card">
       <div class="filters" role="group" aria-label="Filter workouts">${['all', ...cats].map(c => { const n = c === 'all' ? TR.activities.length : TR.activities.filter(a => a.cat === c).length; if(c !== 'all' && !n && c !== 'strength') return ''; return `<button class="filter" data-filter="${c}" aria-pressed="${logFilter === c}">${c === 'all' ? '' : `<span class="cat-dot" style="margin:0;background:${CAT[c].c}"></span>`}${c === 'all' ? 'All' : CAT[c].label} <span class="faint">${n}</span></button>`; }).join('')}</div>
       <div id="log-list"></div>
@@ -1029,7 +1078,6 @@ function renderLog(){
   const acts = DATA.training.activities.filter(a => logFilter === 'all' || a.cat === logFilter);
   if(!acts.length){ box.innerHTML = logFilter === 'strength' ? empty('No strength sessions on Garmin yet', 'Start a <b style="display:inline">Strength</b> activity on your watch when you lift, then add weights per set in the Garmin Connect app. Sets, reps and weights will show here and feed the Strength progress charts.') : empty('Nothing here yet', ''); return; }
   box.innerHTML = acts.slice(0, logLimit).map(a => {
-    const open = logOpen.has(String(a.id));
     const stats = [];
     if(isNum(a.distanceM) && a.cat !== 'strength') stats.push(`${fmt1(mi(a.distanceM))} mi`);
     stats.push(fmtDur(a.durationSec));
@@ -1038,10 +1086,10 @@ function renderLog(){
     if(isNum(a.aerobicTE)) stats.push(`TE ${a.aerobicTE.toFixed(1)}${isNum(a.anaerobicTE) ? ` / ${a.anaerobicTE.toFixed(1)}` : ''}`);
     if(isNum(a.kcal)) stats.push(`${fmtInt(a.kcal)} kcal`);
     if(a.cat === 'strength' && isNum(a.sets)) stats.push(`${a.sets} sets · ${fmtInt(a.reps)} reps`);
-    return `<button class="log-row" data-act="${a.id}" aria-expanded="${open}"><span class="cat-dot" style="margin:0;background:${CAT[a.cat].c}"></span>
+    return `<button class="log-row" data-act="${a.id}" aria-haspopup="dialog"><span class="cat-dot" style="margin:0;background:${CAT[a.cat].c}"></span>
       <span><b>${esc(a.name)}</b>${a.isRace ? '<span class="badge-pr">RACE</span>' : ''}${a.pr ? '<span class="badge-pr">PR</span>' : ''}<div class="log-stats">${stats.map(esc).join('<span class="faint">·</span>')}</div></span>
       <span class="small muted" style="text-align:right">${fmtDow(a.date)}<br>${fmtDay(a.date)}</span></button>
-      ${open ? `<div class="log-detail">${actDetail(a)}</div>` : ''}`;
+`;
   }).join('') + (acts.length > logLimit ? `<div style="padding:12px 0 0;text-align:center"><button class="btn" data-more>Show more (${acts.length - logLimit} older)</button></div>` : '');
 }
 function actDetail(a){
@@ -1054,6 +1102,138 @@ function actDetail(a){
   }
   if(a.cat === 'strength') return '<div class="small muted">No set details recorded for this session. Add weights and reps in Garmin Connect to track progression.</div>';
   return '<div class="small muted">No lap detail for this activity (only the most recent 30 runs keep splits).</div>';
+}
+
+/* ------------------------------------------------------------ activity detail popup */
+function openAct(id){
+  const a = DATA.training.activities.find(x => String(x.id) === String(id)); if(!a) return;
+  $('#act-body').innerHTML = actModal(a);
+  const dlg = $('#act-dlg'); dlg.showModal(); dlg.scrollTop = 0;
+  fillCharts(dlg);
+  if(a.route) drawRoute($('#route-map'), a.route, a.cat);
+}
+function smoothPace(st){
+  // pace over the trailing ~0.25 mi, so GPS jitter doesn't spike the line
+  const out = []; let j = 0;
+  for(let i = 0; i < st.length; i++){
+    while(j < i && st[i][0] - st[j+1][0] >= 0.25) j++;
+    const dd = st[i][0] - st[j][0], dt = st[i][1] - st[j][1];
+    const p = dd >= 0.1 && dt > 0 ? (dt / 60) / dd : null;
+    out.push(p != null && p < 25 && p > 3 ? p : null);
+  }
+  return out;
+}
+function _streamChart(xs, ys, {W, H=130, color, fmt, invert=false, area=false, unit='', label=''}){
+  const L = 42, B = 20, T = 8;
+  const v = ys.filter(isNum); if(v.length < 2) return `<div class="tiny faint">No ${esc(label.toLowerCase())} data for this run.</div>`;
+  let lo = Math.min(...v), hi = Math.max(...v); const sp = (hi - lo) || 1; lo -= sp*.12; hi += sp*.12;
+  const xmax = xs[xs.length-1] || 1;
+  const x = scale(0, xmax, L, W - 4), y = invert ? scale(lo, hi, T, H - B) : scale(lo, hi, H - B, T);
+  let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)} over distance">`;
+  [lo + sp*.12, (lo+hi)/2, hi - sp*.12].forEach(g => { s += `<line class="grid-line" x1="${L}" x2="${W}" y1="${y(g)}" y2="${y(g)}"/><text class="lbl" x="${L-6}" y="${y(g)+4}" text-anchor="end">${fmt(g)}</text>`; });
+  let d = '', pen = false, first = null, last = null;
+  ys.forEach((val, i) => { if(isNum(val)){ d += `${pen ? 'L' : 'M'}${x(xs[i]).toFixed(1)},${y(val).toFixed(1)}`; pen = true; if(first == null) first = i; last = i; } else pen = false; });
+  if(area && first != null) s += `<path d="${d}L${x(xs[last]).toFixed(1)},${H-B}L${x(xs[first]).toFixed(1)},${H-B}Z" fill="${color}" opacity=".16"/>`;
+  s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const ticks = xmax > 8 ? 2 : 1; for(let m = 0; m <= xmax + 1e-6; m += ticks) s += `<text class="lbl" x="${x(m)}" y="${H-5}" text-anchor="middle">${m} mi</text>`;
+  const bins = Math.min(60, xs.length), bw = (W - L) / bins;
+  for(let b = 0; b < bins; b++){ const lo2 = xmax * b / bins, hi2 = xmax * (b+1) / bins; const idx = xs.map((q, i) => q >= lo2 && q < hi2 && isNum(ys[i]) ? i : -1).filter(i => i >= 0); if(!idx.length) continue;
+    const avg = idx.reduce((t, i) => t + ys[i], 0) / idx.length; s += `<rect class="hit" x="${L + b*bw}" y="${T}" width="${bw}" height="${H-B-T}" data-tip="${fmt1(lo2)}–${fmt1(hi2)} mi: ${fmt(avg)}${unit}"/>`; }
+  return s + '</svg>';
+}
+function streamChart(xs, ys, o){ return slot(W => _streamChart(xs, ys, {...o, W})); }
+const ZONE_C = ['#C7D3E8', '#94B0E3', '#5E8AE0', '#3461C1', '#1C3478']; // one-hue ramp: reads by lightness, safe for color blindness
+function actModal(a){
+  const isRun = a.cat === 'run';
+  const st = [];
+  const add = (k, v, sub='') => { if(v != null && v !== '—') st.push(`<div class="ms"><span>${k}</span><b class="num">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`); };
+  if(isNum(a.distanceM)) add('Distance', `${fmt1(mi(a.distanceM))}<small> mi</small>`);
+  add('Time', fmtTime(a.durationSec));
+  if(isRun && isNum(a.pace)) add('Avg pace', `${fmtPace(a.pace)}<small> /mi</small>`);
+  if(isNum(a.avgHr)) add('Avg HR', `${a.avgHr}<small> bpm</small>`, isNum(a.maxHr) ? `max ${a.maxHr}` : '');
+  if(isNum(a.cadence)) add('Cadence', `${fmtInt(a.cadence)}<small> spm</small>`);
+  if(isNum(a.elevGainM)) add('Elevation gain', `${fmtInt(a.elevGainM * 3.28084)}<small> ft</small>`);
+  if(isNum(a.aerobicTE)) add('Training effect', `${a.aerobicTE.toFixed(1)}`, isNum(a.anaerobicTE) ? `aerobic · ${a.anaerobicTE.toFixed(1)} anaerobic` : 'aerobic');
+  if(isNum(a.load)) add('Load', fmtInt(a.load));
+  if(isNum(a.kcal)) add('Calories', `${fmtInt(a.kcal)}<small> kcal</small>`);
+  if(a.cat === 'strength' && isNum(a.sets)) add('Sets', `${a.sets}`, isNum(a.reps) ? `${fmtInt(a.reps)} reps` : '');
+
+  let body = '';
+  if(a.route) body += `<div class="route-map" id="route-map" aria-label="Route map"></div>`;
+  if(a.stream && a.stream.length > 8){
+    const xs = a.stream.map(p => p[0]);
+    const pace = isRun ? smoothPace(a.stream) : null;
+    const hr = a.stream.map(p => p[2]); const el = a.stream.map(p => isNum(p[3]) ? p[3] * 3.28084 : null);
+    body += `<div class="m-charts">
+      ${isRun ? `<div><h4>Pace <span class="faint">min/mi, faster is higher</span></h4>${streamChart(xs, pace, {color:'var(--speed)', fmt:fmtPace, invert:true, unit:'/mi', label:'Pace'})}</div>` : ''}
+      <div><h4>Heart rate <span class="faint">bpm</span></h4>${streamChart(xs, hr, {color:'var(--bad)', fmt:fmtInt, unit:' bpm', label:'Heart rate'})}</div>
+      <div><h4>Elevation <span class="faint">ft</span></h4>${streamChart(xs, el, {color:'var(--muted)', fmt:fmtInt, unit:' ft', area:true, label:'Elevation'})}</div>
+    </div>`;
+  }
+  if(a.zones && a.zones.some(z => z.sec > 0)){
+    const tot = a.zones.reduce((t, z) => t + z.sec, 0) || 1;
+    body += `<div class="m-sec"><h4>Time in heart-rate zones</h4>
+      <div class="zbar">${a.zones.map((z, i) => z.sec ? `<i style="width:${z.sec/tot*100}%;background:${ZONE_C[i] || 'var(--faint)'}" data-tip="Zone ${z.zone}${z.low ? ` (${z.low}+ bpm)` : ''}: ${fmtDur(z.sec)}"></i>` : '').join('')}</div>
+      <div class="zlist">${a.zones.map((z, i) => `<span><i style="background:${ZONE_C[i] || 'var(--faint)'}"></i>Z${z.zone}${z.low ? ` <span class="faint">${z.low}+</span>` : ''} <b class="num">${fmtDur(z.sec)}</b> <span class="faint">${Math.round(z.sec/tot*100)}%</span></span>`).join('')}</div></div>`;
+  }
+  if(a.splits && a.splits.length){
+    const ps = a.splits.map(s => s.pace).filter(isNum); const pmin = Math.min(...ps), pmax = Math.max(...ps);
+    const hasCad = a.splits.some(s => isNum(s.cadence));
+    body += `<div class="m-sec"><h4>Splits</h4><div class="table-wrap"><table class="splits"><thead><tr><th>Mile</th><th>Pace</th><th class="r">HR</th>${hasCad ? '<th class="r hide-sm">Cadence</th>' : ''}<th class="r">Elev</th></tr></thead><tbody>${a.splits.map((s, i) => {
+      const w = isNum(s.pace) && pmax > pmin ? 35 + 65 * (pmax - s.pace) / (pmax - pmin) : 70;
+      return `<tr><td class="num">${s.mi < 0.95 ? fmt1(s.mi) : i + 1}</td><td><div class="sp"><i style="width:${w}%"></i><b class="num">${fmtPace(s.pace)}</b></div></td><td class="r num">${s.avgHr ?? '—'}</td>${hasCad ? `<td class="r num hide-sm">${s.cadence ?? '—'}</td>` : ''}<td class="r num">${isNum(s.elevGainFt) ? '+' + fmtInt(s.elevGainFt) : '—'}</td></tr>`; }).join('')}</tbody></table></div>
+      <div class="tiny faint">Longer bar = faster mile.</div></div>`;
+  }
+  if(a.exercises && a.exercises.length) body += `<div class="m-sec"><h4>Exercises</h4>${actDetail(a)}</div>`;
+  if(!body && (isRun || a.cat === 'strength')) body = `<div class="m-sec">${actDetail(a)}</div>`;
+  else if(isRun && !a.route && !a.stream) body += `<div class="tiny faint" style="margin-top:10px">Map and charts are kept for your 15 most recent runs.</div>`;
+  return `<div class="m-head"><div><div class="eyebrow">${fmtDow(a.date)} ${fmtDay(a.date)}, ${dt(a.date).getFullYear()}${a.start ? ` · ${esc(a.start)}` : ''} · ${CAT[a.cat]?.label || ''}</div>
+      <h3>${esc(a.name)}${a.isRace ? '<span class="badge-pr">RACE</span>' : ''}${a.pr ? '<span class="badge-pr">PR</span>' : ''}</h3></div>
+      <button class="icon-btn" data-close aria-label="Close">${ICON.x}</button></div>
+    <div class="m-stats">${st.join('')}</div>${body}`;
+}
+/* route: Leaflet map with street tiles when they load, a plain drawn route otherwise */
+function routeSvg(route){
+  const lats = route.map(p => p[0]), lons = route.map(p => p[1]);
+  const k = Math.cos((Math.min(...lats) + Math.max(...lats)) / 2 * Math.PI / 180);
+  const xs = lons.map(v => v * k), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...lats), y1 = Math.max(...lats);
+  const W = 600, H = 300, pad = 24, s = Math.min((W - 2*pad) / ((x1 - x0) || 1e-6), (H - 2*pad) / ((y1 - y0) || 1e-6));
+  const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+  const P = route.map((p, i) => [ox + (xs[i] - x0) * s, H - oy - (p[0] - y0) * s]);
+  const d = P.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="route-svg"><path d="${d}" fill="none" stroke="var(--panel)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--speed)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${P[0][0]}" cy="${P[0][1]}" r="7" fill="var(--good)" stroke="var(--panel)" stroke-width="3"/><circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="var(--text)" stroke="var(--panel)" stroke-width="3"/></svg>
+    <div class="route-legend tiny"><span><i style="background:var(--good)"></i>Start</span><span><i style="background:var(--text)"></i>Finish</span></div>`;
+}
+let leafletP = null;
+function loadLeaflet(){
+  if(window.L) return Promise.resolve(window.L);
+  if(leafletP) return leafletP;
+  leafletP = new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = () => window.L ? res(window.L) : rej(); s.onerror = rej; document.head.appendChild(s);
+    setTimeout(rej, 8000);
+  });
+  return leafletP;
+}
+function drawRoute(box, route, cat){
+  if(!box) return;
+  box.innerHTML = routeSvg(route);
+  loadLeaflet().then(L => {
+    if(!box.isConnected) return;
+    const holder = document.createElement('div'); holder.className = 'route-leaflet'; box.appendChild(holder);
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const map = L.map(holder, { zoomControl:true, attributionControl:true, scrollWheelZoom:false });
+    let loaded = 0, failed = 0;
+    const tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, { subdomains:'abcd', maxZoom:19, attribution:'© OpenStreetMap © CARTO' });
+    tiles.on('tileload', () => { loaded++; if(loaded === 1) box.classList.add('has-tiles'); });
+    tiles.on('tileerror', () => { failed++; if(!loaded && failed >= 3){ holder.remove(); } });
+    tiles.addTo(map);
+    const line = L.polyline(route, { color: getComputedStyle(document.documentElement).getPropertyValue('--speed').trim() || '#2F6BDF', weight:4, opacity:.95 }).addTo(map);
+    L.circleMarker(route[0], { radius:6, color:'#fff', weight:2, fillColor:'#1C8A52', fillOpacity:1 }).addTo(map);
+    L.circleMarker(route[route.length-1], { radius:6, color:'#fff', weight:2, fillColor:'#16171B', fillOpacity:1 }).addTo(map);
+    map.fitBounds(line.getBounds(), { padding:[18, 18] });
+  }).catch(() => {});
 }
 
 /* ------------------------------------------------------------ PROGRESS */
@@ -1237,10 +1417,12 @@ function showView(v, push=true){
   window.scrollTo({top:0});
 }
 document.addEventListener('click', e => {
+  const x = e.target.closest('dialog [data-close]'); if(x) return x.closest('dialog').close();
+  if(e.target.tagName === 'DIALOG') return e.target.close(); // tap on the backdrop
   const t = e.target.closest('[data-view]'); if(t) return showView(t.dataset.view);
   const f = e.target.closest('[data-filter]'); if(f){ logFilter = f.dataset.filter; logLimit = 15; document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b === f)); return renderLog(); }
   if(e.target.closest('[data-more]')){ logLimit += 30; return renderLog(); }
-  const a = e.target.closest('[data-act]'); if(a){ const id = a.dataset.act; logOpen.has(id) ? logOpen.delete(id) : logOpen.add(id); return renderLog(); }
+  const a = e.target.closest('[data-act]'); if(a) return openAct(a.dataset.act);
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); const c = findCard(iso); if(c){ $('#session-body').innerHTML = sessionHtml(c.planned[+i], iso); $('#session-dlg').showModal(); } return; }
   const m = e.target.closest('[data-manual]'); if(m){ const [iso, cat, title] = m.dataset.manual.split('|'); return toggleManual(iso, cat, title, m); }

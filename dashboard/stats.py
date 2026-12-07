@@ -550,6 +550,15 @@ def act_full(ctx, a):
         b["splits"] = [{"mi": rnd((s.get("distM") or 0) / M_PER_MI, 2),
                         "pace": rnd((s["durSec"] / 60) / (s["distM"] / M_PER_MI), 3) if s.get("distM") and s.get("durSec") and s["distM"] > 50 else None,
                         "avgHr": s.get("avgHr"), "cadence": rnd(s.get("cadence"), 0)} for s in det["splits"]]
+    tr = det.get("track") or {}
+    if tr.get("route"):
+        b["route"] = tr["route"]
+    if tr.get("stream"):
+        b["stream"] = tr["stream"]
+    if det.get("zones"):
+        b["zones"] = det["zones"]
+    if det.get("splits"):
+        b["splits"] = [dict(x, elevGainFt=rnd((s.get("elevGainM") or 0) * 3.28084, 0)) for x, s in zip(b["splits"], det["splits"])]
     if det.get("sets"):
         grouped = {}
         for s in det["sets"]:

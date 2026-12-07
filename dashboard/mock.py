@@ -15,6 +15,33 @@ from .fetch import Cache
 M_PER_MI = 1609.344
 
 
+def mock_track(rnd, mi, pace, hr, drift):
+    """A made-up out-and-back loop with rolling hills (shape only; location is generic)."""
+    import math
+    lat0, lon0 = 37.7694, -122.4862
+    n = 220
+    route, stream = [], []
+    ang = rnd.uniform(0, 6.28)
+    tacc = 0.0
+    lat, lon = lat0, lon0
+    for i in range(n):
+        f = i / (n - 1)
+        d = mi * f
+        ang += rnd.uniform(-0.25, 0.25) + (0.03 if f > 0.5 else 0)
+        step = mi * 1609.344 / n / 111000
+        lat += math.sin(ang) * step
+        lon += math.cos(ang) * step / math.cos(math.radians(lat0))
+        if i % 2 == 0:
+            route.append([round(lat, 5), round(lon, 5)])
+        p = pace * (1 + 0.05 * math.sin(f * 9) + rnd.uniform(-0.02, 0.02))
+        tacc += p * 60 * (mi / (n - 1)) if i else 0
+        t = round(tacc)
+        h = round(hr * (1 - drift / 2 + drift * f) + 4 * math.sin(f * 9) + rnd.uniform(-2, 2))
+        el = round(20 + 18 * math.sin(f * 6.3) + 6 * math.sin(f * 21), 1)
+        stream.append([round(d, 3), t, h, el])
+    return {"route": route, "stream": stream}
+
+
 def generate(root, today=None, seed=20):
     rnd = random.Random(seed)
     today = today or date.today()
@@ -48,7 +75,12 @@ def generate(root, today=None, seed=20):
             rem = mi - n
             if rem > 0.05:
                 splits.append({"distM": rem * M_PER_MI, "durSec": round(pace * 60 * rem), "avgHr": hr, "cadence": a["cadence"], "elevGainM": 1})
-            c.put_detail(aid, {"splits": splits})
+            det = {"splits": splits}
+            if (today - d).days <= 40:
+                det["track"] = mock_track(rnd, mi, pace, hr, drift)
+                z = [0.05, 0.25, 0.45, 0.2, 0.05] if hr < 160 else [0.02, 0.1, 0.3, 0.4, 0.18]
+                det["zones"] = [{"zone": i + 1, "sec": round(dur * f), "low": [96, 115, 134, 153, 172][i]} for i, f in enumerate(z)]
+            c.put_detail(aid, det)
         if sets:
             c.put_detail(aid, {"sets": sets})
 

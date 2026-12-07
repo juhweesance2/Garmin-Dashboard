@@ -227,6 +227,140 @@ dialog textarea{ min-height:110px; resize:vertical; }
 .save-status{ font-size:13px; color:var(--muted); min-height:20px; }
 .save-status.err{ color:var(--bad); }
 
+/* ================================================================ v21 redesign: goal-first, one accent per goal */
+:root, [data-theme="light"]{
+  --bg:#F5F4F0; --panel:#FFFFFF; --raised:#F3F2EE; --border:#E6E4DE; --text:#16171B; --muted:#5C5E66; --faint:#8B8D94;
+  --speed:#2F6BDF; --strengthc:#E2621F; --endurance:#18946A;
+  --s-run:#2F6BDF; --s-strength:#E2621F; --s-walk:#18946A;
+  --bar-empty:rgba(22,23,27,0.07);
+  --shadow:0 1px 0 rgba(22,23,27,0.03);
+  --radius:20px; --radius-sm:14px;
+}
+[data-theme="dark"]{
+  --bg:#0E0F11; --panel:#17181B; --raised:#1E1F23; --border:#26282D; --text:#F1F1EF; --muted:#A3A5AC; --faint:#73767E;
+  --speed:#5B8CF0; --strengthc:#F07A3A; --endurance:#2FB585;
+  --s-run:#5B8CF0; --s-strength:#F07A3A; --s-walk:#2FB585;
+  --bar-empty:rgba(241,241,239,0.08);
+}
+body{ font-size:15px; }
+header{ padding:28px 0 4px; }
+h1{ font-size:clamp(26px,4.2vw,38px); font-weight:700; letter-spacing:-0.035em; }
+.date-line{ font-size:14px; font-weight:600; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; margin:0 0 6px; order:-1; }
+.head-row > div:first-child{ display:flex; flex-direction:column; }
+h2{ font-size:19px; letter-spacing:-0.02em; }
+section{ margin:18px 0 34px; }
+section.first{ margin-top:8px; }
+.card{ box-shadow:var(--shadow); }
+.eyebrow{ font-size:11.5px; letter-spacing:.09em; }
+.link{ color:var(--muted); font-size:14px; font-weight:600; padding:4px 0; }
+.link:hover{ color:var(--text); }
+.sec-head{ align-items:center; }
+.tabs{ padding:10px 0; }
+.tab[aria-selected="true"]{ background:var(--text); color:var(--bg); }
+.u{ font-size:.5em; font-weight:500; color:var(--muted); margin-left:4px; letter-spacing:0; }
+
+/* plan hero */
+.plan-hero{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:22px 24px 18px; }
+.plan-top{ display:grid; grid-template-columns:1fr minmax(0, 420px); gap:24px; align-items:start; }
+@media (max-width:760px){ .plan-top{ grid-template-columns:1fr; gap:14px; } }
+.plan-head{ font-size:clamp(22px,3.2vw,30px); font-weight:700; letter-spacing:-0.03em; line-height:1.15; margin:2px 0 4px; }
+.plan-block{ background:var(--raised); border-radius:var(--radius-sm); padding:12px 14px; }
+.plan-focus{ font-weight:650; margin:2px 0; line-height:1.35; }
+.tl{ position:relative; margin:26px 0 30px; }
+.tl-track{ position:relative; height:28px; border-radius:10px; background:var(--bar-empty); overflow:hidden; }
+.tl-seg{ position:absolute; top:0; bottom:0; border-right:2px solid var(--panel); display:flex; align-items:center; padding-left:10px; }
+.tl-seg span{ font-size:11.5px; font-weight:650; color:var(--muted); position:relative; z-index:2; white-space:nowrap; }
+.tl-seg.cur span, .tl-seg.past span{ color:var(--text); }
+.tl-fill{ position:absolute; left:0; top:0; bottom:0; background:color-mix(in srgb, var(--text) 16%, transparent); z-index:1; }
+.tl-cp{ position:absolute; top:0; height:28px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; z-index:3; }
+.tl-cp i{ width:10px; height:10px; margin-top:9px; background:var(--panel); border:2px solid var(--text); transform:rotate(45deg); border-radius:2px; }
+.tl-cp.past i{ background:var(--text); }
+.tl-cp span{ position:absolute; top:34px; font-size:11px; color:var(--muted); white-space:nowrap; }
+.tl-now{ position:absolute; top:-8px; height:44px; width:2px; background:var(--text); border-radius:2px; transform:translateX(-1px); z-index:4; }
+.tl-now span{ position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:11px; font-weight:700; white-space:nowrap; }
+.plan-foot{ border-top:1px solid var(--border); padding-top:12px; }
+
+/* today + readiness */
+.today-grid{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; }
+@media (max-width:860px){ .today-grid{ grid-template-columns:1fr; } }
+.today-card{ padding:22px 24px; }
+.today-card .call-head{ font-size:clamp(20px,2.6vw,26px); margin:4px 0 6px; }
+.today-card .wo{ border-top:none; padding:10px 0 4px; }
+.today-card .call-notes{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; }
+.wo-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.up-next{ display:flex; flex-direction:column; gap:2px; margin-top:12px; padding:12px 14px; background:var(--raised); border-radius:var(--radius-sm); }
+.up-next .link{ color:var(--text); text-align:left; font-size:15px; padding:0; }
+.ready-top{ display:flex; gap:16px; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border); }
+.ready-word{ font-size:22px; font-weight:700; letter-spacing:-0.02em; line-height:1.2; }
+.ready-list{ display:grid; }
+.rl{ display:grid; grid-template-columns:1fr auto 76px; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); }
+.rl:last-child{ border-bottom:none; padding-bottom:0; }
+.rl-k{ display:flex; flex-direction:column; font-weight:600; font-size:14px; line-height:1.3; }
+.rl-v{ font-size:18px; font-weight:650; text-align:right; }
+.rl-b{ text-align:right; }
+.lv{ display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:650; }
+.lv::before{ content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+.lv.good{ color:var(--good); } .lv.ok{ color:var(--muted); } .lv.warn{ color:var(--warn); }
+
+/* goal pillars */
+.pillars{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
+@media (max-width:980px){ .pillars{ grid-template-columns:1fr; } }
+.pillar{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:20px; position:relative; overflow:hidden; }
+.pillar::before{ content:""; position:absolute; left:0; right:0; top:0; height:4px; background:var(--g); }
+.pillar-head{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.pillar-head h3{ font-size:18px; font-weight:700; color:var(--g); }
+.pillar-score{ font-size:30px; font-weight:700; line-height:1; letter-spacing:-0.03em; white-space:nowrap; }
+.pillar-score span{ font-size:15px; color:var(--muted); font-weight:600; }
+.pillar-score .pillar-wait{ font-size:12px; font-weight:650; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; }
+.pillar-sum{ margin:6px 0 4px; }
+.gr{ padding:12px 0; border-top:1px solid var(--border); }
+.gr:first-of-type{ margin-top:8px; }
+.gr-top{ display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.gr-name{ font-weight:600; font-size:14px; line-height:1.3; }
+.gr-top .pill{ font-size:11px; padding:3px 8px; }
+.gr-vals{ display:flex; align-items:baseline; gap:4px; margin:4px 0 8px; font-size:13px; }
+.gr-vals b{ font-size:20px; font-weight:700; letter-spacing:-0.02em; }
+.gr-arrow{ color:var(--faint); margin:0 4px; }
+.track{ position:relative; height:6px; border-radius:99px; background:var(--bar-empty); }
+.track > i{ position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:var(--g, var(--text)); animation:grow .8s cubic-bezier(.2,.7,.2,1) both; transform-origin:left; }
+.track > b{ position:absolute; top:50%; width:12px; height:12px; border-radius:50%; background:var(--panel); border:3px solid var(--g, var(--text)); transform:translate(-50%,-50%); }
+.track.thin{ height:4px; margin:8px 0 4px; }
+.track.thin > i{ background:var(--text); opacity:.75; }
+.track.thin.met > i{ background:var(--good); opacity:1; }
+
+/* week strip */
+.strip{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:8px; }
+@media (max-width:760px){ .strip{ grid-template-columns:1fr; gap:0; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:4px 14px; } }
+.sd{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 10px 12px; display:flex; flex-direction:column; gap:6px; min-height:96px; }
+.sd.today{ border-color:var(--text); box-shadow:inset 0 0 0 1px var(--text); }
+.sd.past{ opacity:.72; }
+.sd-h{ display:flex; justify-content:space-between; font-size:13px; } .sd-h span{ color:var(--faint); }
+.si{ display:flex; gap:6px; align-items:flex-start; font-size:12.5px; line-height:1.3; text-align:left; }
+.si-dot{ width:7px; height:7px; border-radius:50%; flex:none; margin-top:5px; }
+.si-t{ flex:1; }
+.si.rest{ color:var(--faint); }
+.si-st svg{ width:14px; height:14px; stroke-width:2.6; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; }
+.si-st.good{ color:var(--good); } .si-st.bad{ color:var(--bad); }
+@media (max-width:760px){ .sd{ display:grid; grid-template-columns:52px 1fr; border:none; border-bottom:1px solid var(--border); border-radius:0; min-height:0; padding:10px 0; gap:4px 10px; } .sd:last-child{ border-bottom:none; } .sd .si{ grid-column:2; } .sd-h{ grid-row:1 / span 3; flex-direction:column; justify-content:flex-start; } .sd.today{ box-shadow:none; border-color:var(--border); } .sd.today .sd-h b{ text-decoration:underline; text-underline-offset:4px; } }
+
+/* activity strip */
+.act-card{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; padding:0; }
+.ac{ padding:18px 20px; border-left:1px solid var(--border); display:flex; flex-direction:column; min-width:0; }
+.ac:first-child{ border-left:none; }
+.ac-label{ font-size:13px; font-weight:600; color:var(--muted); }
+.ac-val{ font-size:26px; font-weight:700; letter-spacing:-0.03em; line-height:1.15; }
+.ac svg.mini{ width:100%; height:44px; margin-top:12px; overflow:visible; }
+@media (max-width:860px){ .act-card{ grid-template-columns:repeat(2, minmax(0,1fr)); } .ac:nth-child(3){ border-left:none; } .ac:nth-child(n+3){ border-top:1px solid var(--border); } }
+
+details.more > summary{ font-weight:600; color:var(--muted); font-size:15px; list-style:none; display:inline-flex; align-items:center; gap:8px; }
+details.more > summary::before{ content:"+"; display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1px solid var(--border); font-size:14px; }
+details.more[open] > summary::before{ content:"−"; }
+
+/* progress goal cards: quieter */
+.goal .goal-note{ display:none; }
+.goal .goal-note.keep{ display:block; }
+.goal{ border-top:4px solid var(--g, var(--border)); }
+
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{ animation:none !important; transition:none !important; }
 }
@@ -555,54 +689,149 @@ function actLine(a){
 
 /* ------------------------------------------------------------ TODAY */
 function renderToday(){
-  const T = DATA.today, R = T.recovery, el = $('#view-today');
-  const tones = { good:'good', caution:'caution', neutral:'' };
-  const tileColors = { steps:['slate','var(--ink-slate)'], intensity:['green','var(--ink-green)'], activeKcal:['violet','var(--ink-violet)'], floors:['blue','var(--ink-blue)'] };
-  const tiles = T.tiles.map(t => {
-    const [cls, ink] = tileColors[t.key] || ['slate','var(--ink-slate)'];
-    const goalTxt = isNum(t.goal) ? (t.key === 'intensity' ? `of ${fmtInt(t.goal)} weekly goal` : `of ${fmtInt(t.goal)} goal`) : '';
-    let cmp;
-    if(t.key === 'intensity') cmp = isNum(t.today) ? `${fmtInt(t.today)} min today (vigorous counts double)` : '';
-    else cmp = isNum(t.avg7) ? `7-day avg ${t.key === 'floors' ? fmt1(t.avg7) : fmtInt(t.avg7)} per day${isNum(t.yesterday) ? ` · yesterday ${fmtInt(t.yesterday)}` : ''}` : '';
-    const unit = t.key === 'intensity' ? 'min' : t.unit;
-    return `<div class="tile ${cls}">
-      <div class="tile-icon">${TILE_ICONS[t.key] || ''}</div>
-      <div class="tile-label">${esc(t.label)}</div>
-      <div class="tile-value num">${t.value == null ? '—' : (t.key === 'floors' ? fmtInt(t.value) : fmtInt(t.value))}<span class="unit">${esc(unit)}</span></div>
-      ${isNum(t.pct) ? `<div class="progress-bar" style="--ink:${ink}" role="img" aria-label="${Math.round(t.pct*100)}% of goal"><i style="width:${Math.min(100, t.pct*100)}%"></i></div><div class="tile-sub">${Math.round(t.pct*100)}% ${goalTxt}</div>` : ''}
-      <div class="tile-sub">${cmp}</div>
-      ${miniBars(t.spark, ink, t.key === 'floors' ? fmt1 : fmtInt)}
-    </div>`;
-  }).join('');
-
+  const T = DATA.today, R = T.recovery, el = $('#view-today'); const PS = DATA.training.planStatus;
   el.innerHTML = `
+  ${PS ? `<section class="first">${planTimeline(PS)}</section>` : ''}
   <section>
-    <div class="call">
-      <div class="call-main ${tones[T.call.tone] || ''}" id="call-card">
-        <div class="eyebrow">Today's call</div>
+    <div class="today-grid">
+      <div class="card today-card tone-${esc(T.call.tone || 'neutral')}" id="call-card">
+        <div class="eyebrow">Today</div>
         <div class="call-head">${esc(T.call.headline)}</div>
-        <ul class="call-notes">${T.call.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+        <div id="today-workout"></div>
+        ${T.call.notes.length ? `<ul class="call-notes">${T.call.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       </div>
-      <div class="card" id="today-workout"></div>
+      <div class="card ready-card">${readinessPanel(R)}</div>
     </div>
   </section>
   <section>
-    <div class="sec-head"><h2>Daily activity</h2><span class="sec-note">Updates twice a day from Garmin. Bars show the last 7 days, with today on the right.</span></div>
-    <div class="grid g4">${tiles}</div>
+    <div class="sec-head"><h2>Your goals</h2><button class="link" data-view="progress">All progress →</button></div>
+    ${goalPillars()}
   </section>
   <section>
-    <div class="sec-head"><h2>Recovery</h2><span class="sec-note">How ready your body is to train: last night's sleep, heart signals, energy and stress.</span></div>
-    <div class="grid g3">${recoveryCards(R)}</div>
+    <div class="sec-head"><h2>${weekStripTitle()}</h2><button class="link" data-view="training">Training →</button></div>
+    ${weekStrip()}
   </section>
   <section>
-    <div class="sec-head"><h2>Last 7 days</h2></div>
-    <div class="grid g2">
-      <div class="card"><h3>Steps</h3>${barChart(T.last7.map(d => ({label: fmtDow(d.date), v: d.steps, tip: `${fmtDow(d.date)} ${fmtDay(d.date)}: ${d.steps == null ? 'no data' : fmtInt(d.steps) + ' steps'}`})), {height:150, color:'var(--ink-slate)', ref: T.last7.find(d => d.stepGoal)?.stepGoal, refLabel:'goal'})}</div>
-      <div class="card"><h3>Sleep</h3>${barChart(T.last7.map(d => ({label: fmtDow(d.date), v: d.sleepH, tip: `Night before ${fmtDow(d.date)} ${fmtDay(d.date)}: ${d.sleepH == null ? 'no data' : fmtHM(d.sleepH*3600) + (d.sleepScore ? ` · score ${d.sleepScore}` : '')}`})), {height:150, color:'var(--ink-violet)', fmt: v => fmt1(v) + 'h', ref: 7, refLabel: '7 h'})}</div>
-    </div>
+    <div class="sec-head"><h2>Daily activity</h2><span class="sec-note">Last 7 days, today on the right.</span></div>
+    <div class="card act-card">${T.tiles.map(activityCell).join('')}</div>
+  </section>
+  <section>
+    <details class="more"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
   </section>`;
   renderTodayWorkout();
   fillCharts(el); animateRings(el);
+}
+
+/* plan timeline: 12 weeks, blocks, check-ins, today */
+function planTimeline(PS){
+  const plan = DATA.training.plan || {}; const blocks = plan.blocks || [];
+  const day = 864e5, t0 = dt(PS.start).getTime(), t1 = dt(PS.end).getTime() + day, now = dt(DATA.meta.today).getTime();
+  const pos = t => Math.max(0, Math.min(100, (t - t0) / (t1 - t0) * 100));
+  const cps = ((DATA.progress || {}).scoreboard || {}).dates || [];
+  const sb = (DATA.progress || {}).scoreboard || {};
+  const b = PS.block;
+  let head, sub;
+  if(PS.finished){ head = 'Plan complete'; sub = 'Time to pick the next goal.'; }
+  else if(PS.startsInDays > 0){ head = PS.startsInDays === 1 ? 'Your plan starts tomorrow' : `Your plan starts in ${PS.startsInDays} days`; sub = `${fmtDow(PS.start)} ${fmtDay(PS.start)} to ${fmtDay(PS.end)} · ${PS.weeks} weeks`; }
+  else { head = `Week ${PS.week} of ${PS.weeks}`; sub = `${Math.max(0, Math.round((t1 - now) / day) - 1)} days to go · ends ${fmtDay(PS.end)}`; }
+  const segs = blocks.map(bl => { const s = dt(bl.start).getTime(), e = dt(bl.end).getTime() + day; const st = now >= e ? 'past' : now >= s ? 'cur' : '';
+    return `<div class="tl-seg ${st}" style="left:${pos(s)}%;width:${pos(e) - pos(s)}%" data-tip="Block ${bl.n}, ${fmtDay(bl.start)}–${fmtDay(bl.end)}\n${bl.focus}"><span>Block ${bl.n}</span></div>`; }).join('');
+  const marks = cps.map(c => `<div class="tl-cp ${dt(c).getTime() <= now ? 'past' : ''}" style="left:${pos(dt(c).getTime() + day/2)}%" data-tip="Check-in ${fmtDow(c)} ${fmtDay(c)}"><i></i><span>${fmtDay(c)}</span></div>`).join('');
+  const inPlan = now >= t0 && now < t1;
+  return `<div class="plan-hero">
+    <div class="plan-top">
+      <div><div class="eyebrow">${esc(PS.name || 'Training plan')}</div><div class="plan-head">${esc(head)}</div><div class="muted small">${esc(sub)}</div></div>
+      ${!PS.finished && b ? `<div class="plan-block"><div class="eyebrow">Block ${b.n} · ${fmtDay(b.start)}–${fmtDay(b.end)}</div><div class="plan-focus">${esc(b.focus)}</div>${b.doneWhen ? `<div class="tiny muted">Done when: ${esc(b.doneWhen)}</div>` : ''}</div>` : ''}
+    </div>
+    <div class="tl" role="img" aria-label="Plan timeline: ${esc(head)}">
+      <div class="tl-track">${segs}${inPlan ? `<div class="tl-fill" style="width:${pos(now + day/2)}%"></div>` : ''}</div>
+      ${marks}
+      <div class="tl-now" style="left:${inPlan ? pos(now + day/2) : now < t0 ? 0 : 100}%"><span>${inPlan ? 'Today' : now < t0 ? 'Start' : 'End'}</span></div>
+    </div>
+    ${sb.next && !PS.finished ? `<div class="tiny muted plan-foot">Next check-in <b>${fmtDow(sb.next)} ${fmtDay(sb.next)}</b>${sb.daysToNext ? `, in ${sb.daysToNext} day${sb.daysToNext === 1 ? '' : 's'}` : ', today'}. Scores fill in automatically.</div>` : ''}
+  </div>`;
+}
+
+/* readiness: one compact list instead of six cards */
+function readinessPanel(R){
+  const rows = [];
+  const lv = (k, t) => `<span class="lv ${k}">${t}</span>`;
+  const rd = R.readiness;
+  const score = rd && isNum(rd.score) ? rd.score : null;
+  const sc = score == null ? null : score >= 75 ? ['good','Primed'] : score >= 50 ? ['ok','Ready'] : ['warn','Go easy'];
+  const s = R.sleep;
+  if(s) rows.push(['Sleep', `${fmtHM(s.totalSec)}`, s.score ? `score ${s.score} · 7-night avg ${fmt1(R.sleepAvg7)}h` : `7-night avg ${fmt1(R.sleepAvg7)}h`, s.totalSec >= 7*3600 ? lv('good','Full') : s.totalSec >= 6*3600 ? lv('ok','Short') : lv('warn','Low')]);
+  else rows.push(['Sleep', '—', 'Not synced yet', '']);
+  const h = R.hrv;
+  if(h && isNum(h.lastNight)){ const inR = isNum(h.low) ? (h.lastNight < h.low ? 'below' : h.lastNight > h.high ? 'above' : 'within') : null;
+    rows.push(['HRV', `${fmtInt(h.lastNight)}<span class="u">ms</span>`, isNum(h.low) ? `normal ${h.low}–${h.high}` : 'range still being learned', inR === 'below' ? lv('warn','Low') : inR ? lv('good','Normal') : '']); }
+  else rows.push(['HRV', '—', 'No reading last night', '']);
+  if(isNum(R.rhr)){ const d = isNum(R.rhrAvg28) ? R.rhr - R.rhrAvg28 : 0; rows.push(['Resting HR', `${R.rhr}<span class="u">bpm</span>`, isNum(R.rhrAvg28) ? `4-wk avg ${fmtInt(R.rhrAvg28)}` : '', d >= 5 ? lv('warn','High') : lv('good','Normal')]); }
+  const bb = R.bb || {};
+  if(isNum(bb.bbNow) || isNum(bb.bbWake)) rows.push(['Body Battery', `${bb.bbNow ?? '—'}`, isNum(bb.bbWake) ? `woke at ${bb.bbWake}` : '', (bb.bbWake ?? bb.bbHigh ?? 0) >= 70 ? lv('good','Charged') : lv('ok','Low')]);
+  const st = R.stress || {};
+  if(isNum(st.avg)) rows.push(['Stress', `${st.avg}`, isNum(st.avg7) ? `7-day avg ${fmtInt(st.avg7)}` : '', st.avg <= 25 ? lv('good','Calm') : st.avg <= 50 ? lv('ok','Moderate') : lv('warn','High')]);
+  return `<div class="ready-top">
+      ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc[0] === 'good' ? 'var(--good)' : sc[0] === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
+      <div><div class="eyebrow">Readiness</div><div class="ready-word">${score == null ? 'No score yet' : sc[1]}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · now ${R.readinessLatest.score}` : ''}`}</div></div>
+    </div>
+    <div class="ready-list">${rows.map(([k, v, sub, badge]) => `<div class="rl"><span class="rl-k">${k}<span class="tiny faint">${esc(sub)}</span></span><span class="rl-v num">${v}</span><span class="rl-b">${badge}</span></div>`).join('')}</div>`;
+}
+
+/* goal pillars: one column per thing you're training for */
+function goalPos(g){
+  if(g.status === 'not-started') return isNum(g.current) ? 0 : null;
+  if(isNum(g.pct)) return Math.max(0, Math.min(1, g.pct));
+  if(!isNum(g.current) || !isNum(g.baseline) || !isNum(g.target) || g.target === g.baseline) return null;
+  return Math.max(0, Math.min(1, (g.current - g.baseline) / (g.target - g.baseline)));
+}
+function goalRow(g){
+  const [cls, ic, txt] = ST[g.status] || ST['no-data'];
+  const u = unitStr(g); const p = goalPos(g);
+  return `<div class="gr">
+    <div class="gr-top"><span class="gr-name">${esc(g.name)}</span><span class="pill ${cls}">${ic}${txt}</span></div>
+    <div class="gr-vals num"><b>${fmtBy(g.current, g.fmt)}</b><span class="faint">${esc(u)}</span><span class="gr-arrow">→</span><span class="muted">${g.target == null ? 'no target' : fmtBy(g.target, g.fmt) + (u && !u.startsWith('/') && u !== '%' ? ' ' : '') + esc(u)}</span></div>
+    <div class="track" role="img" aria-label="${p == null ? 'No current value yet' : Math.round(p*100) + '% of the way from start to target'}"><i style="width:${p == null ? 0 : Math.max(1.5, p*100)}%"></i>${p == null ? '' : `<b style="left:${p*100}%"></b>`}</div>
+  </div>`;
+}
+function goalPillars(){
+  const P = DATA.progress;
+  if(!GOAL_GROUPS.length) return empty('No goals set', 'Add goals to goals.json.');
+  return `<div class="pillars">${GOAL_GROUPS.map(gid => {
+    const gs = P.goals.filter(g => g.group === gid); const r = P.rings[gid]; const G = GROUP[gid];
+    const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length;
+    const started = gs.some(x => !['not-started','no-data','no-target'].includes(x.status));
+    return `<div class="pillar" style="--g:${G.c}">
+      <div class="pillar-head">
+        <div><h3>${esc(G.label)}</h3>${G.habits ? `<div class="tiny muted">${esc(G.habits)}</div>` : ''}</div>
+        <div class="pillar-score num">${isNum(r) ? Math.round(r*100) + '<span>%</span>' : '<span class="pillar-wait">Not started</span>'}</div>
+      </div>
+      <div class="pillar-sum tiny muted">${started ? `${ok} of ${gs.length} goal${gs.length === 1 ? '' : 's'} on track` : `${gs.length} goal${gs.length === 1 ? '' : 's'} · scoring starts ${DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon'}`}</div>
+      ${gs.map(goalRow).join('')}
+    </div>`; }).join('')}</div>`;
+}
+
+/* week strip: compact version of the training week */
+function stripCards(){ const TR = DATA.training, PS = TR.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? TR.nextWeek : TR.thisWeek; }
+function weekStripTitle(){ const PS = DATA.training.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? 'Week 1 of the plan' : 'This week'; }
+function weekStrip(){
+  return `<div class="strip">${stripCards().map(c => {
+    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" data-session="${c.date}|${i}"><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}</span>${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
+    const extra = c.extra.map(a => `<div class="si"><span class="si-dot" style="background:${CAT[a.cat].c}"></span><span class="si-t">${esc(a.name)}</span><span class="si-st good">${ICON.check}</span></div>`).join('');
+    return `<div class="sd ${c.isToday ? 'today' : ''} ${c.isPast ? 'past' : ''}"><div class="sd-h"><b>${fmtDow(c.date)}</b><span>${dt(c.date).getDate()}</span></div>${items || extra ? items + extra : '<div class="si rest">Rest</div>'}</div>`; }).join('')}</div>`;
+}
+
+/* daily activity: four quiet cells in one card */
+function activityCell(t){
+  const unit = t.key === 'intensity' ? 'min this week' : t.unit;
+  const pct = isNum(t.pct) ? t.pct : null;
+  const sub = t.key === 'intensity' ? (isNum(t.goal) ? `of ${fmtInt(t.goal)} weekly goal` : '') : (isNum(t.avg7) ? `7-day avg ${t.key === 'floors' ? fmt1(t.avg7) : fmtInt(t.avg7)}` : '');
+  return `<div class="ac">
+    <div class="ac-label">${esc(t.label)}</div>
+    <div class="ac-val num">${t.value == null ? '—' : fmtInt(t.value)}<span class="u">${esc(unit)}</span></div>
+    ${pct != null ? `<div class="track thin ${pct >= 1 ? 'met' : ''}"><i style="width:${Math.min(100, pct*100)}%"></i></div><div class="tiny muted">${Math.round(pct*100)}% ${t.key === 'intensity' ? '' : 'of goal · '}${esc(sub)}</div>` : `<div class="tiny muted">${esc(sub)}</div>`}
+    ${miniBars(t.spark, 'var(--text)', t.key === 'floors' ? fmt1 : fmtInt)}
+  </div>`;
 }
 
 function recoveryCards(R){
@@ -673,15 +902,17 @@ function recoveryCards(R){
 function renderTodayWorkout(){
   const card = DATA.today.workout, box = $('#today-workout'); if(!box) return;
   const planned = card.planned.map(p => { const st = dayStatus(card, p); return `<div class="wo"><span class="cat-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><div style="flex:1"><div class="wo-title">${esc(p.title)} <span class="pill ${st === 'done' ? 'good' : 'neutral'}">${st === 'done' ? ICON.check + 'Done' : ICON.clock + 'To do'}</span></div><div class="wo-detail">${esc(p.detail || '')}</div>
-    ${p.exercises ? `<button class="btn" style="margin-top:8px" data-session="${card.date}|${card.planned.indexOf(p)}">See exercises</button> ` : ''}
-    ${st !== 'done' && p.cat !== 'run' && !p.optional ? `<button class="btn" style="margin-top:8px" data-manual="${card.date}|${p.cat}|${esc(p.title)}">${ICON.check} Mark done</button>` : ''}</div></div>`; }).join('');
-  const extra = card.activities.filter(a => !card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo"><span class="cat-dot" style="background:${CAT[a.cat].c}"></span><div><div class="wo-title">${esc(a.name)}</div><div class="wo-detail">${actLine(a)}</div></div></div>`).join('');
+    <div class="wo-actions">${p.exercises ? `<button class="btn" data-session="${card.date}|${card.planned.indexOf(p)}">See exercises</button>` : ''}
+    ${st !== 'done' && p.cat !== 'run' && !p.optional ? `<button class="btn" data-manual="${card.date}|${p.cat}|${esc(p.title)}">${ICON.check} Mark done</button>` : ''}</div></div></div>`; }).join('');
+  const extra = card.activities.filter(a => !card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo"><span class="cat-dot" style="background:${CAT[a.cat].c}"></span><div><div class="wo-title">${esc(a.name)} <span class="pill good">${ICON.check}Recorded</span></div><div class="wo-detail">${actLine(a)}</div></div></div>`).join('');
   const done = card.activities.filter(a => card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo-detail" style="margin-left:22px">Recorded: ${esc(a.name)} · ${actLine(a)}</div>`).join('');
   const note = manualNote(card.date);
-  box.innerHTML = `<div class="eyebrow">Today's workout</div>
-    ${planned || `<div class="wo"><div><div class="wo-title">Rest day</div><div class="wo-detail">Nothing planned. Easy walking helps recovery.</div></div></div>`}${done}${extra}
-    ${note ? `<div class="day-note" style="margin-top:8px">${esc(note)}</div>` : ''}
-    <div style="margin-top:12px"><button class="btn" data-note="${card.date}">${ICON.note} ${note ? 'Edit note' : 'Add note'}</button></div>`;
+  // what's next, so a rest day still points forward
+  const TR = DATA.training; const nxt = [...TR.thisWeek, ...TR.nextWeek].filter((c, i, a) => c.date > card.date && c.planned.length && a.findIndex(x => x.date === c.date) === i).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  box.innerHTML = `${planned || (extra ? '' : `<div class="wo"><span class="cat-dot" style="background:var(--faint)"></span><div><div class="wo-title">Rest day</div><div class="wo-detail">Nothing planned. Easy walking helps recovery.</div></div></div>`)}${done}${extra}
+    ${nxt ? `<div class="up-next"><span class="eyebrow">Up next · ${fmtDow(nxt.date)} ${fmtDay(nxt.date)}</span><button class="link" data-session="${nxt.date}|0">${esc(nxt.planned[0].title)}</button></div>` : ''}
+    ${note ? `<div class="day-note" style="margin-top:10px">${esc(note)}</div>` : ''}
+    <div class="wo-actions" style="margin-top:12px"><button class="btn" data-note="${card.date}">${ICON.note} ${note ? 'Edit note' : 'Add note'}</button></div>`;
 }
 
 /* ------------------------------------------------------------ TRAINING */
@@ -711,7 +942,7 @@ function renderTraining(){
   const preStart = PS && PS.startsInDays > 0 && PS.startsInDays <= 7;
   const cards = preStart ? TR.nextWeek.map(c => dayCardHtml(c)).join('') : weekCards;
   el.innerHTML = `
-  ${PS ? planBanner(PS) : ''}
+  ${PS ? `<section class="first">${planTimeline(PS)}</section>` : ''}
   <section>
     <div class="sec-head"><h2>${preStart ? 'Week 1 (starts Monday)' : 'This week'}</h2><span class="sec-note">${preStart ? 'Your first plan week.' : 'Your plan against what Garmin recorded.'} Tap a session for details. Use Mark done for sessions you didn't record on the watch, or add a note to any day.</span></div>
     ${plan.suggested ? `<div class="small muted" style="margin-bottom:10px"><span class="tag">Suggested routine</span> ${esc(plan.note || '')} Edit <code>plan.json</code> in the repo to change it.</div>` : ''}
@@ -748,20 +979,6 @@ function renderTraining(){
   </section>`;
   renderLog();
   fillCharts(el);
-}
-function planBanner(PS){
-  const b = PS.block;
-  if(PS.finished) return `<section><div class="card"><div class="eyebrow">${esc(PS.name || 'Plan')}</div><div class="call-head">Plan complete. Pick your next goal.</div></div></section>`;
-  const pct = PS.week && PS.weeks ? Math.min(1, PS.week / PS.weeks) : 0;
-  const head = PS.startsInDays > 0 ? `Starts ${fmtDow(PS.start)} ${fmtDay(PS.start)}${PS.startsInDays === 1 ? ' (tomorrow)' : ` (in ${PS.startsInDays} days)`}` : `Week ${PS.week} of ${PS.weeks}`;
-  return `<section><div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center">
-    ${ring(pct, {size:96, stroke:10, color:'var(--ink-blue)', label: PS.week ? String(PS.week) : '0', sub: `of ${PS.weeks || '?'} wk`})}
-    <div><div class="eyebrow">${esc(PS.name || 'Training plan')}</div>
-      <div class="call-head" style="margin:4px 0 6px">${esc(head)}${b ? ` · Block ${b.n}: ${esc(b.focus)}` : ''}</div>
-      ${b ? `<div class="small muted">Block ${b.n} runs ${fmtDay(b.start)} to ${fmtDay(b.end)}. Done when: ${esc(b.doneWhen)}.</div>` : ''}
-      ${PS.weekNote ? `<div class="small" style="margin-top:4px">${esc(PS.weekNote)}</div>` : ''}
-      ${PS.startsInDays === 0 ? `<div class="small" style="margin-top:4px">Running this week: <b class="num">${fmt1(PS.runMiThisWeek)} mi</b>${isNum(PS.targetMi) ? ` of ${PS.targetMi} mi planned` : ''}</div>` : ''}
-    </div></div></section>`;
 }
 function zonesHtml(zones, z2){
   if(!zones || !zones.length) return '';
@@ -851,14 +1068,6 @@ function unitStr(g){ return g.fmt === 'time' || g.fmt === 'pct' ? '' : g.unit ==
 function renderProgress(){
   const P = DATA.progress, el = $('#view-progress');
   const rings = P.rings;
-  const ringSvg = (() => { const size = 220, sw = 16, gap = 6; let s = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Goal progress rings">`;
-    GOAL_GROUPS.forEach((g, i) => { const r = size/2 - sw/2 - i*(sw+gap); const c = 2*Math.PI*r; const p = isNum(rings[g]) ? Math.max(0.005, rings[g]) : 0;
-      s += `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bar-empty)" stroke-width="${sw}"/>`;
-      if(isNum(rings[g])) s += `<circle class="ring-fill" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${GROUP[g].c}" stroke-width="${sw}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-offset="${c*(1-p)}" data-tip="${GROUP[g].label}: ${Math.round(rings[g]*100)}% of the way from baseline to target"/>`; });
-    return s + '</svg>'; })();
-  const ringLegend = GOAL_GROUPS.map(g => { const gs = P.goals.filter(x => x.group === g); const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length; const counted = gs.filter(x => x.status !== 'no-data' && x.status !== 'no-target').length;
-    return `<div class="row"><i style="background:${GROUP[g].c}"></i><div><b>${GROUP[g].label}</b><div class="tiny muted">${counted ? `${ok} of ${counted} goal${counted === 1 ? '' : 's'} on track or better` : 'No measurable goals yet'}${GROUP[g].habits ? `<br>Habits: ${esc(GROUP[g].habits)}` : ''}</div></div><span class="num" style="font-size:22px;font-weight:650">${isNum(rings[g]) ? Math.round(rings[g]*100) + '%' : '—'}</span></div>`; }).join('');
-
   const goalCards = GOAL_GROUPS.map(gid => { const gs = P.goals.filter(g => g.group === gid); if(!gs.length) return '';
     return `<h3 style="margin:18px 0 4px;display:flex;align-items:center;gap:8px"><span class="cat-dot" style="margin:0;background:${GROUP[gid].c}"></span>${esc(GROUP[gid].label)}</h3>${GROUP[gid].habits ? `<div class="small muted" style="margin-bottom:10px">Habits: ${esc(GROUP[gid].habits)}</div>` : ''}<div class="grid g3">${gs.map(goalCard).join('')}</div>`; }).join('')
     + (P.goals.some(g => !GOAL_GROUPS.includes(g.group)) ? `<div class="grid g3" style="margin-top:16px">${P.goals.filter(g => !GOAL_GROUPS.includes(g.group)).map(goalCard).join('')}</div>` : '');
@@ -915,8 +1124,8 @@ function renderProgress(){
 
   el.innerHTML = `
   <section>
-    <div class="sec-head"><h2>Total progress</h2><span class="sec-note">How far you've moved from each goal's starting point toward its target, grouped by what you're training for.</span></div>
-    <div class="card rings-card">${ringSvg}<div class="ring-legend">${ringLegend}</div></div>
+    <div class="sec-head"><h2>Total progress</h2><span class="sec-note">How far each goal has moved from its starting point toward its Feb 28 target.</span></div>
+    ${goalPillars()}
   </section>
   <section>
     <div class="sec-head"><h2>Goals</h2><span class="sec-note">${P.planName ? `From your plan, <i>${esc(P.planName)}</i>. Targets are for Feb 28.` : ''} ${anySuggested ? 'Goals tagged Suggested are starting points.' : ''} Edit <code>goals.json</code> to change them.</span></div>
@@ -993,17 +1202,17 @@ function goalCard(g){
   const col = GROUP[g.group]?.c || 'var(--ink-blue)';
   const tr = READ[g.trend];
   const u = unitStr(g);
-  return `<div class="card goal">
+  return `<div class="card goal" style="--g:${col}">
     <div class="goal-top"><div><div class="eyebrow" style="color:${col}">${GROUP[g.group]?.label || ''}</div><h3>${esc(g.name)}</h3></div>
       <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="pill ${cls}">${ic}${txt}</span>${g.suggested ? '<span class="tag">Suggested</span>' : ''}</div></div>
     <div class="goal-val num">${fmtBy(g.current, g.fmt)}<span class="unit">${esc(u)}</span></div>
     ${isNum(g.pct) ? `<div class="progress-bar" style="--ink:${col}" role="img" aria-label="${Math.round(g.pct*100)}% of the way to target"><i style="width:${Math.max(2, g.pct*100)}%"></i></div>` : ''}
     <div class="goal-range"><span>Start ${fmtBy(g.baseline, g.fmt)}${esc(u)}</span><span>${isNum(g.pct) ? Math.round(g.pct*100) + '% there' : ''}</span><span>Target ${g.target == null ? 'not set' : fmtBy(g.target, g.fmt) + u}</span></div>
     ${sparkline(g.spark.map(p => ({v:p.v})), col, g.better === 'lower' && g.fmt !== '0' ? true : false)}
-    <div class="goal-range" style="margin-top:-4px"><span>12 wk ago</span><span>now</span></div>
+    <div class="goal-range" style="margin-top:-4px"><span>12 weeks ago</span><span>now</span></div>
     ${tr ? `<div class="trend ${tr[0]}">${tr[1]}${tr[2]} over the last 4 weeks</div>` : ''}
     ${g.by ? `<div class="goal-note">Target date ${fmtDay(g.by)}, ${dt(g.by).getFullYear()}</div>` : ''}
-    ${g.note ? `<div class="goal-note">${esc(g.note)}</div>` : ''}
+    ${g.note ? `<div class="goal-note keep">${esc(g.note)}</div>` : ''}
   </div>`;
 }
 

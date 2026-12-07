@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>__TITLE__</title>
 <script>
 // theme before paint: saved choice, else the OS setting
@@ -228,20 +229,28 @@ dialog textarea{ min-height:110px; resize:vertical; }
 .save-status{ font-size:13px; color:var(--muted); min-height:20px; }
 .save-status.err{ color:var(--bad); }
 
-/* ================================================================ v21 redesign: goal-first, one accent per goal */
+/* ================================================================ v21 redesign: goal-first, one accent per goal
+   Palette "Ember & Ice" (chosen 2026-12-06): built for deuteranopia. Goals differ by blue vs orange and by lightness,
+   never red vs green: Stronger = ember orange, Lighter = ice blue, Faster = electric blue. Status: good = blue, behind = amber.
+   Dark theme is true AMOLED black. */
 :root, [data-theme="light"]{
-  --bg:#F5F4F0; --panel:#FFFFFF; --raised:#F3F2EE; --border:#E6E4DE; --text:#16171B; --muted:#5C5E66; --faint:#8B8D94;
-  --speed:#2F6BDF; --strengthc:#E2621F; --endurance:#18946A;
-  --s-run:#2F6BDF; --s-strength:#E2621F; --s-walk:#18946A;
-  --bar-empty:rgba(22,23,27,0.07);
-  --shadow:0 1px 0 rgba(22,23,27,0.03);
+  --bg:#F6F6F4; --panel:#FFFFFF; --raised:#F0F0EE; --border:#E2E2DF; --text:#111111; --muted:#555555; --faint:#888888;
+  --speed:#1F3FB8; --strengthc:#D9650F; --endurance:#3F8FCB;
+  --s-run:#1F3FB8; --s-strength:#D9650F; --s-walk:#3F8FCB; --s-cycle:#8A6D00; --s-other:#7A7A7A;
+  --ink-blue:#1F3FB8; --ink-violet:#1F3FB8; --ink-green:#3F8FCB; --ink-slate:#555555;
+  --good:#1F63C6; --good-bg:#E4EDFA; --warn:#A86E00; --warn-bg:#FBF1DC; --bad:#7E1A12; --bad-bg:#F6E3E1; --neutral-bg:#EFEFEC;
+  --bar-empty:rgba(17,17,17,0.07);
+  --shadow:0 1px 0 rgba(17,17,17,0.03);
   --radius:20px; --radius-sm:14px;
 }
 [data-theme="dark"]{
-  --bg:#0E0F11; --panel:#17181B; --raised:#1E1F23; --border:#26282D; --text:#F1F1EF; --muted:#A3A5AC; --faint:#73767E;
-  --speed:#5B8CF0; --strengthc:#F07A3A; --endurance:#2FB585;
-  --s-run:#5B8CF0; --s-strength:#F07A3A; --s-walk:#2FB585;
-  --bar-empty:rgba(241,241,239,0.08);
+  --bg:#000000; --panel:#0B0B0B; --raised:#141414; --border:#222222; --text:#F5F5F5; --muted:#A6A6A6; --faint:#707070;
+  --speed:#3F7CFF; --strengthc:#FF8A1F; --endurance:#BFE3FF;
+  --s-run:#3F7CFF; --s-strength:#FF8A1F; --s-walk:#BFE3FF; --s-cycle:#FFD166; --s-other:#9A9A9A;
+  --ink-blue:#3F7CFF; --ink-violet:#3F7CFF; --ink-green:#BFE3FF; --ink-slate:#A6A6A6;
+  --good:#6FA8FF; --good-bg:#0E1A2E; --warn:#FFD166; --warn-bg:#2A2108; --bad:#FF5C5C; --bad-bg:#2A0E0E; --neutral-bg:#1A1A1A;
+  --bar-empty:rgba(245,245,245,0.09);
+  --shadow:none;
 }
 body{ font-size:15px; }
 header{ padding:28px 0 4px; }
@@ -1203,8 +1212,8 @@ function routeSvg(route){
   const P = route.map((p, i) => [ox + (xs[i] - x0) * s, H - oy - (p[0] - y0) * s]);
   const d = P.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="route-svg"><path d="${d}" fill="none" stroke="var(--panel)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--speed)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${P[0][0]}" cy="${P[0][1]}" r="7" fill="var(--good)" stroke="var(--panel)" stroke-width="3"/><circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="var(--text)" stroke="var(--panel)" stroke-width="3"/></svg>
-    <div class="route-legend tiny"><span><i style="background:var(--good)"></i>Start</span><span><i style="background:var(--text)"></i>Finish</span></div>`;
+    <circle cx="${P[0][0]}" cy="${P[0][1]}" r="7" fill="var(--strengthc)" stroke="var(--panel)" stroke-width="3"/><circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="var(--text)" stroke="var(--panel)" stroke-width="3"/></svg>
+    <div class="route-legend tiny"><span><i style="background:var(--strengthc)"></i>Start</span><span><i style="background:var(--text)"></i>Finish</span></div>`;
 }
 let leafletP = null;
 function loadLeaflet(){
@@ -1231,7 +1240,7 @@ function drawRoute(box, route, cat){
     tiles.on('tileerror', () => { failed++; if(!loaded && failed >= 3){ holder.remove(); } });
     tiles.addTo(map);
     const line = L.polyline(route, { color: getComputedStyle(document.documentElement).getPropertyValue('--speed').trim() || '#2F6BDF', weight:4, opacity:.95 }).addTo(map);
-    L.circleMarker(route[0], { radius:6, color:'#fff', weight:2, fillColor:'#1C8A52', fillOpacity:1 }).addTo(map);
+    L.circleMarker(route[0], { radius:6, color:'#fff', weight:2, fillColor:getComputedStyle(document.documentElement).getPropertyValue('--strengthc').trim() || '#D9650F', fillOpacity:1 }).addTo(map);
     L.circleMarker(route[route.length-1], { radius:6, color:'#fff', weight:2, fillColor:'#16171B', fillOpacity:1 }).addTo(map);
     map.fitBounds(line.getBounds(), { padding:[18, 18] });
   }).catch(() => {});

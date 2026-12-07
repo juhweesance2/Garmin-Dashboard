@@ -1,0 +1,55 @@
+{
+ "activeKcal": 103.0,
+ "bbCharged": 62,
+ "bbDrained": 46,
+ "bbHigh": 72,
+ "bbLow": 19,
+ "bbNow": 35,
+ "bbWake": 71,
+ "date": "2026-09-11",
+ "distanceM": 4303,
+ "fetchedAt": "2026-12-07T04:49",
+ "floors": 14.4,
+ "floorsGoal": 10,
+ "hrv": {
+  "high": 62,
+  "lastNight": 44,
+  "low": 45,
+  "status": null,
+  "weeklyAvg": null
+ },
+ "intensityGoalWeekly": 150,
+ "modMin": 0,
+ "readiness": {
+  "latest": {
+   "feedback": "WELL_RESTED",
+   "level": "MODERATE",
+   "score": 57
+  },
+  "morning": {
+   "feedback": "WELL_RESTED",
+   "level": "MODERATE",
+   "score": 57
+  }
+ },
+ "rhr": 57,
+ "sleep": {
+  "awakeSec": 2340,
+  "deepSec": 6540,
+  "end": 1789113614000,
+  "lightSec": 14760,
+  "remSec": 7860,
+  "score": 83,
+  "start": 1789082119000,
+  "totalSec": 29155
+ },
+ "stepGoal": 8000,
+ "steps": 5671,
+ "stressAvg": 27,
+ "stressHighSec": 1020,
+ "stressLowSec": 15480,
+ "stressMedSec": 6780,
+ "stressRestSec": 47640,
+ "totalKcal": 2100.0,
+ "vigMin": 0
+}

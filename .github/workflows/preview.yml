@@ -1,0 +1,34 @@
+name: Preview dashboard (branch only)
+
+# Builds the v20 page from real Garmin data on a feature branch WITHOUT
+# committing or touching the live site. The page is uploaded as a short-lived
+# workflow artifact so it can be checked before the branch is merged.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['dashboard/**', 'goals.json', 'plan.json', '.github/workflows/preview.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install garminconnect
+      - name: Build preview from real data
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: python -m dashboard --out preview.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-preview
+          path: preview.html
+          retention-days: 2

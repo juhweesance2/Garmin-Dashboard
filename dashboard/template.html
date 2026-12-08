@@ -230,26 +230,26 @@ dialog textarea{ min-height:110px; resize:vertical; }
 .save-status.err{ color:var(--bad); }
 
 /* ================================================================ v21 redesign: goal-first, one accent per goal
-   Palette "Ember & Ice" (chosen 2026-12-06): built for deuteranopia. Goals differ by blue vs orange and by lightness,
-   never red vs green: Stronger = ember orange, Lighter = ice blue, Faster = electric blue. Status: good = blue, behind = amber.
-   Dark theme is true AMOLED black. */
+   Palette "Ink & Apricot" (chosen 2026-12-07, from Ink #0a0905 + Apricot #f0a98f): built for deuteranopia. Goals differ
+   by lightness and the blue/yellow axis, never red vs green: Stronger = apricot, Lighter = cream/light apricot, Faster = blue.
+   Status: good = blue, behind = amber, bad = dark brick. Dark theme is Ink near-black. */
 :root, [data-theme="light"]{
-  --bg:#F6F6F4; --panel:#FFFFFF; --raised:#F0F0EE; --border:#E2E2DF; --text:#111111; --muted:#555555; --faint:#888888;
-  --speed:#1F3FB8; --strengthc:#D9650F; --endurance:#3F8FCB;
-  --s-run:#1F3FB8; --s-strength:#D9650F; --s-walk:#3F8FCB; --s-cycle:#8A6D00; --s-other:#7A7A7A;
-  --ink-blue:#1F3FB8; --ink-violet:#1F3FB8; --ink-green:#3F8FCB; --ink-slate:#555555;
-  --good:#1F63C6; --good-bg:#E4EDFA; --warn:#A86E00; --warn-bg:#FBF1DC; --bad:#7E1A12; --bad-bg:#F6E3E1; --neutral-bg:#EFEFEC;
-  --bar-empty:rgba(17,17,17,0.07);
-  --shadow:0 1px 0 rgba(17,17,17,0.03);
+  --bg:#FBEEE8; --panel:#FFFAF7; --raised:#F6E4DB; --border:#EBD5CA; --text:#0A0905; --muted:#5A4A42; --faint:#8E7B71;
+  --strengthc:#C4552E; --endurance:#E9A486; --speed:#2F4FA8;
+  --s-run:#2F4FA8; --s-strength:#C4552E; --s-walk:#E9A486; --s-cycle:#A07A1A; --s-other:#8E7B71;
+  --ink-blue:#2F4FA8; --ink-violet:#C4552E; --ink-green:#E9A486; --ink-slate:#5A4A42;
+  --good:#2F4FA8; --good-bg:#E3E8F6; --warn:#9A6400; --warn-bg:#F8EBCF; --bad:#7E1E10; --bad-bg:#F5DCD4; --neutral-bg:#F3E6DF;
+  --bar-empty:rgba(10,9,5,0.07);
+  --shadow:0 1px 0 rgba(10,9,5,0.03);
   --radius:20px; --radius-sm:14px;
 }
 [data-theme="dark"]{
-  --bg:#000000; --panel:#0B0B0B; --raised:#141414; --border:#222222; --text:#F5F5F5; --muted:#A6A6A6; --faint:#707070;
-  --speed:#3F7CFF; --strengthc:#FF8A1F; --endurance:#BFE3FF;
-  --s-run:#3F7CFF; --s-strength:#FF8A1F; --s-walk:#BFE3FF; --s-cycle:#FFD166; --s-other:#9A9A9A;
-  --ink-blue:#3F7CFF; --ink-violet:#3F7CFF; --ink-green:#BFE3FF; --ink-slate:#A6A6A6;
-  --good:#6FA8FF; --good-bg:#0E1A2E; --warn:#FFD166; --warn-bg:#2A2108; --bad:#FF5C5C; --bad-bg:#2A0E0E; --neutral-bg:#1A1A1A;
-  --bar-empty:rgba(245,245,245,0.09);
+  --bg:#0A0905; --panel:#13110C; --raised:#1D1A13; --border:#2B271E; --text:#FAEEE8; --muted:#C2B1A7; --faint:#857669;
+  --strengthc:#F0A98F; --endurance:#F6E2C6; --speed:#8FB4F2;
+  --s-run:#8FB4F2; --s-strength:#F0A98F; --s-walk:#F6E2C6; --s-cycle:#D9B35A; --s-other:#857669;
+  --ink-blue:#8FB4F2; --ink-violet:#F0A98F; --ink-green:#F6E2C6; --ink-slate:#C2B1A7;
+  --good:#8FB4F2; --good-bg:#131A26; --warn:#F2C46A; --warn-bg:#261E0E; --bad:#FF7A5C; --bad-bg:#2A110B; --neutral-bg:#1D1A13;
+  --bar-empty:rgba(250,238,232,0.08);
   --shadow:none;
 }
 body{ font-size:15px; }

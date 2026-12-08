@@ -721,7 +721,7 @@ def build_training(ctx):
     t = ctx.today
     ws = week_start(t)
     window_start = t - timedelta(days=180)
-    acts = [act_full(ctx, a) for a in ctx.acts if a["date"] >= window_start.isoformat()]
+    acts = [act_full(ctx, a) for a in ctx.acts]  # full history: the log has search and period filters
     weeks = []
     for i in range(15, -1, -1):
         w = ws - timedelta(days=7 * i)

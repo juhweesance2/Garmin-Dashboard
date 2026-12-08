@@ -93,7 +93,13 @@ class Client:
         r = self.s.get("https://cronometer.com/export", timeout=60, params={
             "nonce": m.group(1), "generate": kind, "start": start.isoformat(), "end": end.isoformat()})
         r.raise_for_status()
-        return list(csv.DictReader(io.StringIO(r.text)))
+        rows = list(csv.DictReader(io.StringIO(r.text)))
+        # shape only (column names, row count, date span), never values: the Action log is public
+        cols = list(rows[0].keys()) if rows else []
+        dates = sorted((x.get("Date") or x.get("Day") or "")[:10] for x in rows)
+        print(f"  · Cronometer {kind}: {len(rows)} rows{f', {dates[0]} to {dates[-1]}' if dates else ''}; "
+              f"content-type {r.headers.get('content-type', '?')}; columns {cols[:12]}")
+        return rows
 
 
 def parse_daily(rows):

@@ -472,6 +472,19 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .fuel svg.mini{ width:100%; height:84px; margin-top:8px; overflow:visible; }
 .meal-t td:first-child{ font-weight:650; white-space:nowrap; }
 .sample-note{ font-size:12px; font-weight:650; color:var(--warn); background:var(--warn-bg); padding:3px 8px; border-radius:6px; }
+
+/* workout history */
+.hist-tools{ display:flex; gap:10px 14px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+.hist-tools .filters{ margin:0; }
+.hist-q{ flex:1 1 260px; min-width:0; font:inherit; font-size:16px; padding:10px 14px; border-radius:999px; border:1px solid var(--border); background:var(--raised); color:var(--text); }
+.hist-q:focus{ outline:2px solid var(--speed); outline-offset:1px; }
+.hist-stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin:6px 0 14px; }
+.hs{ background:var(--raised); border-radius:var(--radius-sm); padding:12px 14px; text-align:left; }
+.hs-btn{ cursor:pointer; } .hs-btn:hover{ outline:1px solid var(--border); }
+.hs-v{ font-size:22px; font-weight:700; letter-spacing:-0.01em; margin:2px 0; }
+.hist-chart{ margin-bottom:8px; }
+.log-month{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:16px 4px 6px; border-bottom:1px solid var(--border); position:sticky; top:64px; background:var(--panel); z-index:1; }
+@media (max-width:720px){ .log-month{ top:0; } }
 </style>
 </head>
 <body>
@@ -1242,9 +1255,13 @@ function renderTraining(){
     </div>
   </section>
   <section>
-    <div class="sec-head"><h2>Workout log</h2><span class="sec-note">Every activity from the last 6 months. Tap one for its map, charts, splits or sets.</span></div>
+    <div class="sec-head"><h2>Workout history</h2><span class="sec-note">Every activity your watch has recorded since ${TR.activities.length ? fmtDay(TR.activities[TR.activities.length-1].date) + ', ' + dt(TR.activities[TR.activities.length-1].date).getFullYear() : 'you started'}. Search or filter, and the totals update. Tap a workout for its map, charts, splits or sets.</span></div>
     <div class="card">
-      <div class="filters" role="group" aria-label="Filter workouts">${['all', ...cats].map(c => { const n = c === 'all' ? TR.activities.length : TR.activities.filter(a => a.cat === c).length; if(c !== 'all' && !n && c !== 'strength') return ''; return `<button class="filter" data-filter="${c}" aria-pressed="${logFilter === c}">${c === 'all' ? '' : `<span class="cat-dot" style="margin:0;background:${CAT[c].c}"></span>`}${c === 'all' ? 'All' : CAT[c].label} <span class="faint">${n}</span></button>`; }).join('')}</div>
+      <div class="hist-tools">
+        <input type="search" id="log-q" class="hist-q" placeholder="Search workouts (name, e.g. Richmond, intervals)" aria-label="Search workouts" value="${esc(logQuery)}">
+        <div class="filters" role="group" aria-label="Period">${LOG_PERIODS.map(([k, l]) => `<button class="filter" data-period="${k}" aria-pressed="${logPeriod === k}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="filters" role="group" aria-label="Filter workouts">${['all', ...cats].map(c => { const n = c === 'all' ? TR.activities.length : TR.activities.filter(a => a.cat === c).length; if(c !== 'all' && !n && c !== 'strength') return ''; return `<button class="filter" data-filter="${c}" aria-pressed="${logFilter === c}">${c === 'all' ? '' : `<span class="cat-dot" style="margin:0;background:${CAT[c].c}"></span>`}${c === 'all' ? 'All types' : CAT[c].label}</button>`; }).join('')}</div>
       <div id="log-list"></div>
     </div>
   </section>
@@ -1305,11 +1322,59 @@ function dayCardHtml(c){
     ${c.isPast || c.isToday ? `<button class="btn" data-note="${c.date}">${ICON.note} ${note ? 'Edit' : 'Note'}</button>` : ''}</div>
   </div>`;
 }
+const LOG_PERIODS = [['30d','30 days'], ['3m','3 months'], ['6m','6 months'], ['plan','This plan'], ['1y','12 months'], ['all','All time']];
+let logQuery = '', logPeriod = 'all';
+function logRange(){
+  const t = dt(DATA.meta.today), d = n => { const x = new Date(t); x.setDate(x.getDate() - n); return x; };
+  const m = n => { const x = new Date(t); x.setMonth(x.getMonth() - n); return x; };
+  const PS = DATA.training.planStatus;
+  return {'30d': d(29), '3m': m(3), '6m': m(6), '1y': m(12), plan: PS ? dt(PS.start) : null, all: null}[logPeriod];
+}
+function logActs(){
+  const from = logRange(), q = logQuery.trim().toLowerCase();
+  return DATA.training.activities.filter(a => (logFilter === 'all' || a.cat === logFilter) && (!from || dt(a.date) >= from)
+    && (!q || `${a.name} ${CAT[a.cat]?.label || ''} ${fmtDay(a.date)} ${a.isRace ? 'race' : ''}`.toLowerCase().includes(q)));
+}
+function histStats(acts){
+  const runs = acts.filter(a => a.cat === 'run'), lifts = acts.filter(a => a.cat === 'strength');
+  const sec = acts.reduce((s, a) => s + (a.durationSec || 0), 0);
+  const runM = runs.reduce((s, a) => s + (a.distanceM || 0), 0), runSec = runs.filter(a => a.distanceM).reduce((s, a) => s + (a.durationSec || 0), 0);
+  const longest = runs.reduce((b, a) => (a.distanceM || 0) > (b ? b.distanceM || 0 : 0) ? a : b, null);
+  const fastest = runs.filter(a => isNum(a.pace) && (a.distanceM || 0) >= 1609 * 2).reduce((b, a) => !b || a.pace < b.pace ? a : b, null);
+  const days = new Set(acts.map(a => a.date)).size;
+  const cell = (label, v, sub) => `<div class="hs"><div class="tiny muted">${label}</div><div class="hs-v num">${v}</div>${sub ? `<div class="tiny muted">${sub}</div>` : ''}</div>`;
+  const out = [cell('Workouts', fmtInt(acts.length), `${days} active day${days === 1 ? '' : 's'}`), cell('Total time', fmtHM(sec).replace(/^0h /, ''), `${fmtInt(acts.reduce((s, a) => s + (a.kcal || 0), 0))} kcal`)];
+  if(runs.length) out.push(cell('Running', `${fmt1(runM / 1609.344)} mi`, `${runs.length} run${runs.length === 1 ? '' : 's'}${runM ? ` · avg ${fmtPace(runSec / 60 / (runM / 1609.344))}/mi` : ''}`));
+  if(longest) out.push(`<button class="hs hs-btn" data-act="${longest.id}"><div class="tiny muted">Longest run</div><div class="hs-v num">${fmt1(mi(longest.distanceM))} mi</div><div class="tiny muted">${fmtDur(longest.durationSec)} · ${fmtDay(longest.date)}</div></button>`);
+  if(fastest) out.push(`<button class="hs hs-btn" data-act="${fastest.id}"><div class="tiny muted">Fastest pace (2+ mi)</div><div class="hs-v num">${fmtPace(fastest.pace)}/mi</div><div class="tiny muted">${fmt1(mi(fastest.distanceM))} mi · ${fmtDay(fastest.date)}</div></button>`);
+  if(lifts.length || logFilter === 'strength') out.push(cell('Strength', fmtInt(lifts.length), lifts.length ? `${fmtInt(lifts.reduce((s, a) => s + (a.sets || 0), 0))} sets logged` : 'none recorded yet'));
+  return `<div class="hist-stats">${out.join('')}</div>`;
+}
+function histChart(acts){
+  if(acts.length < 2) return '';
+  const r = logRange(); const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const from = r ? iso(r) : acts[acts.length - 1].date, to = DATA.meta.today;
+  const spanDays = (dt(to) - dt(from)) / 864e5;
+  const weekly = spanDays <= 100;
+  const key = iso => { if(!weekly) return iso.slice(0, 7); const d = dt(iso); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const buckets = new Map();
+  for(let d = dt(weekly ? key(from) : key(from) + '-01'); d <= dt(to); weekly ? d.setDate(d.getDate() + 7) : d.setMonth(d.getMonth() + 1)){
+    const k = weekly ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    buckets.set(k, {min:0, n:0, mi:0});
+  }
+  acts.forEach(a => { const b = buckets.get(key(a.date)); if(b){ b.min += (a.durationSec || 0) / 60; b.n++; if(a.cat === 'run') b.mi += mi(a.distanceM || 0); } });
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const bars = [...buckets.entries()].map(([k, b]) => { const lbl = weekly ? fmtDay(k) : MON[+k.slice(5,7) - 1] + (k.slice(5,7) === '01' ? ' ’' + k.slice(2,4) : '');
+    return {label: lbl, v: Math.round(b.min), color: GROUP_COLORS.faster, tip: `${weekly ? 'Week of ' + fmtDay(k) : MON[+k.slice(5,7)-1] + ' ' + k.slice(0,4)}: ${b.n} workout${b.n === 1 ? '' : 's'}, ${fmtInt(b.min)} min${b.mi ? `, ${fmt1(b.mi)} mi run` : ''}`}; });
+  return `<div class="hist-chart"><div class="tiny muted">Training minutes per ${weekly ? 'week' : 'month'}</div>${barChart(bars, {height:130, fmt: fmtInt})}</div>`;
+}
 function renderLog(){
   const box = $('#log-list'); if(!box) return;
-  const acts = DATA.training.activities.filter(a => logFilter === 'all' || a.cat === logFilter);
-  if(!acts.length){ box.innerHTML = logFilter === 'strength' ? empty('No strength sessions on Garmin yet', 'Start a <b style="display:inline">Strength</b> activity on your watch when you lift, then add weights per set in the Garmin Connect app. Sets, reps and weights will show here and feed the Strength progress charts.') : empty('Nothing here yet', ''); return; }
-  box.innerHTML = acts.slice(0, logLimit).map(a => {
+  const acts = logActs();
+  if(!acts.length){ box.innerHTML = logFilter === 'strength' && !logQuery ? empty('No strength sessions on Garmin yet', 'Start a <b style="display:inline">Strength</b> activity on your watch when you lift, then add weights per set in the Garmin Connect app. Sets, reps and weights will show here and feed the Strength progress charts.') : empty('No workouts match', 'Try a longer period, another type, or clear the search.'); return; }
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let lastMonth = '';
+  const rows = acts.slice(0, logLimit).map(a => {
     const stats = [];
     if(isNum(a.distanceM) && a.cat !== 'strength') stats.push(`${fmt1(mi(a.distanceM))} mi`);
     stats.push(fmtDur(a.durationSec));
@@ -1318,11 +1383,14 @@ function renderLog(){
     if(isNum(a.aerobicTE)) stats.push(`TE ${a.aerobicTE.toFixed(1)}${isNum(a.anaerobicTE) ? ` / ${a.anaerobicTE.toFixed(1)}` : ''}`);
     if(isNum(a.kcal)) stats.push(`${fmtInt(a.kcal)} kcal`);
     if(a.cat === 'strength' && isNum(a.sets)) stats.push(`${a.sets} sets · ${fmtInt(a.reps)} reps`);
-    return `<button class="log-row" data-act="${a.id}" aria-haspopup="dialog"><span class="cat-dot" style="margin:0;background:${CAT[a.cat].c}"></span>
+    const mk = a.date.slice(0, 7); let head = '';
+    if(mk !== lastMonth){ lastMonth = mk; const inM = acts.filter(x => x.date.startsWith(mk)); head = `<div class="log-month"><b>${MONTHS[+mk.slice(5,7) - 1]} ${mk.slice(0,4)}</b><span class="tiny muted">${inM.length} workout${inM.length === 1 ? '' : 's'} · ${fmtHM(inM.reduce((s, x) => s + (x.durationSec || 0), 0))}</span></div>`; }
+    return head + `<button class="log-row" data-act="${a.id}" aria-haspopup="dialog"><span class="cat-dot" style="margin:0;background:${CAT[a.cat].c}"></span>
       <span><b>${esc(a.name)}</b>${a.isRace ? '<span class="badge-pr">RACE</span>' : ''}${a.pr ? '<span class="badge-pr">PR</span>' : ''}<div class="log-stats">${stats.map(esc).join('<span class="faint">·</span>')}</div></span>
-      <span class="small muted" style="text-align:right">${fmtDow(a.date)}<br>${fmtDay(a.date)}</span></button>
-`;
-  }).join('') + (acts.length > logLimit ? `<div style="padding:12px 0 0;text-align:center"><button class="btn" data-more>Show more (${acts.length - logLimit} older)</button></div>` : '');
+      <span class="small muted" style="text-align:right">${fmtDow(a.date)}<br>${fmtDay(a.date)}</span></button>`;
+  }).join('');
+  box.innerHTML = histStats(acts) + histChart(acts) + rows + (acts.length > logLimit ? `<div style="padding:12px 0 0;text-align:center"><button class="btn" data-more>Show more (${acts.length - logLimit} older)</button></div>` : '');
+  fillCharts(box);
 }
 function actDetail(a){
   if(a.splits && a.splits.length){
@@ -1608,6 +1676,7 @@ document.addEventListener('click', e => {
   if(e.target.tagName === 'DIALOG') return e.target.close(); // tap on the backdrop
   const t = e.target.closest('[data-view]'); if(t) return showView(t.dataset.view);
   const f = e.target.closest('[data-filter]'); if(f){ logFilter = f.dataset.filter; logLimit = 15; document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b === f)); return renderLog(); }
+  const pe = e.target.closest('[data-period]'); if(pe){ logPeriod = pe.dataset.period; logLimit = 15; document.querySelectorAll('[data-period]').forEach(b => b.setAttribute('aria-pressed', b === pe)); return renderLog(); }
   if(e.target.closest('[data-more]')){ logLimit += 30; return renderLog(); }
   const a = e.target.closest('[data-act]'); if(a) return openAct(a.dataset.act);
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
@@ -1616,6 +1685,7 @@ document.addEventListener('click', e => {
   const ci = e.target.closest('[data-ci]'); if(ci){ const [ws, id, sc] = ci.dataset.ci.split('|'); return setCheckin(ws, id, sc, ci); }
   const m = e.target.closest('[data-manual]'); if(m){ const [iso, cat, title] = m.dataset.manual.split('|'); return toggleManual(iso, cat, title, m); }
 });
+document.addEventListener('input', e => { if(e.target.id === 'log-q'){ logQuery = e.target.value; logLimit = 15; renderLog(); } });
 $('#theme-toggle').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try{ localStorage.setItem('dash.theme', t); }catch(e){} });
 
 function safe(name, fn){ try{ fn(); }catch(e){ errors.push(name + ': ' + e.message); console.error(name, e); const el = $('#view-' + name); if(el) el.innerHTML = `<div class="empty"><b>This view hit an error</b>${esc(e.message)}</div>`; } }

@@ -128,3 +128,22 @@ and add the `DASHBOARD_EDIT_TOKEN` and `CARTO_API_KEY` env lines back. v19 is un
 - Retired the race-specific sections (countdown, taper, goal reassessment), since the Nov 8 half is done.
 - Dropped since v19: route maps (Leaflet and the CARTO key), drag-and-drop day swaps, the Google Fonts
   download (the page now uses system fonts and makes no network calls except saving).
+
+## Nutrition from Cronometer (v22)
+
+Cronometer has no public API and doesn't send food data to Garmin. The sync signs in to Cronometer the way its
+website does and downloads the same daily-summary and biometrics CSVs as Cronometer's own export button
+(`dashboard/cronometer.py`). Only daily totals (calories, protein, carbs, fat, fiber) and weigh-ins are kept,
+in `data/nutrition.json`. No food names are stored, because this repo is public.
+
+To turn it on, add two repository secrets: `CRONOMETER_USERNAME` and `CRONOMETER_PASSWORD`. Without them the
+dashboard shows a "Cronometer isn't connected" card and everything else works as before.
+
+It is unofficial, so a Cronometer site update can break it. When that happens the Action log shows
+"Cronometer sync failed", the page keeps the last numbers, and nothing else is affected. If Cronometer changes
+its web build, update `CRONOMETER_GWT_PERMUTATION` / `CRONOMETER_GWT_HEADER` (env overrides) in the workflow.
+
+Where it shows: **Today** has a Fuel card (protein vs 150 g, calories, carb day). **Progress** has Food & weight
+(weight vs the plan's weekly targets, protein and calories for 14 days, meal defaults). **Training** has the
+Sunday check-in: sleep, training, protein and weight score themselves; knee/tendon and energy are tapped in
+(saved to `manual_data.json` like notes). Days you didn't log are blank, not zero.

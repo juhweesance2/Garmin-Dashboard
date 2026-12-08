@@ -445,6 +445,33 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{ animation:none !important; transition:none !important; }
 }
+
+/* nutrition (Fuel) + weekly check-in */
+.fuel{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px; align-items:start; }
+@media (max-width:760px){ .fuel{ grid-template-columns:1fr; } }
+.fuel-big{ font-size:clamp(30px,5vw,40px); font-weight:700; letter-spacing:-0.02em; line-height:1.05; margin-top:6px; }
+.fuel-big .u{ font-size:15px; font-weight:550; color:var(--muted); margin-left:4px; letter-spacing:0; }
+.fuel .track{ height:8px; margin:10px 0 6px; --g:var(--endurance); }
+.fuel .track > i{ background:var(--g); }
+.macros{ display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; }
+.macros div{ font-size:13px; color:var(--muted); } .macros b{ display:block; font-size:18px; color:var(--text); font-weight:650; }
+.carb{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:650; padding:4px 10px; border-radius:99px; background:var(--neutral-bg); color:var(--text); }
+.carb i{ width:8px; height:8px; border-radius:50%; background:var(--strengthc); }
+.carb.low i{ background:var(--faint); } .carb.normal i{ background:var(--muted); }
+.ci-list{ display:grid; gap:0; }
+.ci{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:10px 0; border-top:1px solid var(--border); }
+.ci:first-child{ border-top:none; }
+.ci .tiny{ grid-column:1 / -1; margin-top:-2px; }
+.ci-pick{ display:inline-flex; gap:6px; }
+.ci-pick button{ font-size:12px; font-weight:650; padding:4px 10px; border-radius:99px; border:1px solid var(--border); color:var(--muted); }
+.ci-pick button[aria-pressed="true"].green{ background:var(--good-bg); color:var(--good); border-color:var(--good); }
+.ci-pick button[aria-pressed="true"].yellow{ background:var(--warn-bg); color:var(--warn); border-color:var(--warn); }
+.ci-pick button[aria-pressed="true"].red{ background:var(--bad-bg); color:var(--bad); border-color:var(--bad); }
+.ci-hist{ display:flex; gap:5px; } .ci-hist i{ width:12px; height:12px; border-radius:4px; background:var(--bar-empty); display:inline-block; }
+.ci-hist i.green{ background:var(--good); } .ci-hist i.yellow{ background:var(--warn); } .ci-hist i.red{ background:var(--bad); }
+.fuel svg.mini{ width:100%; height:84px; margin-top:8px; overflow:visible; }
+.meal-t td:first-child{ font-weight:650; white-space:nowrap; }
+.sample-note{ font-size:12px; font-weight:650; color:var(--warn); background:var(--warn-bg); padding:3px 8px; border-radius:6px; }
 </style>
 </head>
 <body>
@@ -786,6 +813,8 @@ function renderToday(){
       <div class="card ready-card">${readinessPanel(R)}</div>
     </div>
   </section>
+  <section class="tight">${fuelCard()}</section>
+  ${DATA.checkin && DATA.checkin.isSunday ? `<section class="tight">${checkinCard(DATA.checkin.current)}</section>` : ''}
   <section class="tight">
     <details class="more"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
   </section>
@@ -839,7 +868,7 @@ function planTimeline(PS){
 /* Training tab: the plan hero lives on Today, so here it is one short lead-in to "This week". */
 function planBrief(PS){
   if(PS.finished || PS.startsInDays > 0) return '';
-  const mi = isNum(PS.runMiThisWeek) ? ` · ${fmt1(PS.runMiThisWeek)}${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''} mi run` : '';
+  const mi = isNum(PS.targetRunMin) ? ` · ${fmtInt(PS.runMinThisWeek)} of ${PS.targetRunMin} run minutes${PS.liftSets ? ` · lifts ${esc(PS.liftSets)}` : ''}` : isNum(PS.runMiThisWeek) ? ` · ${fmt1(PS.runMiThisWeek)}${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''} mi run` : '';
   return `<b>Week ${PS.week} of ${PS.weeks}${mi}.</b> `;
 }
 function planLine(PS){
@@ -1037,6 +1066,129 @@ function renderTodayWorkout(){
     <div class="wo-actions" style="margin-top:12px"><button class="btn" data-note="${card.date}">${ICON.note} ${note ? 'Edit note' : 'Add note'}</button></div>`;
 }
 
+/* ------------------------------------------------------------ NUTRITION (Cronometer) + WEEKLY CHECK-IN */
+const SCORE_TXT = { green:'Green', yellow:'Yellow', red:'Red' };
+const SCORE_PILL = { green:'good', yellow:'warn', red:'bad' };
+const CARB_TXT = { high:'Higher-carb day', normal:'Normal carbs', low:'Lower-carb day' };
+function sampleTag(){ return DATA.nutrition && DATA.nutrition.sample ? ' <span class="sample-note">Sample food numbers</span>' : ''; }
+function carbPill(c){ return c ? `<span class="carb ${esc(c)}"><i></i>${esc(CARB_TXT[c] || c)}</span>` : ''; }
+
+function fuelCard(){
+  const N = DATA.nutrition; if(!N) return '';
+  const T = N.today, tgt = N.proteinTarget, lighter = GROUP_COLORS.lighter;
+  const head = `<div class="sec-head" style="margin:0 0 4px"><div class="eyebrow">Fuel today${sampleTag()}</div>${carbPill(T.carbDay)}</div>`;
+  if(!N.connected){
+    return `<div class="card">${head}
+      <div class="fuel-big num">${tgt}<span class="u">g protein target</span></div>
+      <div class="small muted" style="margin-top:6px">${esc(T.carbNote || '')}</div>
+      <div class="empty" style="margin-top:12px"><b>Cronometer isn't connected yet</b>Add your Cronometer login as two repo secrets, <code>CRONOMETER_USERNAME</code> and <code>CRONOMETER_PASSWORD</code>, and the next sync pulls your daily protein, calories and weigh-ins. Keep logging in Cronometer as usual.</div></div>`;
+  }
+  const show = T.logged ? T : (N.yesterday && isNum(N.yesterday.protein) ? {...N.yesterday, _y:true} : null);
+  const p = show ? show.protein : null;
+  const pct = isNum(p) ? Math.min(1, p / tgt) : 0;
+  const bars = N.last14.slice(-7).map(r => ({date:r.date, v: isNum(r.protein) ? r.protein : null}));
+  const left = isNum(p) && !show._y ? Math.max(0, Math.round(tgt - p)) : null;
+  return `<div class="card">${head}
+    <div class="fuel">
+      <div>
+        <div class="tiny muted">${show ? (show._y ? `Nothing logged today yet. Yesterday:` : 'Protein so far') : 'Nothing logged today or yesterday'}</div>
+        <div class="fuel-big num">${isNum(p) ? fmtInt(p) : '—'}<span class="u">/ ${tgt} g protein</span></div>
+        <div class="track" style="--g:${lighter}"><i style="width:${pct*100}%"></i></div>
+        <div class="tiny muted">${left != null ? (left ? `${left} g to go` : 'Protein target hit') : (show && show._y ? (p >= N.hit ? 'Yesterday hit the target' : `Yesterday was ${Math.round(tgt - p)} g short`) : '')}${T.carbNote ? ` · ${esc(T.carbNote)}` : ''}</div>
+        ${show ? `<div class="macros"><div><b class="num">${fmtInt(show.kcal)}</b>kcal</div><div><b class="num">${fmtInt(show.carbs)}</b>g carbs</div><div><b class="num">${fmtInt(show.fat)}</b>g fat</div>${isNum(show.fiber) ? `<div><b class="num">${fmtInt(show.fiber)}</b>g fiber</div>` : ''}</div>` : ''}
+      </div>
+      <div>
+        <div class="tiny muted">Protein, last 7 days (blank = not logged)</div>
+        ${barChart(bars.map(b => ({label: fmtDow(b.date)[0], v: b.v, color: isNum(b.v) && b.v >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 50%, transparent)`, tip: `${fmtDow(b.date)} ${fmtDay(b.date)}: ${isNum(b.v) ? fmtInt(b.v) + ' g' : 'not logged'}`})), {height:120, ref: tgt, refLabel: tgt + ' g'})}
+        <div class="tiny muted" style="margin-top:6px">This week: <b>${N.week.proteinHit}</b> of ${N.week.logged} logged day${N.week.logged === 1 ? '' : 's'} at about ${tgt} g${N.weight && isNum(N.weight.avg7) ? ` · weight ${fmt1(N.weight.avg7)} lb${isNum(N.weight.target) ? ` (target ${N.weight.target})` : ''}` : ''}</div>
+        ${N.lastError ? `<div class="tiny" style="color:var(--warn);margin-top:6px">Last Cronometer sync failed, showing the last numbers it got.</div>` : ''}
+      </div>
+    </div></div>`;
+}
+
+function checkinItems(W, editable){
+  return `<div class="ci-list">${W.items.map(it => {
+    const right = !it.auto || it.manual || editable && !it.score
+      ? (editable ? `<span class="ci-pick" role="group" aria-label="${esc(it.label)}">${['green','yellow','red'].map(sc => `<button class="${sc}" aria-pressed="${it.score === sc}" data-ci="${W.weekStart}|${it.id}|${sc}">${SCORE_TXT[sc]}</button>`).join('')}</span>`
+                  : it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="pill neutral">Your call</span>')
+      : it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="pill neutral">No data</span>';
+    return `<div class="ci"><div><b>${esc(it.label)}</b> <span class="small muted">${esc(it.q)}</span></div>${right}
+      <div class="tiny muted">${it.detail ? esc(it.detail) : it.auto ? '' : 'Only you can score this one.'}${it.auto && it.score && editable ? ' · scored automatically' : ''}</div></div>`; }).join('')}</div>`;
+}
+function checkinCard(W, {title='Sunday check-in', editable=true} = {}){
+  if(!W) return '';
+  const reds = W.reds;
+  return `<div class="card"><div class="sec-head" style="margin:0 0 6px"><h3>${esc(title)}${W.week ? ` · week ${W.week}` : ''}</h3><span class="small muted">${W.done ? 'Week complete' : 'Week so far'}</span></div>
+    ${checkinItems(W, editable)}
+    <div class="small ${reds >= 2 ? '' : 'muted'}" style="margin-top:10px${reds >= 2 ? ';color:var(--bad);font-weight:600' : ''}">${reds >= 2 ? (W.done ? `${reds} reds: cut next week's volume by about 20% and drop the tempo finish.` : `${reds} reds so far. Two or more on Sunday means cutting next week's volume by about 20%.`) : W.minimumWeek ? 'Minimum week hit (Mon lift, Fri run, Sat run). That counts as a win.' : 'Minimum week: Mon lift, Fri run, Sat run.'}</div></div>`;
+}
+function checkinHistory(H){
+  if(!H || !H.length) return '';
+  const ids = (DATA.training.plan.checkin || []).map(c => c.id);
+  return `<div class="card"><h3>Past check-ins</h3><div class="table-wrap"><table><thead><tr><th>Week</th>${(DATA.training.plan.checkin || []).map(c => `<th class="hide-sm">${esc(c.label)}</th>`).join('')}<th>Reds</th></tr></thead><tbody>
+    ${H.map(W => `<tr><td><b>${W.week ? 'Week ' + W.week : fmtDay(W.weekStart)}</b><div class="tiny muted">${fmtDay(W.weekStart)}</div></td>${ids.map(id => { const it = W.items.find(x => x.id === id) || {}; return `<td class="hide-sm">${it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="faint">—</span>'}</td>`; }).join('')}
+      <td><span class="ci-hist">${W.items.map(it => `<i class="${it.score || ''}" data-tip="${esc(it.label)}: ${it.score ? SCORE_TXT[it.score] : 'no score'}"></i>`).join('')}</span> <b class="num">${W.reds}</b></td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+async function setCheckin(ws, id, score, btn){
+  const cur = (((DATA.manual || {}).checkins || {})[ws] || {})[id];
+  const next = cur === score ? null : score;
+  btn.disabled = true;
+  try{
+    DATA.manual = await Store.enqueue(m => { m.checkins = m.checkins || {}; const w = m.checkins[ws] = m.checkins[ws] || {}; if(next) w[id] = next; else delete w[id]; if(!Object.keys(w).length) delete m.checkins[ws]; return m; }, `Check-in ${id} ${next || 'cleared'} for week of ${ws}`);
+    [DATA.checkin.current, ...DATA.checkin.history].forEach(W => { if(W.weekStart !== ws) return; const it = W.items.find(x => x.id === id); if(it){ it.score = next || (it.auto ? it.score : null); it.manual = !!next; } W.reds = W.items.filter(x => x.score === 'red').length; });
+    renderToday(); renderTraining();
+  }catch(e){ btn.disabled = false; alertInline(btn, Store.explain(e)); }
+}
+
+/* weight vs the plan's weekly targets */
+function _weightChart(N, W){
+  const H = 190, L = 44, B = 22, T = 12, day = 864e5;
+  const pts = N.weight.points.map(p => ({t: dt(p.date).getTime(), v: p.v, date: p.date}));
+  const tg = N.weight.targets.map(x => ({t0: dt(x.weekStart).getTime(), t1: dt(x.weekStart).getTime() + 7*day, v: x.lb}));
+  if(!pts.length && !tg.length) return `<div class="empty">No data yet</div>`;
+  const ts = [...pts.map(p => p.t), ...tg.map(x => x.t0), ...tg.map(x => x.t1)];
+  const t0 = Math.min(...ts), t1 = Math.max(...ts);
+  const vs = [...pts.map(p => p.v), ...tg.map(x => x.v)]; let lo = Math.min(...vs) - 1, hi = Math.max(...vs) + 1;
+  const x = scale(t0, t1, L + 6, W - 6), y = scale(lo, hi, H - B, T);
+  let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight against weekly targets">`;
+  [lo + (hi-lo)*0.15, (lo+hi)/2, hi - (hi-lo)*0.15].forEach(v => { s += `<line class="grid-line" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt1(v)}</text>`; });
+  let d = ''; tg.forEach((g, i) => { d += `${i ? 'L' : 'M'}${x(g.t0).toFixed(1)},${y(g.v).toFixed(1)}L${x(g.t1).toFixed(1)},${y(g.v).toFixed(1)}`; });
+  if(d) s += `<path d="${d}" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".55"/>`;
+  tg.forEach(g => { s += `<rect class="hit" x="${x(g.t0)}" y="${T}" width="${x(g.t1) - x(g.t0)}" height="${H-B-T}" data-tip="Week of ${fmtDay(new Date(g.t0).toISOString().slice(0,10))}: target ${g.v} lb (7-day avg)"/>`; });
+  // 7-day average line
+  const avg = pts.map(p => { const w = pts.filter(q => q.t <= p.t && q.t > p.t - 7*day); return {t: p.t, v: w.reduce((a, q) => a + q.v, 0) / w.length}; });
+  if(avg.length > 1) s += `<path d="${avg.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="${GROUP_COLORS.lighter}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  pts.forEach(p => { s += `<circle cx="${x(p.t)}" cy="${y(p.v)}" r="3" fill="${GROUP_COLORS.lighter}" opacity=".5"/><rect class="hit" x="${x(p.t)-5}" y="${T}" width="10" height="${H-B-T}" data-tip="${fmtDow(p.date)} ${fmtDay(p.date)}: ${fmt1(p.v)} lb"/>`; });
+  const now = dt(DATA.meta.today).getTime(); if(now >= t0 && now <= t1) s += `<line x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${H-B}" stroke="var(--faint)" stroke-width="1"/>`;
+  [[t0], [(t0+t1)/2], [t1]].forEach(([t]) => { s += `<text class="lbl" x="${x(t)}" y="${H-6}" text-anchor="${t === t0 ? 'start' : t === t1 ? 'end' : 'middle'}">${fmtDay(new Date(t).toISOString().slice(0,10))}</text>`; });
+  return s + '</svg>';
+}
+
+function nutritionSection(){
+  const N = DATA.nutrition; if(!N) return '';
+  const tgt = N.proteinTarget, P = N.plan || {}, lighter = GROUP_COLORS.lighter;
+  const prot = N.last14.map(r => ({label: fmtDow(r.date)[0], v: isNum(r.protein) ? r.protein : null, color: isNum(r.protein) && r.protein >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 45%, transparent)`, tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.protein) ? fmtInt(r.protein) + ' g protein' : 'not logged'}`}));
+  const kcal = N.last14.map(r => ({label: fmtDow(r.date)[0], v: isNum(r.kcal) ? r.kcal : null, color:'var(--muted)', tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.kcal) ? fmtInt(r.kcal) + ' kcal · ' + fmtInt(r.carbs) + ' g carbs · ' + fmtInt(r.fat) + ' g fat' : 'not logged'}${P.carbDays ? '\n' + (CARB_TXT[P.carbDays[['sun','mon','tue','wed','thu','fri','sat'][dt(r.date).getDay()]]] || '') : ''}`}));
+  const meals = (P.meals || []).map(m => `<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td class="hide-sm muted">${esc(m[2])}</td></tr>`).join('');
+  const Wt = N.weight;
+  return `<section>
+    <div class="sec-head"><h2>Food &amp; weight</h2><span class="sec-note">${N.connected ? `From Cronometer${N.lastSync ? `, synced ${fmtDay(N.lastSync)}` : ''}. Days you didn't log are blank, not zero.` : 'Connect Cronometer to fill these in. Weight also comes from Garmin weigh-ins.'}${sampleTag()}</span></div>
+    <div class="grid g2">
+      <div class="card"><h3>Weight vs the plan</h3><div class="small muted">Dots are weigh-ins, the line is your 7-day average, dashes are the weekly targets (173 down to 166 lb, 0.5–0.75 lb a week).</div>
+        ${Wt.points.length ? slot(W => _weightChart(N, W)) : empty('No weigh-ins yet', 'Weigh in on Garmin or in Cronometer a few mornings a week. The 7-day average is what counts.')}
+        ${isNum(Wt.avg7) ? `<div class="small" style="margin-top:6px">7-day average <b class="num">${fmt1(Wt.avg7)} lb</b>${isNum(Wt.target) ? ` · this week's target <b class="num">${Wt.target}</b> · ${Wt.avg7 - Wt.target <= 0.5 ? 'on target' : `${fmt1(Wt.avg7 - Wt.target)} lb above`}` : ''}</div>` : ''}</div>
+      <div class="card"><h3>Protein, last 14 days</h3><div class="small muted">Target ${tgt} g a day. Full bars hit about ${tgt} g.${isNum(N.avgProtein7) ? ` Logged-day average this past week: <b class="num">${N.avgProtein7} g</b> over ${N.logged7} day${N.logged7 === 1 ? '' : 's'}.` : ''}</div>
+        ${N.connected ? barChart(prot, {height:170, ref: tgt, refLabel: tgt + ' g', fmt: fmtInt}) : empty('No food logged yet', '')}</div>
+      <div class="card"><h3>Calories, last 14 days</h3><div class="small muted">More carbs on Mon, Fri and Sat; fewer on Wed and Sun. Never cut carbs before a long run.${isNum(N.avgKcal7) ? ` Logged-day average: <b class="num">${fmtInt(N.avgKcal7)} kcal</b>.` : ''}</div>
+        ${N.connected ? barChart(kcal, {height:150, fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No food logged yet', '')}</div>
+      <div class="card"><h3>Meal defaults</h3>${P.cook ? `<div class="small muted">${esc(P.cook)}</div>` : ''}
+        ${meals ? `<div class="table-wrap" style="margin-top:8px"><table class="meal-t"><thead><tr><th>Meal</th><th>Default</th><th class="hide-sm">Easy swap</th></tr></thead><tbody>${meals}</tbody></table></div>` : ''}
+        ${(P.tips || []).length ? `<ul class="call-notes" style="margin-top:10px">${P.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>
+    </div>
+  </section>`;
+}
+
 /* ------------------------------------------------------------ TRAINING */
 let logFilter = 'all', logLimit = 15;
 function renderTraining(){
@@ -1070,6 +1222,14 @@ function renderTraining(){
     <div class="week-row">${cards}</div>
     ${PS && PS.missedRule ? `<div class="small muted" style="margin-top:10px">${esc(PS.missedRule)}</div>` : ''}
   </section>
+  ${DATA.checkin ? `<section>
+    <div class="sec-head"><h2>Weekly check-in</h2><span class="sec-note">Every Sunday, score six things green, yellow or red. Four score themselves from Garmin and Cronometer; tap to set knee and energy (or override any).</span></div>
+    <div class="grid g2">${checkinCard(DATA.checkin.current, {title: DATA.checkin.isSunday ? 'Sunday check-in' : 'This week so far'})}
+      <div class="card"><h3>Plan rules</h3><ul class="call-notes" style="margin-top:8px">${(PS && PS.rules || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+      ${PS && PS.source ? `<div class="tiny muted" style="margin-top:10px">Full plan: <a href="${esc(PS.source)}" target="_blank" rel="noopener">12-Week Calendar</a></div>` : ''}</div>
+    </div>
+    ${DATA.checkin.history.length ? `<div style="margin-top:16px">${checkinHistory(DATA.checkin.history)}</div>` : ''}
+  </section>` : ''}
   <section>
     <div class="grid g2">
       <div class="card"><div class="sec-head" style="margin:0 0 6px"><h3>Sticking to the plan</h3><span class="small muted">${isNum(avgAdh) ? `Last 4 weeks: <b class="num">${Math.round(avgAdh*100)}%</b> of planned sessions` : ''}</span></div>
@@ -1126,7 +1286,7 @@ function _paceChart(pts, W){
   return s + '</svg>' + `<div class="legend" style="margin-top:6px"><span><i style="background:var(--s-run);border-radius:50%"></i>Run (bigger = longer)</span><span><i style="background:var(--s-strength);border-radius:50%"></i>Race</span></div>`;
 }
 function sessionHtml(p, iso){
-  const ex = p.exercises && p.exercises.length ? `<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Exercise</th><th>Sets × reps</th><th class="r">Rest</th><th class="r">RPE</th></tr></thead><tbody>${p.exercises.map(e => `<tr><td>${esc(e[0])}</td><td class="num">${esc(e[1])}</td><td class="r num">${esc(e[2])}</td><td class="r num">${esc(e[3])}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const ex = p.exercises && p.exercises.length ? `<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Exercise</th><th>Sets × reps</th><th class="r">Rest</th><th class="hide-sm">Why</th></tr></thead><tbody>${p.exercises.map(e => `<tr><td>${esc(e[0])}</td><td class="num">${esc(e[1])}</td><td class="r num">${esc(e[2])}</td><td class="hide-sm muted small">${esc(e[3])}</td></tr>`).join('')}</tbody></table></div>` : '';
   return `<div class="eyebrow">${fmtDow(iso)} ${fmtDay(iso)} · ${CAT[p.cat]?.label || ''}${p.optional ? ' · optional' : ''}${p.intensity === 'hard' ? ' · hard day' : ''}</div><h3 style="margin:4px 0 6px;font-size:20px">${esc(p.title)}</h3><div class="small muted">${esc(p.detail || '')}</div>${ex}`;
 }
 function findCard(iso){ const TR = DATA.training; return [...TR.thisWeek, ...TR.nextWeek, DATA.today.workout].find(c => c.date === iso); }
@@ -1367,10 +1527,11 @@ function renderProgress(){
 
   el.innerHTML = `
   <section>
-    <div class="sec-head"><h2>Goals</h2><span class="sec-note">${P.planName ? `From <i>${esc(P.planName)}</i>. ` : ''}Each bar runs from your starting point to the Feb 28 target. Tap a goal for its trend, check-in scores and plan note.${P.scoreboard && P.scoreboard.next ? ` Next check-in <b>${fmtDow(P.scoreboard.next)} ${fmtDay(P.scoreboard.next)}</b>.` : ''} ${anySuggested ? 'Goals tagged Suggested are starting points.' : ''}</span></div>
+    <div class="sec-head"><h2>Goals</h2><span class="sec-note">${P.planName ? `From <i>${esc(P.planName)}</i>. ` : ''}Each bar runs from your starting point to its target. Tap a goal for its trend, check-in scores and plan note.${P.scoreboard && P.scoreboard.next ? ` Next check-in <b>${fmtDow(P.scoreboard.next)} ${fmtDay(P.scoreboard.next)}</b>.` : ''} ${anySuggested ? 'Goals tagged Suggested are starting points.' : ''}</span></div>
     ${goalPillars(true)}
     <div class="tiny faint" style="margin-top:10px">Edit <code>goals.json</code> in the repo to change goals or targets.</div>
   </section>
+  ${nutritionSection()}
   <section>
     <div class="sec-head"><h2>Speed</h2><span class="sec-note">Garmin's race predictions move as your running fitness changes. Lower is faster.</span></div>
     <div class="grid g2">
@@ -1452,6 +1613,7 @@ document.addEventListener('click', e => {
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); const c = findCard(iso); if(c){ $('#session-body').innerHTML = sessionHtml(c.planned[+i], iso); $('#session-dlg').showModal(); } return; }
+  const ci = e.target.closest('[data-ci]'); if(ci){ const [ws, id, sc] = ci.dataset.ci.split('|'); return setCheckin(ws, id, sc, ci); }
   const m = e.target.closest('[data-manual]'); if(m){ const [iso, cat, title] = m.dataset.manual.split('|'); return toggleManual(iso, cat, title, m); }
 });
 $('#theme-toggle').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try{ localStorage.setItem('dash.theme', t); }catch(e){} });

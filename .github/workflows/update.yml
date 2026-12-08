@@ -43,11 +43,14 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install garminconnect "gspread>=6"
+        run: pip install garminconnect requests "gspread>=6"
       - name: Run update script
         env:
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          # Optional: Cronometer login for daily food totals + weigh-ins (skipped if not set)
+          CRONOMETER_USERNAME: ${{ secrets.CRONOMETER_USERNAME }}
+          CRONOMETER_PASSWORD: ${{ secrets.CRONOMETER_PASSWORD }}
           # v20: the edit token is no longer baked into the public page. It's
           # pasted once on your phone (pencil icon) and kept in that browser only.
         run: python -m dashboard   # v20 (v19 is still in update_dashboard.py for rollback)

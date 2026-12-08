@@ -22,11 +22,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install garminconnect
+      - run: pip install garminconnect requests
       - name: Build preview from real data
         env:
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          # Optional: Cronometer login for daily food totals + weigh-ins (skipped if not set)
+          CRONOMETER_USERNAME: ${{ secrets.CRONOMETER_USERNAME }}
+          CRONOMETER_PASSWORD: ${{ secrets.CRONOMETER_PASSWORD }}
         run: python -m dashboard --out preview.html
       - name: Commit preview to this branch
         run: |

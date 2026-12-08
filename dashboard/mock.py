@@ -217,3 +217,25 @@ def generate(root, today=None, seed=20):
         "updated": today.isoformat() + "T07:17",
     })
     return c
+
+
+def sample_nutrition(today, seed=7):
+    """Made-up Cronometer daily totals for previews: logs most days (not all),
+    protein hovering around 130-165 g, plus a few weigh-ins trending down."""
+    rnd = random.Random(seed)
+    days, weight = {}, {}
+    for i in range(40):
+        d = today - timedelta(days=i)
+        if i and rnd.random() < 0.3:
+            continue  # "sometimes" logging: about 1 day in 3 is blank
+        frac = 0.55 if i == 0 else 1.0  # today is only partly logged
+        p = rnd.uniform(118, 168) * frac
+        c = rnd.uniform(150, 240) * frac
+        f = rnd.uniform(55, 85) * frac
+        days[d.isoformat()] = {"protein": round(p, 1), "carbs": round(c, 1), "fat": round(f, 1),
+                               "fiber": round(rnd.uniform(18, 34) * frac, 1), "kcal": round(p * 4 + c * 4 + f * 9)}
+    for i in range(0, 40, 2):
+        d = today - timedelta(days=i)
+        lb = 172.4 + i * 0.06 + rnd.uniform(-0.8, 0.8)
+        weight[d.isoformat()] = {"kg": round(lb / 2.20462, 2), "src": "cronometer"}
+    return {"days": days, "weight": weight, "lastSync": today.isoformat(), "sample": True}

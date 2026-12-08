@@ -128,7 +128,7 @@ def parse_weights(rows):
     """Biometrics CSV: Day, Group, Metric, Unit, Amount. Returns {date: {"kg": x}}."""
     out = {}
     for r in rows:
-        if (r.get("Metric") or "").strip().lower() != "weight":
+        if not (r.get("Metric") or "").strip().lower().startswith("weight"):
             continue
         d, amt, unit = (r.get("Day") or "")[:10], _num(r.get("Amount")), (r.get("Unit") or "").strip().lower()
         if not amt or not re.match(r"\d{4}-\d\d-\d\d$", d):

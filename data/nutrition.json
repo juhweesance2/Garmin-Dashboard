@@ -1,5 +1,15 @@
 {
-"days": {},
+"days": {
+"2026-12-07": {
+"carbs": 67.0,
+"fat": 6.0,
+"fiber": 6.1,
+"kcal": 496.1,
+"netCarbs": 60.9,
+"protein": 49.1,
+"sugar": 37.7
+}
+},
 "lastError": null,
 "lastSync": "2026-12-07",
 "source": "cronometer",

@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--out", default="index.html")
     ap.add_argument("--today", help="YYYY-MM-DD override (testing)")
     ap.add_argument("--no-fetch", action="store_true", help="render from the existing cache only")
+    ap.add_argument("--sample-nutrition", action="store_true", help="fill made-up food numbers (preview only, never committed)")
     args = ap.parse_args()
 
     # The Action runs in UTC; an evening Pacific run would otherwise see tomorrow's date.
@@ -47,6 +48,14 @@ def main():
             client.login()
             refresh(client, cache, today)
 
+    from . import cronometer
+    nutrition = cronometer.load(args.data_dir)
+    if not args.mock and not args.no_fetch:
+        nutrition = cronometer.refresh(args.data_dir, today)
+    if args.mock or args.sample_nutrition:
+        from .mock import sample_nutrition
+        nutrition = sample_nutrition(today)
+
     days = cache.days(today - timedelta(days=180), today)
     acts = list(cache.activities().values())
     details = {}
@@ -59,7 +68,12 @@ def main():
     plan = load_json("plan.json", {"days": {}})
     manual = load_json("manual_data.json", {})
 
-    ctx = Ctx(days, acts, details, cache.fitness(), manual, plan, today)
+    fitness = cache.fitness()
+    # Cronometer weigh-ins fill days Garmin has none for (Garmin wins on the same day)
+    for d, w in (nutrition.get("weight") or {}).items():
+        fitness.setdefault("weight", {}).setdefault(d, w)
+    ctx = Ctx(days, acts, details, fitness, manual, plan, today)
+    ctx.nut = nutrition
     meta = {
         "version": VERSION, "mock": args.mock,
         "generatedAt": datetime.now(TZ).strftime("%a %b %-d, %-I:%M %p"),

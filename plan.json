@@ -1,340 +1,1739 @@
 {
- "_readme": "Your weekly routine from the 12-week plan. 'days' is the normal week; 'weeks' overrides specific days by plan week (1-12). cat = run | strength | walk | cycle | other. 'optional': true sessions don't count against you if skipped. Days before 'start' aren't graded.",
+ "_readme": "Your weekly routine from '12-Week Calendar: Stronger, Lighter, Faster'. 'days' is the normal week; 'weeks' overrides specific days by plan week (1-12) and sets that week's run minutes, lift sets and target weight. cat = run | strength | walk | cycle | other. 'optional': true sessions don't count against you if skipped. 'carbs' per day is high | normal | low. Days before 'start' aren't graded.",
  "name": "Stronger, Lighter, Faster",
+ "source": "https://claude.ai/artifact/NDsuYVmCtjfEr2aU8y2tBv",
  "start": "2026-12-07",
  "end": "2027-02-28",
- "rhrBaseline": 61,
- "missedRule": "Missed a session? Skip it and carry on with the next one. Never stack two hard days.",
+ "missedRule": "Never miss twice: one skipped session is fine, two in a row means a minimum week (Mon lift, Fri run, Sat run). Hitting the minimum week counts as a win.",
+ "minimumWeek": [
+  [
+   "mon",
+   "strength"
+  ],
+  [
+   "fri",
+   "run"
+  ],
+  [
+   "sat",
+   "run"
+  ]
+ ],
+ "rules": [
+  "Easy means you can speak in full sentences. Walk breaks are allowed on any easy run and still count.",
+  "Tempo means comfortably hard (RPE 7), not all-out.",
+  "Two or more reds at the Sunday check-in: cut next week's volume by about 20% and drop the tempo finish.",
+  "When things collide: sleep, then Sat long run, Mon lift, Tue/Fri runs, then everything else.",
+  "Three daily non-negotiables: protein, a workout or walk, and bedtime."
+ ],
+ "nutrition": {
+  "proteinG": 150,
+  "carbDays": {
+   "mon": "high",
+   "tue": "normal",
+   "wed": "low",
+   "thu": "normal",
+   "fri": "high",
+   "sat": "high",
+   "sun": "low"
+  },
+  "carbNotes": {
+   "high": "More carbs today: training day. Never cut carbs before a long run.",
+   "normal": "Normal carbs.",
+   "low": "Fewer carbs today: light day."
+  },
+  "lossPerWeekLb": [
+   0.5,
+   0.75
+  ],
+  "cook": "Sunday main cook (pot of tinola + tray of chicken thighs) and a 20-minute midweek assembly (Wed or Thu): fruit, boiled eggs, yogurt. No cooking.",
+  "meals": [
+   [
+    "Breakfast",
+    "Greek yogurt, berries, chia or nuts",
+    "Cottage cheese, eggs and fruit"
+   ],
+   [
+    "Lunch",
+    "Chicken tinola with chayote or papaya, greens and a small rice portion",
+    "Rotisserie chicken, bagged salad, microwave lentils"
+   ],
+   [
+    "Snack",
+    "Boiled eggs or edamame",
+    "Greek yogurt cup, a handful of nuts"
+   ],
+   [
+    "Dinner",
+    "Sheet-pan chicken thighs, frozen vegetables, lentils",
+    "Tinola leftovers"
+   ]
+  ],
+  "tips": [
+   "Protein and vegetables first, then carbs. A 10-minute walk after the biggest meal helps keep blood sugar even.",
+   "Take a gel or carbs on runs over 75 minutes.",
+   "Pace of loss 0.5–0.75 lb a week. Skip the deficit in a week that goes badly.",
+   "Check your A1c and calorie plan with your doctor before pushing a deficit."
+  ]
+ },
+ "checkin": [
+  {
+   "id": "knee",
+   "label": "Knee and tendon",
+   "q": "Any pain above 3/10?",
+   "auto": null
+  },
+  {
+   "id": "sleep",
+   "label": "Sleep",
+   "q": "Average hours and bedtime hit",
+   "auto": "sleep"
+  },
+  {
+   "id": "training",
+   "label": "Training",
+   "q": "Sessions done versus the calendar",
+   "auto": "training"
+  },
+  {
+   "id": "protein",
+   "label": "Protein",
+   "q": "Days at about 150 g",
+   "auto": "protein"
+  },
+  {
+   "id": "weight",
+   "label": "Weight",
+   "q": "7-day average versus target",
+   "auto": "weight"
+  },
+  {
+   "id": "energy",
+   "label": "Energy and mood",
+   "q": "Overall 1–10",
+   "auto": null
+  }
+ ],
+ "blocks": [
+  {
+   "n": 1,
+   "start": "2026-12-07",
+   "end": "2027-01-03",
+   "focus": "Base: easy runs, lifts 3 x 8–10",
+   "doneWhen": "Long run up to 50 min; week 4 is lighter over the holidays"
+  },
+  {
+   "n": 2,
+   "start": "2027-01-04",
+   "end": "2027-01-31",
+   "focus": "Strides and tempo finishes, lifts 4 x 6–8",
+   "doneWhen": "65 min long run with a 20 min tempo finish"
+  },
+  {
+   "n": 3,
+   "start": "2027-02-01",
+   "end": "2027-02-28",
+   "focus": "Go long, lifts 4 x 5–6, then the 5K test",
+   "doneWhen": "90 min long run (week 11) and the week 12 5K time trial"
+  }
+ ],
+ "zones": [
+  {
+   "name": "Easy (RPE 3–4)",
+   "hr": [
+    138,
+    152
+   ],
+   "pace": "13:00–13:30/mi",
+   "use": "Tue, Fri and long runs. Full sentences."
+  },
+  {
+   "name": "Tempo (RPE 7)",
+   "hr": [
+    153,
+    172
+   ],
+   "pace": "10:30–12:30/mi",
+   "use": "Long-run tempo finishes from week 5"
+  }
+ ],
+ "flags": [],
  "days": {
   "mon": [
    {
-    "cat": "run",
-    "title": "Easy run + 4 strides",
-    "detail": "Zone 2, HR 138–152, 3–5 mi, RPE 3–4. Finish with 4–6 x 20 s relaxed fast, 60 s walk. Cadence 165–170."
-   }
-  ],
-  "tue": [
-   {
     "cat": "strength",
-    "title": "Strength A · heavy legs",
-    "detail": "RPE 7–8. Lower for 3 seconds on single-leg and calf moves.",
+    "title": "Lift A: squat, hinge, push, core",
+    "detail": "50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+    "intensity": "hard",
     "exercises": [
      [
-      "Squat (barbell or goblet)",
-      "4 x 5",
-      "2-3 min",
-      "7-8"
-     ],
-     [
-      "Dumbbell Bulgarian split squat, 3 s down",
-      "3 x 8 per leg",
+      "Back or goblet squat",
+      "per week",
       "90 s",
-      "7"
+      "Leg strength for late-race fatigue"
      ],
      [
       "Romanian deadlift",
-      "3 x 8",
-      "2 min",
-      "7"
+      "per week",
+      "90 s",
+      "Hamstrings and glutes"
      ],
      [
-      "Single-leg calf raise, knee straight, 3 s down",
-      "3 x 12 per leg",
+      "Dumbbell bench press",
+      "per week",
+      "90 s",
+      "Upper-body strength"
+     ],
+     [
+      "Rear-foot-elevated split squat, light",
+      "per week",
       "60 s",
-      "8"
+      "One leg at a time, like running"
      ],
      [
-      "Single-leg calf raise, knee bent (seated)",
-      "3 x 12 per leg",
+      "Standing calf raise, slow lower",
+      "per week",
       "60 s",
-      "8"
+      "Calves and Achilles"
      ],
      [
-      "Plank + side plank",
-      "3 x 30-45 s",
+      "Dead bug or plank",
+      "per week",
       "45 s",
-      "6"
+      "Core bracing"
      ]
     ]
    }
   ],
+  "tue": [
+   {
+    "cat": "run",
+    "title": "Easy run",
+    "detail": "RPE 3–4, full sentences. Walk breaks are fine."
+   }
+  ],
   "wed": [
    {
-    "cat": "cycle",
-    "title": "Zone 2 bike (or rest)",
-    "detail": "45–60 min, HR 125–145, RPE 3–4. Swap for rest if legs feel heavy.",
+    "cat": "walk",
+    "title": "Walk or easy bike",
+    "detail": "30 min, RPE 2–3. The lightest day of the week.",
     "optional": true
    }
   ],
   "thu": [
    {
-    "cat": "run",
-    "title": "Quality run",
-    "detail": "See this week's session.",
-    "intensity": "hard"
+    "cat": "strength",
+    "title": "Lift B: upper body, single-leg, calves",
+    "detail": "45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+    "exercises": [
+     [
+      "Dumbbell overhead press",
+      "per week",
+      "90 s",
+      "Shoulders"
+     ],
+     [
+      "One-arm dumbbell row",
+      "per week",
+      "60 s",
+      "Back and posture"
+     ],
+     [
+      "Dumbbell step-up",
+      "per week",
+      "60 s",
+      "Knee and hip control"
+     ],
+     [
+      "Hip thrust on the bench",
+      "per week",
+      "60 s",
+      "Glutes for running economy"
+     ],
+     [
+      "Single-leg calf raise",
+      "per week",
+      "60 s",
+      "Calf and cramp resilience"
+     ],
+     [
+      "Push-ups, side plank",
+      "per week",
+      "45 s",
+      "Calisthenics base"
+     ]
+    ]
    }
   ],
   "fri": [
    {
-    "cat": "strength",
-    "title": "Strength B · upper, hamstrings, core",
-    "detail": "RPE 6–7. Pogo hops 2 x 20 after the warm-up (weeks 1–4).",
-    "exercises": [
-     [
-      "Bench step-up, 3 s lowering",
-      "3 x 8 per leg",
-      "90 s",
-      "6"
-     ],
-     [
-      "Hip thrust, shoulders on bench",
-      "3 x 10",
-      "90 s",
-      "7"
-     ],
-     [
-      "Single-leg RDL or slider hamstring curl",
-      "3 x 8 per leg",
-      "60 s",
-      "7"
-     ],
-     [
-      "Dumbbell bench press",
-      "3 x 8",
-      "90 s",
-      "7"
-     ],
-     [
-      "One-arm dumbbell row",
-      "3 x 10 per arm",
-      "60 s",
-      "7"
-     ],
-     [
-      "Skill finisher: L-sit and handstand holds",
-      "10 min total",
-      "as needed",
-      "5"
-     ]
-    ]
+    "cat": "run",
+    "title": "Easy run",
+    "detail": "RPE 3–4, full sentences."
    }
   ],
   "sat": [
    {
     "cat": "run",
     "title": "Long run",
-    "detail": "Zone 2; last 15–20 min steady from week 5. RPE 4–5. Practice 60–75 g carbs/hr from minute 20."
+    "detail": "RPE 4, all easy.",
+    "intensity": "hard"
    }
   ],
   "sun": [
    {
-    "cat": "cycle",
-    "title": "Rest, or 30 min easy spin",
-    "detail": "HR under 130.",
-    "optional": true
+    "cat": "other",
+    "title": "Rest · check-in · Sunday cook",
+    "detail": "Full rest. 10-minute weekly check-in, then the main cook: a pot of tinola and a tray of chicken thighs.",
+    "optional": true,
+    "rest": true
    }
   ]
  },
  "weeks": {
   "1": {
-   "thu": [
+   "tue": [
     {
      "cat": "run",
-     "title": "Hill sprints",
-     "detail": "20 min easy, 6 x 10 s hill sprints, walk down. Near-max for 10 s, full recovery.",
-     "intensity": "hard"
+     "title": "Easy run · 25 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 25
     }
    ],
-   "targetMi": 11
-  },
-  "2": {
-   "thu": [
+   "fri": [
     {
      "cat": "run",
-     "title": "Hill sprints",
-     "detail": "20 min easy, 6 x 10 s hill sprints, walk down. Near-max for 10 s, full recovery.",
-     "intensity": "hard"
+     "title": "Easy run · 25 min",
+     "detail": "RPE 3–4.",
+     "min": 25
     }
    ],
-   "targetMi": 12
-  },
-  "3": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "4 x 1 min at 5K effort",
-     "detail": "4 x 1 min at 5K effort (about 9:30–9:50/mi), 90 s jog between. HR climbing to 168–175.",
-     "intensity": "hard"
-    }
-   ],
-   "targetMi": 13
-  },
-  "4": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "Hill sprints (step-back week)",
-     "detail": "6 x 10 s hill sprints.",
-     "intensity": "hard"
-    }
-   ],
-   "targetMi": 10,
-   "note": "Step-back week: about 25% less volume, strength sets cut by a third."
-  },
-  "5": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "VO2: 4 x 3 min",
-     "detail": "12 min easy, 4 x 3 min at VO2 effort (about 9:30–9:50/mi, 3–5% grade if you can), 2–3 min jog, 8 min cool-down.",
-     "intensity": "hard"
-    }
-   ]
-  },
-  "6": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "VO2: 5 x 3 min",
-     "detail": "12 min easy, 5 x 3 min at VO2 effort, 2–3 min jog, 8 min cool-down.",
-     "intensity": "hard"
-    }
-   ]
-  },
-  "7": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "VO2: 6 x 3 min",
-     "detail": "12 min easy, 6 x 3 min at VO2 effort, 2–3 min jog, 8 min cool-down. Completing this closes block 2.",
-     "intensity": "hard"
-    }
-   ]
-  },
-  "8": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "VO2: 3 x 3 min (step-back)",
-     "detail": "12 min easy, 3 x 3 min at VO2 effort, 2–3 min jog, 8 min cool-down.",
-     "intensity": "hard"
-    }
-   ],
-   "note": "Step-back week: about 25% less volume, strength sets cut by a third."
-  },
-  "9": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "VO2: 4 x 4 min",
-     "detail": "4 x 4 min at VO2 effort, HR 172–180 by the last 30 s.",
-     "intensity": "hard"
-    }
-   ]
-  },
-  "10": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "Threshold: 3 x 8 min",
-     "detail": "3 x 8 min at threshold (HR 160–168, about 10:45–11:15/mi), 2 min jog.",
-     "intensity": "hard"
-    }
-   ]
-  },
-  "11": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "VO2: 4 x 4 min",
-     "detail": "4 x 4 min at VO2 effort.",
-     "intensity": "hard"
-    }
-   ],
+   "liftSets": "3 x 8–10",
+   "weightLb": 173,
    "sat": [
     {
      "cat": "run",
-     "title": "Long run: 9.5 mi",
-     "detail": "The 9.5 mi test. Zone 2, last 15–20 min steady. Fuel 60–75 g carbs/hr from minute 20.",
-     "key": true
-    }
-   ]
-  },
-  "12": {
-   "thu": [
-    {
-     "cat": "run",
-     "title": "VO2: 3 x 3 min",
-     "detail": "3 x 3 min at VO2 effort (step-back week).",
+     "title": "Long run · 40 min",
+     "detail": "RPE 4, all easy.",
+     "min": 40,
      "intensity": "hard"
     }
    ],
-   "note": "Step-back week: about 25% less volume, strength sets cut by a third."
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 3 x 8–10",
+     "detail": "The plan starts Tuesday Dec 8, so this week's Monday lift is optional. 3 x 8–10 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "3 x 8–10",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "3 x 8–10",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "3 x 8–10",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "3 x 8–10",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "3 x 8–10",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "3 x 8–10",
+       "45 s",
+       "Core bracing"
+      ]
+     ],
+     "optional": true
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 3 x 8–10",
+     "detail": "3 x 8–10 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "3 x 8–10",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "3 x 8–10",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "3 x 8–10",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "3 x 8–10",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "3 x 8–10",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "3 x 8–10",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 90
+  },
+  "2": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 30
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 min",
+     "detail": "RPE 3–4.",
+     "min": 30
+    }
+   ],
+   "liftSets": "3 x 8–10",
+   "weightLb": 172,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 45 min",
+     "detail": "RPE 4, all easy.",
+     "min": 45,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 3 x 8–10",
+     "detail": "3 x 8–10 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "3 x 8–10",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "3 x 8–10",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "3 x 8–10",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "3 x 8–10",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "3 x 8–10",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "3 x 8–10",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 3 x 8–10",
+     "detail": "3 x 8–10 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "3 x 8–10",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "3 x 8–10",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "3 x 8–10",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "3 x 8–10",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "3 x 8–10",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "3 x 8–10",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 105
+  },
+  "3": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 30
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 min",
+     "detail": "RPE 3–4.",
+     "min": 30
+    }
+   ],
+   "liftSets": "3 x 8–10",
+   "weightLb": 172,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 50 min",
+     "detail": "RPE 4, all easy.",
+     "min": 50,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 3 x 8–10",
+     "detail": "3 x 8–10 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "3 x 8–10",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "3 x 8–10",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "3 x 8–10",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "3 x 8–10",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "3 x 8–10",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "3 x 8–10",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 3 x 8–10",
+     "detail": "3 x 8–10 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "3 x 8–10",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "3 x 8–10",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "3 x 8–10",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "3 x 8–10",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "3 x 8–10",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "3 x 8–10",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 110,
+   "note": "Holiday week: the minimum week is enough."
+  },
+  "4": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 25 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 25
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 25 min",
+     "detail": "RPE 3–4.",
+     "min": 25
+    }
+   ],
+   "liftSets": "2 x 8–10",
+   "weightLb": 171,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 40 min",
+     "detail": "RPE 4, all easy.",
+     "min": 40,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 2 x 8–10",
+     "detail": "2 x 8–10 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "2 x 8–10",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "2 x 8–10",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "2 x 8–10",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "2 x 8–10",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "2 x 8–10",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "2 x 8–10",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 2 x 8–10",
+     "detail": "2 x 8–10 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "2 x 8–10",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "2 x 8–10",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "2 x 8–10",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "2 x 8–10",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "2 x 8–10",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "2 x 8–10",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 90,
+   "note": "Lighter week on purpose (and holidays): the minimum week is enough."
+  },
+  "5": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 30
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 + 4 strides",
+     "detail": "RPE 3–4. Strides: 15–20 s smooth accelerations, full walk back. Not sprints.",
+     "min": 30
+    }
+   ],
+   "liftSets": "4 x 6–8",
+   "weightLb": 171,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 55 min, last 10 min tempo",
+     "detail": "RPE 4, tempo finish at RPE 7 (comfortably hard).",
+     "min": 55,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 4 x 6–8",
+     "detail": "4 x 6–8 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "4 x 6–8",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "4 x 6–8",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "4 x 6–8",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "4 x 6–8",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "4 x 6–8",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "4 x 6–8",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 4 x 6–8",
+     "detail": "4 x 6–8 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "4 x 6–8",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "4 x 6–8",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "4 x 6–8",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "4 x 6–8",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "4 x 6–8",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "4 x 6–8",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 115
+  },
+  "6": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 35 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 35
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 + 4 strides",
+     "detail": "RPE 3–4. Strides: 15–20 s smooth accelerations, full walk back. Not sprints.",
+     "min": 30
+    }
+   ],
+   "liftSets": "4 x 6–8",
+   "weightLb": 170,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 60 min, last 15 min tempo",
+     "detail": "RPE 4, tempo finish at RPE 7 (comfortably hard).",
+     "min": 60,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 4 x 6–8",
+     "detail": "4 x 6–8 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "4 x 6–8",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "4 x 6–8",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "4 x 6–8",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "4 x 6–8",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "4 x 6–8",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "4 x 6–8",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 4 x 6–8",
+     "detail": "4 x 6–8 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "4 x 6–8",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "4 x 6–8",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "4 x 6–8",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "4 x 6–8",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "4 x 6–8",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "4 x 6–8",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 125
+  },
+  "7": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 35 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 35
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 35 + 6 strides",
+     "detail": "RPE 3–4. Strides: 15–20 s smooth accelerations, full walk back. Not sprints.",
+     "min": 35
+    }
+   ],
+   "liftSets": "4 x 6–8",
+   "weightLb": 170,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 65 min, last 20 min tempo",
+     "detail": "RPE 4, tempo finish at RPE 7 (comfortably hard).",
+     "min": 65,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 4 x 6–8",
+     "detail": "4 x 6–8 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "4 x 6–8",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "4 x 6–8",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "4 x 6–8",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "4 x 6–8",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "4 x 6–8",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "4 x 6–8",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 4 x 6–8",
+     "detail": "4 x 6–8 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "4 x 6–8",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "4 x 6–8",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "4 x 6–8",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "4 x 6–8",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "4 x 6–8",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "4 x 6–8",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 135
+  },
+  "8": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 30
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 min",
+     "detail": "RPE 3–4.",
+     "min": 30
+    }
+   ],
+   "liftSets": "2 x 6–8",
+   "weightLb": 169,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 50 min, all easy",
+     "detail": "RPE 4, all easy.",
+     "min": 50,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 2 x 6–8",
+     "detail": "2 x 6–8 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "2 x 6–8",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "2 x 6–8",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "2 x 6–8",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "2 x 6–8",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "2 x 6–8",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "2 x 6–8",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 2 x 6–8",
+     "detail": "2 x 6–8 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "2 x 6–8",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "2 x 6–8",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "2 x 6–8",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "2 x 6–8",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "2 x 6–8",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "2 x 6–8",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 110,
+   "note": "Lighter week on purpose."
+  },
+  "9": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 35 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 35
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 35 + 6 strides",
+     "detail": "RPE 3–4. Strides: 15–20 s smooth accelerations, full walk back. Not sprints.",
+     "min": 35
+    }
+   ],
+   "liftSets": "4 x 5–6",
+   "weightLb": 169,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 70 min, last 20 min tempo",
+     "detail": "RPE 4, tempo finish at RPE 7 (comfortably hard).",
+     "min": 70,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 4 x 5–6",
+     "detail": "4 x 5–6 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "4 x 5–6",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "4 x 5–6",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "4 x 5–6",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "4 x 5–6",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "4 x 5–6",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "4 x 5–6",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 4 x 5–6",
+     "detail": "4 x 5–6 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "4 x 5–6",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "4 x 5–6",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "4 x 5–6",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "4 x 5–6",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "4 x 5–6",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "4 x 5–6",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 140
+  },
+  "10": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 40 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 40
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 35 + 6 strides",
+     "detail": "RPE 3–4. Strides: 15–20 s smooth accelerations, full walk back. Not sprints.",
+     "min": 35
+    }
+   ],
+   "liftSets": "4 x 5–6",
+   "weightLb": 168,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 80 min, 2 x 10 min tempo",
+     "detail": "RPE 4, tempo finish at RPE 7 (comfortably hard). Take a gel or carbs (over 75 min).",
+     "min": 80,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 4 x 5–6",
+     "detail": "4 x 5–6 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "4 x 5–6",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "4 x 5–6",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "4 x 5–6",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "4 x 5–6",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "4 x 5–6",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "4 x 5–6",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 4 x 5–6",
+     "detail": "4 x 5–6 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "4 x 5–6",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "4 x 5–6",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "4 x 5–6",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "4 x 5–6",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "4 x 5–6",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "4 x 5–6",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 155
+  },
+  "11": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 40 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 40
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 35 + 6 strides",
+     "detail": "RPE 3–4. Strides: 15–20 s smooth accelerations, full walk back. Not sprints.",
+     "min": 35
+    }
+   ],
+   "liftSets": "4 x 5–6",
+   "weightLb": 167,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "Long run · 90 min, last 25 min tempo",
+     "detail": "RPE 4, tempo finish at RPE 7 (comfortably hard). Take a gel or carbs (over 75 min).",
+     "min": 90,
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 4 x 5–6",
+     "detail": "4 x 5–6 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "4 x 5–6",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "4 x 5–6",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "4 x 5–6",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "4 x 5–6",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "4 x 5–6",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "4 x 5–6",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 4 x 5–6",
+     "detail": "4 x 5–6 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "4 x 5–6",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "4 x 5–6",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "4 x 5–6",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "4 x 5–6",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "4 x 5–6",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "4 x 5–6",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 165
+  },
+  "12": {
+   "tue": [
+    {
+     "cat": "run",
+     "title": "Easy run · 30 min",
+     "detail": "RPE 3–4, full sentences. Walk breaks are fine.",
+     "min": 30
+    }
+   ],
+   "fri": [
+    {
+     "cat": "run",
+     "title": "Easy run · 25 easy min",
+     "detail": "RPE 3–4.",
+     "min": 25
+    }
+   ],
+   "liftSets": "3 x 8",
+   "weightLb": 166,
+   "sat": [
+    {
+     "cat": "run",
+     "title": "5K time trial",
+     "detail": "Warm up 10 min, run 5K as even as you can, and record the time as your new baseline.",
+     "intensity": "hard"
+    }
+   ],
+   "mon": [
+    {
+     "cat": "strength",
+     "title": "Lift A · 3 x 8",
+     "detail": "3 x 8 per exercise. 50 min, hard. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Back or goblet squat",
+       "3 x 8",
+       "90 s",
+       "Leg strength for late-race fatigue"
+      ],
+      [
+       "Romanian deadlift",
+       "3 x 8",
+       "90 s",
+       "Hamstrings and glutes"
+      ],
+      [
+       "Dumbbell bench press",
+       "3 x 8",
+       "90 s",
+       "Upper-body strength"
+      ],
+      [
+       "Rear-foot-elevated split squat, light",
+       "3 x 8",
+       "60 s",
+       "One leg at a time, like running"
+      ],
+      [
+       "Standing calf raise, slow lower",
+       "3 x 8",
+       "60 s",
+       "Calves and Achilles"
+      ],
+      [
+       "Dead bug or plank",
+       "3 x 8",
+       "45 s",
+       "Core bracing"
+      ]
+     ]
+    }
+   ],
+   "thu": [
+    {
+     "cat": "strength",
+     "title": "Lift B · 3 x 8",
+     "detail": "3 x 8 per exercise. 45 min, moderate. Home gym: rack, bench, dumbbells. Stop each set with 2–3 reps left in weeks 1–4, 1–2 after that. Add weight only when every set hits the top of the range. 1–2 min calf and hamstring stretching after.",
+     "exercises": [
+      [
+       "Dumbbell overhead press",
+       "3 x 8",
+       "90 s",
+       "Shoulders"
+      ],
+      [
+       "One-arm dumbbell row",
+       "3 x 8",
+       "60 s",
+       "Back and posture"
+      ],
+      [
+       "Dumbbell step-up",
+       "3 x 8",
+       "60 s",
+       "Knee and hip control"
+      ],
+      [
+       "Hip thrust on the bench",
+       "3 x 8",
+       "60 s",
+       "Glutes for running economy"
+      ],
+      [
+       "Single-leg calf raise",
+       "3 x 8",
+       "60 s",
+       "Calf and cramp resilience"
+      ],
+      [
+       "Push-ups, side plank",
+       "3 x 8",
+       "45 s",
+       "Calisthenics base"
+      ]
+     ]
+    }
+   ],
+   "targetRunMin": 60,
+   "note": "Test week: Saturday 5K time trial sets your new baseline."
   }
- },
- "blocks": [
-  {
-   "n": 1,
-   "start": "2026-12-07",
-   "end": "2027-01-03",
-   "focus": "Build the habit: easy runs easy, both strength days",
-   "doneWhen": "Weeks of 11, 12, 13 and 10 mi finished"
-  },
-  {
-   "n": 2,
-   "start": "2027-01-04",
-   "end": "2027-01-31",
-   "focus": "Get faster: VO2 reps on Thursday",
-   "doneWhen": "Week 7's 6 x 3 min completed"
-  },
-  {
-   "n": 3,
-   "start": "2027-02-01",
-   "end": "2027-02-28",
-   "focus": "Go longer: long run builds to 9.5 mi",
-   "doneWhen": "Week 11's 9.5 mi long run done"
-  }
- ],
- "zones": [
-  {
-   "name": "Zone 2 (easy)",
-   "hr": [
-    138,
-    152
-   ],
-   "pace": "13:00–13:30/mi",
-   "use": "80% of weekly miles, long runs, bike"
-  },
-  {
-   "name": "Steady",
-   "hr": [
-    153,
-    165
-   ],
-   "pace": "11:30–12:30/mi",
-   "use": "Last miles of long runs, 70 min cap"
-  },
-  {
-   "name": "Threshold",
-   "hr": [
-    166,
-    172
-   ],
-   "pace": "10:30–11:15/mi",
-   "use": "Short hill and tempo work only"
-  },
-  {
-   "name": "VO2",
-   "hr": [
-    172,
-    182
-   ],
-   "pace": "9:30–9:50/mi",
-   "use": "Thursday reps from week 5"
-  }
- ],
- "flags": [
-  "Run easy instead of the Thursday session if resting HR is 5+ bpm above 61, or if the last rep is 15+ s/mi slower than the first.",
-  "Red flags: Achilles or calf pain that lasts past the warm-up, HR 10+ bpm above normal at easy pace, or two poor sleeps before a hard day. Swap that day for the bike."
- ]
+ }
 }

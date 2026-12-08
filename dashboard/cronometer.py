@@ -99,6 +99,11 @@ class Client:
         dates = sorted((x.get("Date") or x.get("Day") or "")[:10] for x in rows)
         print(f"  · Cronometer {kind}: {len(rows)} rows{f', {dates[0]} to {dates[-1]}' if dates else ''}; "
               f"content-type {r.headers.get('content-type', '?')}; columns {cols[:12]}")
+        if kind == "dailySummary":
+            nz = sum(1 for x in rows if (_num(x.get("Energy (kcal)")) or 0) > 0)
+            print(f"    days with calories > 0: {nz}; protein column present: {'Protein (g)' in cols}")
+        if kind == "biometrics":
+            print(f"    metrics: {sorted({(x.get('Metric') or '').strip() for x in rows})[:20]}")
         return rows
 
 

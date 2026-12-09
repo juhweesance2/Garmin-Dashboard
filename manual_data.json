@@ -2,5 +2,13 @@
   "notes": {
     "2026-12-06": "Fatigued. Under the weather. Sore throat and dry throat in the morning.\n\nDid legs today",
     "2026-12-07": "Did push workout before updating training plan."
+  },
+  "manualLogs": {
+    "2026-12-07": [
+      {
+        "cat": "strength",
+        "title": "Lift A · 3 x 8–10"
+      }
+    ]
   }
 }

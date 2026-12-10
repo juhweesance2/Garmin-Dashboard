@@ -486,6 +486,24 @@ def plan_week(ctx, d):
 
 
 def plan_for(ctx, d):
+    """The day's sessions after drag-and-drop moves saved in manual_data.json.
+    moves = {"<original date>|<cat>": "<new date>"}; each item carries "orig" so it can be moved again."""
+    moves = (ctx.manual.get("moves") or {})
+    ds = d.isoformat()
+    out = [{**p, "orig": ds} for p in _plan_base(ctx, d) if f"{ds}|{p.get('cat')}" not in moves]
+    for key, to in sorted(moves.items()):
+        od, _, cat = key.partition("|")
+        if to != ds or od == ds:
+            continue
+        try:
+            src = date.fromisoformat(od)
+        except ValueError:
+            continue
+        out += [{**p, "orig": od, "movedFrom": od} for p in _plan_base(ctx, src) if p.get("cat") == cat]
+    return out
+
+
+def _plan_base(ctx, d):
     start, end = parse_date(ctx.plan.get("start")), parse_date(ctx.plan.get("end"))
     if (start and d < start) or (end and d > end):
         return []  # don't grade weeks outside the plan

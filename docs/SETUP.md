@@ -158,3 +158,10 @@ late (often 1-4 hours) or drops them under load, which is why the backups exist.
 To sync right away, tap the **Synced …** chip on the dashboard and then **Sync now**. It uses the
 same token as notes; give that token **Actions: read & write** as well as Contents. The page
 reloads itself about a minute after the sync finishes.
+
+## Moving planned workouts
+
+Drag a planned session to another day (press and hold on a phone), or tap it and use **Move to**.
+Moves save to `manual_data.json` under `"moves"` as `"<original date>|<type>": "<new date>"` and
+count everywhere: Today's advice, plan adherence and the Sunday check-in. Drag it back to its
+original day to undo. Same token as notes.

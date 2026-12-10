@@ -491,7 +491,7 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .drag-ghost{ position:fixed; z-index:100; pointer-events:none; padding:8px 12px; border-radius:10px; background:var(--panel); border:1px solid var(--text); box-shadow:0 8px 24px rgba(0,0,0,.35); font-size:13px; font-weight:600; transform:translate(-50%, -120%); white-space:nowrap; }
 .drop-on{ outline:2px dashed var(--speed); outline-offset:-2px; background:color-mix(in srgb, var(--speed) 10%, transparent) !important; }
 .moved-tag{ font-size:11px; color:var(--faint); }
-.move-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+.move-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:12px; }
 .move-row .btn{ padding:6px 10px; font-size:13px; }
 .move-row .btn[aria-current="true"]{ background:var(--text); color:var(--bg); }
 .toast{ position:fixed; left:50%; bottom:96px; transform:translateX(-50%); z-index:90; background:var(--text); color:var(--bg); padding:10px 14px; border-radius:12px; font-size:14px; display:flex; gap:12px; align-items:center; box-shadow:0 8px 24px rgba(0,0,0,.3); max-width:calc(100vw - 32px); }
@@ -1499,9 +1499,9 @@ function _paceChart(pts, W){
   [t0, (t0+t1)/2, t1].forEach(t => { s += `<text class="lbl" x="${x(t)}" y="${H-6}" text-anchor="middle">${new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</text>`; });
   return s + '</svg>' + `<div class="legend" style="margin-top:6px"><span><i style="background:var(--s-run);border-radius:50%"></i>Run (bigger = longer)</span><span><i style="background:var(--s-strength);border-radius:50%"></i>Race</span></div>`;
 }
-function sessionHtml(p, iso){
+function sessionHtml(p, iso, mid = ''){
   const ex = p.exercises && p.exercises.length ? `<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Exercise</th><th>Sets × reps</th><th class="r">Rest</th><th class="hide-sm">Why</th></tr></thead><tbody>${p.exercises.map(e => `<tr><td>${esc(e[0])}</td><td class="num">${esc(e[1])}</td><td class="r num">${esc(e[2])}</td><td class="hide-sm muted small">${esc(e[3])}</td></tr>`).join('')}</tbody></table></div>` : '';
-  return `<div class="eyebrow">${fmtDow(iso)} ${fmtDay(iso)} · ${CAT[p.cat]?.label || ''}${p.optional ? ' · optional' : ''}${p.intensity === 'hard' ? ' · hard day' : ''}</div><h3 style="margin:4px 0 6px;font-size:20px">${esc(p.title)}</h3><div class="small muted">${esc(p.detail || '')}</div>${ex}`;
+  return `<div class="eyebrow">${fmtDow(iso)} ${fmtDay(iso)} · ${CAT[p.cat]?.label || ''}${p.optional ? ' · optional' : ''}${p.intensity === 'hard' ? ' · hard day' : ''}</div><h3 style="margin:4px 0 6px;font-size:20px">${esc(p.title)}</h3><div class="small muted">${esc(p.detail || '')}</div>${mid}${ex}`;
 }
 function findCard(iso){ const TR = DATA.training; return [...TR.thisWeek, ...TR.nextWeek, DATA.today.workout].find(c => c.date === iso); }
 function dayCardHtml(c){
@@ -1883,7 +1883,7 @@ document.addEventListener('click', e => {
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const mv = e.target.closest('[data-moveto]'); if(mv){ const [from, i, to] = mv.dataset.moveto.split('|'); $('#session-dlg').close(); return Mover.move(from, +i, to); }
-  const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); const c = findCard(iso); if(c){ $('#session-body').innerHTML = sessionHtml(c.planned[+i], iso) + Mover.moveRow(c, +i); $('#session-dlg').showModal(); } return; }
+  const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); const c = findCard(iso); if(c){ $('#session-body').innerHTML = sessionHtml(c.planned[+i], iso, Mover.moveRow(c, +i)); $('#session-dlg').showModal(); } return; }
   const ci = e.target.closest('[data-ci]'); if(ci){ const [ws, id, sc] = ci.dataset.ci.split('|'); return setCheckin(ws, id, sc, ci); }
   const m = e.target.closest('[data-manual]'); if(m){ const [iso, cat, title] = m.dataset.manual.split('|'); return toggleManual(iso, cat, title, m); }
 });

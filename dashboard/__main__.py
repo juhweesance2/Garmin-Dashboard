@@ -77,6 +77,7 @@ def main():
     meta = {
         "version": VERSION, "mock": args.mock,
         "generatedAt": datetime.now(TZ).strftime("%a %b %-d, %-I:%M %p"),
+        "generatedAtISO": datetime.now(TZ).isoformat(timespec="seconds"),
         "repo": os.environ.get("GITHUB_REPOSITORY", "juhweesance2/Garmin-Dashboard"),
     }
     payload = build_payload(ctx, goals, meta)

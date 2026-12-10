@@ -88,6 +88,7 @@ You can remove the old `DASHBOARD_EDIT_TOKEN` Actions secret. v20 doesn't use it
 | "isn't allowed to write (403)" | Token lacks Contents: write | Edit the token's permissions |
 | "can't see this repo (404)" | Token was made for another repo | Re-create it for Garmin-Dashboard |
 | A card says "No data yet" | Garmin returned nothing for that metric | Normal for a day or two after setup. See "About this data" at the bottom of the page for coverage |
+| "Synced …" chip at the top is amber | A scheduled sync ran late or was skipped by GitHub | Tap the chip, then **Sync now** (token needs Actions: read & write), or Actions → Update Garmin Dashboard → Run workflow |
 | Page didn't change after a sync | Browser or Pages cache | Pull to refresh, or wait a minute. Pages can lag ~1 min behind the commit |
 | Action log says "stopping backfill" | Garmin rate-limited or was down | Nothing to do. The next run continues |
 
@@ -147,3 +148,20 @@ Where it shows: **Today** has a Fuel card (protein vs 150 g, calories, carb day)
 (weight vs the plan's weekly targets, protein and calories for 14 days, meal defaults). **Training** has the
 Sunday check-in: sleep, training, protein and weight score themselves; knee/tendon and energy are tapped in
 (saved to `manual_data.json` like notes). Days you didn't log are blank, not zero.
+
+## Sync schedule and Sync now
+
+`update.yml` runs about 8:30 AM, 2:00 PM and 8:00 PM Pacific, each with a backup slot ~80 minutes
+later that only rebuilds if no sync landed in the last 100 minutes. GitHub starts scheduled jobs
+late (often 1-4 hours) or drops them under load, which is why the backups exist.
+
+To sync right away, tap the **Synced …** chip on the dashboard and then **Sync now**. It uses the
+same token as notes; give that token **Actions: read & write** as well as Contents. The page
+reloads itself about a minute after the sync finishes.
+
+## Moving planned workouts
+
+Drag a planned session to another day (press and hold on a phone), or tap it and use **Move to**.
+Moves save to `manual_data.json` under `"moves"` as `"<original date>|<type>": "<new date>"` and
+count everywhere: Today's advice, plan adherence and the Sunday check-in. Drag it back to its
+original day to undo. Same token as notes.

@@ -2,14 +2,25 @@ name: Update Garmin Dashboard
 
 on:
   schedule:
-    # Three times daily at 8:30am, 2:00pm and 8:00pm Pacific (follows daylight saving automatically).
-    - cron: '30 8 * * *'    # 8:30am: captures overnight sleep/HRV/readiness
+    # Three syncs a day, Pacific time (follows daylight saving automatically).
+    # GitHub runs scheduled jobs late (often 1-4 hours) or drops them when it's
+    # busy, and the top and bottom of the hour are the busiest. So each sync is
+    # set a few minutes off the hour, and each has a backup slot ~80 minutes
+    # later. The backup only does work if no sync has succeeded in the last
+    # 100 minutes (see the "check" job), so on a normal day you still get three.
+    - cron: '23 8 * * *'    # ~8:30am: captures overnight sleep/HRV/readiness
       timezone: "America/Los_Angeles"
-    - cron: '0 14 * * *'    # 2:00pm: midday refresh
+    - cron: '47 9 * * *'    # backup for the morning sync
       timezone: "America/Los_Angeles"
-    - cron: '0 20 * * *'    # 8:00pm: captures the day's workouts
+    - cron: '53 13 * * *'   # ~2:00pm: midday refresh
       timezone: "America/Los_Angeles"
-  workflow_dispatch:        # manual "Run workflow" button still works
+    - cron: '17 15 * * *'   # backup for the midday sync
+      timezone: "America/Los_Angeles"
+    - cron: '53 19 * * *'   # ~8:00pm: captures the day's workouts
+      timezone: "America/Los_Angeles"
+    - cron: '17 21 * * *'   # backup for the evening sync
+      timezone: "America/Los_Angeles"
+  workflow_dispatch:        # manual "Run workflow" button, and the dashboard's "Sync now" button
 
 permissions:
   contents: write
@@ -20,8 +31,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  check:
+    # Scheduled runs skip themselves if another sync succeeded recently, so a
+    # late primary plus its backup don't both rebuild. Manual runs always go.
     runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.recent.outputs.run }}
+    steps:
+      - id: recent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # when index.html was last rebuilt (a skipped run doesn't count)
+          last=$(gh api "repos/${{ github.repository }}/commits?path=index.html&per_page=1" --jq '.[0].commit.committer.date // empty' || true)
+          if [ -n "$last" ]; then
+            age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 60 ))
+            echo "Last sync was $age minutes ago ($last)"
+            if [ "$age" -lt 100 ]; then echo "Recent enough, skipping this slot."; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+  update:
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Pull in any browser-saved edits
@@ -53,7 +88,14 @@ jobs:
           CRONOMETER_PASSWORD: ${{ secrets.CRONOMETER_PASSWORD }}
           # v20: the edit token is no longer baked into the public page. It's
           # pasted once on your phone (pencil icon) and kept in that browser only.
-        run: python -m dashboard   # v20 (v19 is still in update_dashboard.py for rollback)
+        # v20 (v19 is still in update_dashboard.py for rollback). Garmin's login
+        # sometimes fails on the first try (rate limits), so retry twice.
+        run: |
+          for i in 1 2 3; do
+            python -m dashboard && exit 0
+            echo "Attempt $i failed; waiting before retry"; sleep $(( i * 90 ))
+          done
+          exit 1
       - name: Commit updated dashboard
         run: |
           # v20 also commits the data/ cache, so history builds up across runs

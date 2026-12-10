@@ -483,8 +483,25 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .plan-hero .wk-head h3{ margin:0; }
 .plan-hero .sd{ background:var(--raised); border-color:transparent; }
 .plan-hero .tl{ margin:24px 0 28px; }
-/* desktop: the week sits under the block timeline */
-@media (min-width:761px){ .plan-hero{ display:flex; flex-direction:column; } .plan-hero .plan-top{ order:0; } .plan-hero .tl{ order:1; margin-bottom:36px; } .plan-hero .wk-wrap{ order:2; margin-bottom:16px; } .plan-hero .plan-foot{ order:3; } .plan-hero .wk-wrap .wk-head{ margin-top:4px; } }
+/* the week sits under the block timeline */
+@media all{ .plan-hero{ display:flex; flex-direction:column; } .plan-hero .plan-top{ order:0; } .plan-hero .tl{ order:1; margin-bottom:36px; } .plan-hero .wk-wrap{ order:2; margin-bottom:16px; } .plan-hero .plan-foot{ order:3; } .plan-hero .wk-wrap .wk-head{ margin-top:4px; } }
+/* week style B: each workout is its own card, edged in its type color */
+.strip.cards .sd{ background:transparent; border:none; padding:0; min-height:0; gap:6px; box-shadow:none; opacity:1; }
+.strip.cards .sd-h{ padding:2px 2px 4px; }
+.strip.cards .sd.today .sd-h b::after{ content:'Today'; margin-left:8px; font-size:11px; font-weight:700; padding:2px 7px; border-radius:99px; background:var(--text); color:var(--bg); vertical-align:1px; }
+.strip.cards .si{ display:grid; grid-template-columns:1fr auto; gap:2px 8px; padding:9px 10px 9px 12px; border-radius:10px; background:var(--raised); border:1px solid var(--border); border-left:4px solid var(--tc, var(--faint)); font-size:13px; }
+.strip.cards .si-dot{ display:none; }
+.strip.cards .si-sub{ grid-column:1; font-size:11.5px; color:var(--muted); font-weight:500; }
+.strip.cards .si-st{ grid-row:1 / span 2; grid-column:2; align-self:center; }
+.strip.cards .si.rest{ border:1px dashed var(--border); background:transparent; color:var(--faint); }
+.strip.cards .sd.past .si{ opacity:.7; } .strip.cards .sd.today .si{ border-color:var(--text); border-left-color:var(--tc, var(--faint)); }
+@media (max-width:760px){
+  .plan-hero .strip.cards{ display:flex; flex-direction:column; gap:8px; }
+  .strip.cards .sd{ display:grid; grid-template-columns:48px 1fr; gap:6px 10px; padding:0; border:none; }
+  .strip.cards .sd-h{ grid-row:1 / span 4; padding-top:8px; }
+  .strip.cards .si{ grid-column:2; }
+  .strip.cards .sd.today .sd-h b{ text-decoration:none; } .strip.cards .sd.today .sd-h b::after{ display:block; margin:4px 0 0; width:max-content; }
+}
 @media (max-width:760px){ .plan-hero{ padding:18px 16px 14px; } .plan-hero .strip{ background:transparent; border:none; padding:0; border-radius:0; } .plan-hero .sd{ background:transparent; } }
 /* drag a planned session to another day */
 [data-drag]{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
@@ -1190,10 +1207,12 @@ function goalsGlance(){
 /* week strip: compact version of the training week */
 function stripCards(){ const TR = DATA.training, PS = TR.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? TR.nextWeek : TR.thisWeek; }
 function weekStripTitle(){ const PS = DATA.training.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? 'Week 1 of the plan' : 'This week'; }
+const WEEK_STYLE = 'list';   // 'list' or 'cards'
 function weekStrip(){
-  return `<div class="strip">${stripCards().map(c => {
-    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}${movedTag(p)}</span>${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
-    const extra = c.extra.map(a => `<div class="si"><span class="si-dot" style="background:${CAT[a.cat].c}"></span><span class="si-t">${esc(a.name)}</span><span class="si-st good">${ICON.check}</span></div>`).join('');
+  const cards = WEEK_STYLE === 'cards';
+  return `<div class="strip ${cards ? 'cards' : ''}">${stripCards().map(c => {
+    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" style="--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}${cards ? '' : movedTag(p)}</span>${cards ? `<span class="si-sub">${esc(CAT[p.cat]?.label || '')} · ${STATUS_TXT[st] || ''}${p.movedFrom ? ` · from ${fmtDow(p.movedFrom)}` : ''}</span>` : ''}${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
+    const extra = c.extra.map(a => `<button class="si" style="--tc:${CAT[a.cat].c}" data-act="${a.id}"><span class="si-dot" style="background:${CAT[a.cat].c}"></span><span class="si-t">${esc(a.name)}</span>${cards ? `<span class="si-sub">${esc(CAT[a.cat].label)} · Recorded, unplanned</span>` : ''}<span class="si-st good">${ICON.check}</span></button>`).join('');
     return `<div class="sd ${c.isToday ? 'today' : ''} ${c.isPast ? 'past' : ''}" data-drop="${c.date}"><div class="sd-h"><b>${fmtDow(c.date)}</b><span>${dt(c.date).getDate()}</span></div>${items || extra ? items + extra : '<div class="si rest">Rest</div>'}</div>`; }).join('')}</div>`;
 }
 

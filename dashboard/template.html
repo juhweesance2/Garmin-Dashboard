@@ -483,6 +483,8 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .plan-hero .wk-head h3{ margin:0; }
 .plan-hero .sd{ background:var(--raised); border-color:transparent; }
 .plan-hero .tl{ margin:24px 0 28px; }
+/* desktop: the week sits under the block timeline */
+@media (min-width:761px){ .plan-hero{ display:flex; flex-direction:column; } .plan-hero .plan-top{ order:0; } .plan-hero .tl{ order:1; margin-bottom:36px; } .plan-hero .wk-wrap{ order:2; margin-bottom:16px; } .plan-hero .plan-foot{ order:3; } .plan-hero .wk-wrap .wk-head{ margin-top:4px; } }
 @media (max-width:760px){ .plan-hero{ padding:18px 16px 14px; } .plan-hero .strip{ background:transparent; border:none; padding:0; border-radius:0; } .plan-hero .sd{ background:transparent; } }
 /* drag a planned session to another day */
 [data-drag]{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
@@ -1077,8 +1079,8 @@ function planTimeline(PS){
       <div><div class="eyebrow">${esc(PS.name || 'Training plan')}</div><div class="plan-head">${esc(head)}</div><div class="muted small">${esc(sub)}</div></div>
       ${!PS.finished && b ? `<div class="plan-block"><div class="eyebrow">Block ${b.n} · ${fmtDay(b.start)}–${fmtDay(b.end)}</div><div class="plan-focus">${esc(b.focus)}</div>${b.doneWhen ? `<div class="tiny muted">Done when: ${esc(b.doneWhen)}</div>` : ''}</div>` : ''}
     </div>
-    <div class="wk-head"><h3>${weekStripTitle()}</h3><span class="tiny muted">Drag a workout to another day to move it</span></div>
-    ${weekStrip()}
+    <div class="wk-wrap"><div class="wk-head"><h3>${weekStripTitle()}</h3><span class="tiny muted">Drag a workout to another day to move it</span></div>
+    ${weekStrip()}</div>
     <div class="tl" role="img" aria-label="Plan timeline: ${esc(head)}">
       <div class="tl-track">${segs}${inPlan ? `<div class="tl-fill" style="width:${pos(now + day/2)}%"></div>` : ''}</div>
       ${marks}

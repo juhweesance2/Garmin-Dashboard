@@ -113,12 +113,18 @@
    "5K": 1794,
    "Half": 8854,
    "Marathon": 19942
+  },
+  "2026-12-10": {
+   "10K": 3842,
+   "5K": 1795,
+   "Half": 8868,
+   "Marathon": 19953
   }
  },
  "trainingStatus": {
-  "acuteLoad": 215,
-  "acwr": 1.4,
-  "chronicLoad": 147,
+  "acuteLoad": 176,
+  "acwr": 1.2,
+  "chronicLoad": 144,
   "loadBalance": {
    "aerobicHigh": 160.2272,
    "aerobicHighTarget": [
@@ -139,7 +145,7 @@
   },
   "status": "PRODUCTIVE_2"
  },
- "updated": "2026-12-10T06:53",
+ "updated": "2026-12-10T23:12",
  "vo2": {
   "2026-09-20": 42.8,
   "2026-09-27": 42.7,

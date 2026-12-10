@@ -1207,7 +1207,7 @@ function goalsGlance(){
 /* week strip: compact version of the training week */
 function stripCards(){ const TR = DATA.training, PS = TR.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? TR.nextWeek : TR.thisWeek; }
 function weekStripTitle(){ const PS = DATA.training.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? 'Week 1 of the plan' : 'This week'; }
-const WEEK_STYLE = 'list';   // 'list' or 'cards'
+const WEEK_STYLE = 'cards';   // 'list' or 'cards'
 function weekStrip(){
   const cards = WEEK_STYLE === 'cards';
   return `<div class="strip ${cards ? 'cards' : ''}">${stripCards().map(c => {

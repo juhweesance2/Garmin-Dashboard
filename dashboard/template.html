@@ -58,6 +58,11 @@ h1{ font-size:clamp(28px, 5vw, 44px); font-weight:700; letter-spacing:-0.03em; l
 .icon-btn{ width:42px; height:42px; border-radius:50%; background:var(--panel); border:1px solid var(--border); display:grid; place-items:center; }
 .icon-btn svg{ width:19px; height:19px; stroke:var(--text); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .dot{ width:8px; height:8px; border-radius:50%; background:var(--good); }
+button.chip{ cursor:pointer; font:inherit; font-size:13px; }
+.chip.stale{ background:var(--warn-bg); color:var(--warn); border-color:transparent; } .chip.stale .dot{ background:var(--warn); }
+.chip.syncing .dot{ background:var(--warn); animation:pulse 1.2s ease-in-out infinite; }
+@keyframes pulse{ 50%{ opacity:.25; } }
+.sync-facts{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin-top:12px; font-size:14px; } .sync-facts dt{ color:var(--muted); } .sync-facts dd{ margin:0; }
 .mock-banner{ margin:12px 0 0; padding:10px 16px; border-radius:var(--radius-sm); background:var(--warn-bg); color:var(--warn); font-size:14px; font-weight:600; }
 
 /* tabs: top on desktop, bottom bar on phones */
@@ -497,7 +502,7 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
       <div class="date-line" id="date-line"></div>
     </div>
     <div class="head-actions">
-      <span class="chip"><span class="dot"></span><span id="sync-text">Synced</span></span>
+      <button class="chip" id="sync-chip" title="Sync status"><span class="dot"></span><span id="sync-text">Synced</span></button>
       <button class="icon-btn" id="edit-setup" aria-label="Set up saving notes" title="Set up saving notes"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
       <button class="icon-btn" id="theme-toggle" aria-label="Switch light/dark theme" title="Switch light/dark theme"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     </div>
@@ -536,9 +541,17 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
   <div class="dlg-actions" style="margin-top:14px"><button class="btn" data-close>Close</button></div>
 </dialog>
 
+<dialog id="sync-dlg">
+  <h3>Garmin sync</h3>
+  <dl class="sync-facts"><dt>Last sync</dt><dd id="sync-last"></dd><dt>Next sync</dt><dd id="sync-next"></dd></dl>
+  <p class="small muted" style="margin-top:10px">Syncs run about 8:30 AM, 2:00 PM and 8:00 PM Pacific, with a backup slot for each. GitHub can start them up to a few hours late. After a sync, the page takes about a minute to update.</p>
+  <div class="save-status" id="sync-status"></div>
+  <div class="dlg-actions"><button class="btn" data-close>Close</button><button class="btn" id="sync-reload">Reload page</button><button class="btn primary" id="sync-now">Sync now</button></div>
+</dialog>
+
 <dialog id="token-dlg">
   <h3>Save notes and check-offs</h3>
-  <p class="small muted" style="margin-top:8px">Notes and manual check-offs are saved to <code>manual_data.json</code> in your repo. Paste a fine-grained GitHub token that can only write to this repo (Contents: read &amp; write). It's stored only in this browser on this device, never in the page, so it can't leak through the public site.</p>
+  <p class="small muted" style="margin-top:8px">Notes and manual check-offs are saved to <code>manual_data.json</code> in your repo. Paste a fine-grained GitHub token for this repo only, with Contents: read &amp; write (and Actions: read &amp; write if you want the Sync now button). It's stored only in this browser on this device, never in the page, so it can't leak through the public site.</p>
   <input id="token-input" type="password" autocomplete="off" placeholder="github_pat_…">
   <div class="save-status" id="token-status"></div>
   <div class="dlg-actions"><button class="btn" id="token-clear">Remove token</button><button class="btn" data-close>Close</button><button class="btn primary" id="token-save">Save &amp; test</button></div>
@@ -791,6 +804,82 @@ $('#token-save').addEventListener('click', async () => {
   catch(e){ st.className = 'save-status err'; st.textContent = Store.explain(e).replace("Couldn't save", "Couldn't connect"); }
 });
 $('#token-clear').addEventListener('click', () => { Store.setToken(''); $('#token-status').textContent = 'Token removed from this device.'; });
+
+/* ------------------------------------------------------------ sync status + Sync now */
+const Sync = (() => {
+  const SLOTS = [[8,30],[14,0],[20,0]];       // Pacific, matches update.yml (primary slots)
+  const STALE_H = 7;                           // longest normal gap is ~12.5h overnight, handled below
+  const built = () => DATA.meta.generatedAtISO ? new Date(DATA.meta.generatedAtISO) : null;
+  const api = p => `https://api.github.com/repos/${DATA.meta.repo}/actions/workflows/update.yml${p}`;
+  const hdr = () => ({ 'Authorization': `Bearer ${Store.token()}`, 'Accept': 'application/vnd.github+json' });
+  function ago(d){ const m = Math.round((Date.now() - d) / 60000); if(m < 1) return 'just now'; if(m < 60) return `${m} min ago`; const h = Math.floor(m / 60); return h < 24 ? `${h}h ${m % 60 ? (m % 60) + 'm ' : ''}ago` : `${Math.floor(h / 24)}d ago`; }
+  function pacificParts(d){ const p = new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', hour:'numeric', minute:'numeric', hourCycle:'h23'}).formatToParts(d); return { h: +p.find(x => x.type === 'hour').value, m: +p.find(x => x.type === 'minute').value }; }
+  function nextSlot(){ const {h, m} = pacificParts(new Date()); const now = h * 60 + m; const s = SLOTS.find(([sh, sm]) => sh * 60 + sm > now) || SLOTS[0]; const t = new Date(2000, 0, 1, s[0], s[1]); return t.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) + ' Pacific' + (s === SLOTS[0] && now >= SLOTS[0][0] * 60 + SLOTS[0][1] ? ', tomorrow' : ''); }
+  function isStale(){
+    const b = built(); if(!b) return false;
+    const hrs = (Date.now() - b) / 3600000; const {h} = pacificParts(new Date());
+    return hrs > (h < 12 ? 15 : STALE_H);    // mornings: last night's sync is fine until ~11:30 AM
+  }
+  async function dispatch(){
+    const r = await fetch(api('/dispatches'), { method:'POST', headers: { ...hdr(), 'Content-Type':'application/json' }, body: JSON.stringify({ ref:'main' }) });
+    if(!r.ok){ const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+  }
+  async function latestRun(since){
+    const r = await fetch(api('/runs?event=workflow_dispatch&per_page=1&t=' + Date.now()), { headers: hdr(), cache:'no-store' });
+    if(!r.ok) return null; const b = await r.json(); const run = (b.workflow_runs || [])[0];
+    return run && new Date(run.created_at) >= since ? run : null;
+  }
+  function explain(e){
+    const s = e && e.status;
+    if(s === 'no-token') return "Sync now needs your GitHub token on this device. Tap the pencil at the top to add it.";
+    if(s === 401) return "The token is expired or wrong (401). Make a new token and paste it again.";
+    if(s === 403 || s === 404) return `The token isn't allowed to start syncs (${s}). Edit it on GitHub and give it Actions: read & write on this repo, then try again.`;
+    return "Couldn't start a sync" + (s ? ` (${s})` : ' (network)') + '. Try again in a moment.';
+  }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function syncNow(say){
+    if(!Store.token()) throw Object.assign(new Error('no token'), {status:'no-token'});
+    const since = new Date(Date.now() - 60000);
+    await dispatch(); say('Sync started. Pulling from Garmin, usually 1 to 2 minutes…');
+    $('#sync-chip').classList.add('syncing');
+    const t0 = Date.now(); let run = null;
+    while(Date.now() - t0 < 12 * 60000){
+      await sleep(10000); run = await latestRun(since) || run;
+      if(run && run.status === 'completed') break;
+      if(run) say(`Syncing (${run.status.replace('_', ' ')}, ${Math.round((Date.now() - t0) / 1000)}s)…`);
+    }
+    if(!run || run.status !== 'completed') throw Object.assign(new Error('timeout'), {status:'slow'});
+    if(run.conclusion !== 'success'){ const e = new Error('failed'); e.status = 'failed'; e.url = run.html_url; throw e; }
+    say('Synced. Waiting for the site to publish, then reloading…');
+    await sleep(75000); reload();
+  }
+  function reload(){ const u = new URL(location.href); u.searchParams.set('t', Date.now()); location.replace(u.toString()); }
+  return { built, ago, nextSlot, isStale, syncNow, explain, reload };
+})();
+function renderSyncChip(){
+  const b = Sync.built(); const chip = $('#sync-chip');
+  $('#sync-text').textContent = b ? `Synced ${Sync.ago(b)}` : `Synced ${DATA.meta.generatedAt}`;
+  chip.classList.toggle('stale', Sync.isStale());
+  chip.title = `Last sync ${DATA.meta.generatedAt}. Tap for sync options.`;
+}
+setInterval(renderSyncChip, 60000);
+$('#sync-chip').addEventListener('click', () => {
+  const b = Sync.built();
+  $('#sync-last').textContent = DATA.meta.generatedAt + (b ? ` (${Sync.ago(b)})` : '');
+  $('#sync-next').textContent = 'About ' + Sync.nextSlot();
+  const st = $('#sync-status'); st.className = 'save-status'; st.textContent = Sync.isStale() ? 'This is older than expected. A scheduled sync was probably late or skipped. Tap Sync now.' : '';
+  $('#sync-dlg').showModal();
+});
+$('#sync-reload').addEventListener('click', () => Sync.reload());
+$('#sync-now').addEventListener('click', async () => {
+  const btn = $('#sync-now'), st = $('#sync-status'); btn.disabled = true; st.className = 'save-status';
+  try{ await Sync.syncNow(msg => st.textContent = msg); }
+  catch(e){
+    $('#sync-chip').classList.remove('syncing'); btn.disabled = false; st.className = 'save-status err';
+    st.textContent = e.status === 'slow' ? "It's taking longer than usual. GitHub may be busy; the page will have new data once it finishes. Reload in a few minutes."
+      : e.status === 'failed' ? 'The sync ran but failed (often a Garmin login hiccup). Try again in a few minutes.' : Sync.explain(e);
+  }
+});
 
 /* ------------------------------------------------------------ shared bits */
 function statusIcon(st){ return st === 'done' ? `<svg class="st-done" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : st === 'missed' ? `<svg class="st-missed" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>` : `<svg class="st-upcoming" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>`; }
@@ -1656,7 +1745,7 @@ function renderHeader(){
   const h = new Date().getHours();
   $('#greeting').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   $('#date-line').textContent = dt(DATA.meta.today).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
-  $('#sync-text').textContent = `Synced ${DATA.meta.generatedAt}`;
+  renderSyncChip();
   if(DATA.meta.mock) $('#mock-banner').innerHTML = '<div class="mock-banner">Preview with made-up data. Numbers are illustrative, not yours.</div>';
   const cov = DATA.meta.coverage.filter(r => r.of ? r.days < r.of * 0.5 : r.days === 0);
   $('#footer').innerHTML = `<details><summary>About this data (${DATA.meta.version})</summary><div class="small" style="margin-top:10px">

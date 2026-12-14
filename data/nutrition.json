@@ -35,6 +35,15 @@
 "netCarbs": 61.2,
 "protein": 38.0,
 "sugar": 2.2
+},
+"2026-12-14": {
+"carbs": 9.0,
+"fat": 3.1,
+"fiber": 0.0,
+"kcal": 233.6,
+"netCarbs": 9.0,
+"protein": 44.8,
+"sugar": 8.1
 }
 },
 "lastError": null,

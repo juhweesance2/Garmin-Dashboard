@@ -1,0 +1,100 @@
+{
+ "sets": [
+  {
+   "durSec": 65.697,
+   "exercise": "Lat Pulldown",
+   "reps": 10,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 55.548,
+   "exercise": "Unknown",
+   "reps": 10,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 32.233,
+   "exercise": "Unknown",
+   "reps": 0,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 68.954,
+   "exercise": "Squat",
+   "reps": 8,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 2.792,
+   "exercise": "Unknown",
+   "reps": 8,
+   "weightKg": 70.3
+  },
+  {
+   "durSec": 62.34,
+   "exercise": "Squat",
+   "reps": 8,
+   "weightKg": 74.8
+  },
+  {
+   "durSec": 88.412,
+   "exercise": "Squat",
+   "reps": 8,
+   "weightKg": 74.8
+  },
+  {
+   "durSec": 15.668,
+   "exercise": "Straight Leg Deadlift",
+   "reps": 10,
+   "weightKg": 36.3
+  },
+  {
+   "durSec": 42.48,
+   "exercise": "Straight Leg Deadlift",
+   "reps": 10,
+   "weightKg": 36.3
+  },
+  {
+   "durSec": 40.469,
+   "exercise": "Straight Leg Deadlift",
+   "reps": 10,
+   "weightKg": 36.3
+  },
+  {
+   "durSec": 45.816,
+   "exercise": "Bench Press",
+   "reps": 10,
+   "weightKg": 49.9
+  },
+  {
+   "durSec": 45.364,
+   "exercise": "Bench Press",
+   "reps": 10,
+   "weightKg": 49.9
+  },
+  {
+   "durSec": 33.036,
+   "exercise": "Lat Pulldown",
+   "reps": 5,
+   "weightKg": 49.9
+  },
+  {
+   "durSec": 45.553,
+   "exercise": "Shoulder Press",
+   "reps": 20,
+   "weightKg": 18.1
+  },
+  {
+   "durSec": 46.81,
+   "exercise": "Squat",
+   "reps": 20,
+   "weightKg": 18.1
+  },
+  {
+   "durSec": 55.048,
+   "exercise": "Barbell Deadlift",
+   "reps": 20,
+   "weightKg": 18.1
+  }
+ ]
+}

@@ -8,7 +8,7 @@
  "bbWake": 72,
  "date": "2026-12-15",
  "distanceM": 9169,
- "fetchedAt": "2026-12-16T09:38",
+ "fetchedAt": "2026-12-16T14:57",
  "floors": 9.3,
  "floorsGoal": 10,
  "hrv": {
@@ -50,6 +50,6 @@
  "stressLowSec": 19740,
  "stressMedSec": 5940,
  "stressRestSec": 37140,
- "totalKcal": 2224.0,
+ "totalKcal": 2274.0,
  "vigMin": 0
 }

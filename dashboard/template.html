@@ -323,11 +323,18 @@ section.first{ margin-top:8px; }
 .ex-art .xo{ fill:var(--ink); stroke:var(--ink); stroke-width:2.6; stroke-linejoin:round; } .ex-art .xs{ fill:var(--paper); } .ex-art .xm{ fill:var(--mus); }
 .ex-art .xi{ fill:var(--ink); } .ex-art .xd{ fill:none; stroke:var(--ink); stroke-width:.9; stroke-linecap:round; } .ex-art .xp{ fill:var(--paper); stroke:var(--ink); stroke-width:1.3; }
 .ex-art .xa{ fill:none; stroke:var(--ink); stroke-width:1.2; stroke-linecap:round; } .ex-art .xg{ stroke:var(--ink); opacity:.15; stroke-width:.6; }
+.ex-art .xk{ fill:var(--ink); } .ex-art .xma{ fill:var(--strengthc); } .ex-art .xdp{ fill:none; stroke:var(--paper); stroke-width:.9; stroke-linecap:round; } .ex-art .xpf{ fill:var(--paper); }
+.ex-art .xsl{ fill:none; stroke:var(--ink); stroke-linecap:round; } .ex-art .xsa{ fill:none; stroke:var(--strengthc); stroke-linecap:round; } .ex-art .xj{ fill:var(--paper); stroke:var(--ink); stroke-width:1; }
+.ex-art .xgl{ fill:none; stroke:var(--speed); stroke-width:1.1; stroke-dasharray:2.4 2; stroke-linecap:round; }
 .ex-art .xn{ fill:var(--paper); font:700 7px system-ui, sans-serif; }
+.ex-styles{ display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+.ex-styles button{ font:inherit; font-size:12px; font-weight:600; padding:5px 10px; border-radius:99px; border:1px solid var(--border); background:var(--panel); color:var(--muted); cursor:pointer; }
+.ex-styles button.on{ background:var(--text); color:var(--panel); border-color:var(--text); }
 .ex-how{ margin:0 0 12px 38px; padding:12px; border-radius:var(--radius-sm); background:var(--raised); }
 .ex-how .ex-art{ width:100%; max-width:420px; height:auto; aspect-ratio:2/1; }
 .ex-how ol{ margin:10px 0 0; padding-left:18px; font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:6px; }
 .ex-how .ex-legend{ display:flex; gap:12px; margin-top:8px; font-size:11px; color:var(--muted); }
+.ex-how .ex-legend i.acc{ background:var(--strengthc); border-color:var(--strengthc); } .ex-how .ex-legend i.gl{ background:none; border:none; border-top:2px dashed var(--speed); height:0; width:14px; border-radius:0; vertical-align:3px; }
 .ex-how .ex-legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; background:#B8BDC6; border:1px solid #15171C; vertical-align:-1px; margin-right:4px; }
 .exl > li.open{ border-top-color:var(--border); }
 .ex-row[aria-checked="true"] + .ex-pic{ opacity:.55; }
@@ -1691,37 +1698,37 @@ const ICON_TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></
 const EX_ART = {
 squat:{c:["Hold one dumbbell against your chest.", "Sit down between your heels, chest up.", "Drive up through your whole foot."],m:['thigh'],f:[
  {h:[50,17],N:[50,26],H:[50,53],L:[[49,71,48,88,55,90],[51,71,51,88,58,90]],A:[[55,40,53,31],[57,40,55,31]],g:[[54,31,0]],a:[[78,28,84,46,78,64]]},
- {h:[56,30],N:[51,38],H:[40,61],L:[[60,60,55,88,62,90],[63,62,58,88,65,90]],A:[[60,51,57,43],[62,51,60,43]],g:[[59,42,0]]}]},
+ {gl:[[65,58,65,92]],h:[56,30],N:[51,38],H:[40,61],L:[[60,60,55,88,62,90],[63,62,58,88,65,90]],A:[[60,51,57,43],[62,51,60,43]],g:[[59,42,0]]}]},
 rdl:{c:["Soft knees, push your hips straight back.", "Keep the weights close to your legs and your back flat.", "Stop at a hamstring stretch, then stand tall."],m:['thigh'],f:[
  {h:[50,17],N:[50,26],H:[50,53],L:[[49,71,48,88,55,90],[51,71,51,88,58,90]],A:[[51,41,52,56],[53,41,54,56]],g:[[53,58,0]],a:[[70,20,84,34,82,58]]},
- {h:[78,36],N:[70,42],H:[40,50],L:[[42,70,41,88,48,90],[45,70,44,88,51,90]],A:[[67,56,66,68],[69,56,68,69]],g:[[67,71,0]]}]},
+ {gl:[[76,40,34,52]],h:[78,36],N:[70,42],H:[40,50],L:[[42,70,41,88,48,90],[45,70,44,88,51,90]],A:[[67,56,66,68],[69,56,68,69]],g:[[67,71,0]]}]},
 bench:{c:["Feet flat, shoulder blades pinned to the bench.", "Lower to chest level, elbows about 45° from your sides.", "Press up until your arms are straight."],m:['torso','upper'],p:[[14,64,64,5],[20,69,4,23],[68,69,4,23]],f:[
  {fr:1,h:[19,54],fx:-1,N:[28,58],H:[58,58],L:[[70,50,72,88,79,90],[72,52,76,88,83,90]],A:[[30,68,32,52],[33,68,35,52]],g:[[34,49,0]],a:[[48,50,52,38,48,26]]},
- {fr:1,h:[19,54],fx:-1,N:[28,58],H:[58,58],L:[[70,50,72,88,79,90],[72,52,76,88,83,90]],A:[[31,43,32,29],[34,43,35,29]],g:[[34,26,0]]}]},
+ {gl:[[34,20,34,60]],fr:1,h:[19,54],fx:-1,N:[28,58],H:[58,58],L:[[70,50,72,88,79,90],[72,52,76,88,83,90]],A:[[31,43,32,29],[34,43,35,29]],g:[[34,26,0]]}]},
 ohp:{c:["Brace your core and squeeze your glutes.", "Press from shoulders to overhead, biceps by your ears.", "Don't lean back."],m:['upper'],f:[
  {fr:0,h:[50,19],N:[50,28],H:[50,56],L:[[46,73,45,88,39,90],[54,73,55,88,61,90]],A:[[38,40,40,29],[62,40,60,29]],g:[[40,27,0],[60,27,0]],a:[[80,34,84,22,80,10]]},
- {fr:0,h:[50,19],N:[50,28],H:[50,56],L:[[46,73,45,88,39,90],[54,73,55,88,61,90]],A:[[39,18,41,8],[61,18,59,8]],g:[[41,6,0],[59,6,0]]}]},
+ {gl:[[50,2,50,92]],fr:0,h:[50,19],N:[50,28],H:[50,56],L:[[46,73,45,88,39,90],[54,73,55,88,61,90]],A:[[39,18,41,8],[61,18,59,8]],g:[[41,6,0],[59,6,0]]}]},
 row:{c:["One knee and one hand on the bench, back flat.", "Pull the dumbbell up to your hip.", "Lower slowly to a full stretch."],m:['torso','upper'],p:[[38,63,52,5],[42,68,4,24],[84,68,4,24]],f:[
- {h:[80,44],N:[72,50],H:[46,51],L:[[50,60,38,61,33,60],[36,71,30,88,37,90]],A:[[73,56,74,62],[66,60,66,72]],g:[[66,74,0]],a:[[20,62,14,48,20,34]]},
- {h:[80,44],N:[72,50],H:[46,51],L:[[50,60,38,61,33,60],[36,71,30,88,37,90]],A:[[73,56,74,62],[58,40,63,55]],g:[[63,57,0]]}]},
+ {gl:[[78,48,40,52]],h:[80,44],N:[72,50],H:[46,51],L:[[50,60,38,61,33,60],[36,71,30,88,37,90]],A:[[73,56,74,62],[66,60,66,72]],g:[[66,74,0]],a:[[20,62,14,48,20,34]]},
+ {gl:[[78,48,40,52]],h:[80,44],N:[72,50],H:[46,51],L:[[50,60,38,61,33,60],[36,71,30,88,37,90]],A:[[73,56,74,62],[58,40,63,55]],g:[[63,57,0]]}]},
 stepup:{c:["Put your whole foot on the box or bench.", "Push through the top heel to stand up.", "Step down slowly. Do all reps on one leg, then switch."],m:['thigh'],p:[[54,70,32,22]],f:[
- {h:[44,17],N:[44,26],H:[44,52],L:[[41,71,37,88,44,90],[60,57,62,68,70,69]],A:[[43,40,44,53],[46,40,47,53]],g:[[46,55,0]],a:[[24,60,22,44,30,30]]},
+ {gl:[[62,50,62,70]],h:[44,17],N:[44,26],H:[44,52],L:[[41,71,37,88,44,90],[60,57,62,68,70,69]],A:[[43,40,44,53],[46,40,47,53]],g:[[46,55,0]],a:[[24,60,22,44,30,30]]},
  {h:[66,12],N:[66,20],H:[66,44],L:[[64,57,62,68,69,69],[67,57,67,68,74,69]],A:[[65,32,66,45],[68,32,69,45]],g:[[68,47,0]]}]},
 hipthrust:{c:["Upper back on the bench edge, feet flat.", "Drive your hips up until knees, hips and shoulders line up.", "Squeeze your glutes at the top, chin tucked."],m:['thigh'],p:[[4,58,22,5],[8,63,4,29],[20,63,4,29]],f:[
  {fr:1,h:[17,49],fx:-1,N:[26,56],H:[48,74],L:[[68,60,74,88,81,90],[70,61,76,88,83,90]],A:[[34,64,42,70],[36,64,44,70]],g:[[48,67,1]],a:[[60,82,66,70,62,58]]},
- {fr:1,h:[17,49],fx:-1,N:[26,55],H:[56,54],L:[[73,55,74,88,81,90],[75,56,77,88,84,90]],A:[[34,60,44,61],[36,60,46,61]],g:[[56,47,1]]}]},
+ {gl:[[22,55,80,56]],fr:1,h:[17,49],fx:-1,N:[26,55],H:[56,54],L:[[73,55,74,88,81,90],[75,56,77,88,84,90]],A:[[34,60,44,61],[36,60,46,61]],g:[[56,47,1]]}]},
 calf:{c:["Ball of the foot on a step, heel hanging off.", "Rise as high as you can and pause.", "Lower slowly, about 3 seconds, below the step."],m:['shin'],p:[[40,85,28,7]],w:[82,6,92],f:[
  {h:[50,18],N:[50,27],H:[50,56],L:[[47,71,38,76,33,75],[51,72,50,87,59,85]],A:[[64,32,79,35],[64,34,80,38]],a:[[24,74,20,60,24,46]]},
- {h:[50,13],N:[50,22],H:[50,51],L:[[47,66,38,71,33,70],[51,67,53,79,61,84]],A:[[64,28,79,32],[64,30,80,35]]}]},
+ {gl:[[50,4,50,85]],h:[50,13],N:[50,22],H:[50,51],L:[[47,66,38,71,33,70],[51,67,53,79,61,84]],A:[[64,28,79,32],[64,30,80,35]]}]},
 pushup:{c:["Hands under shoulders, body in one straight line.", "Lower your chest to about a fist off the floor.", "Side plank: elbow under shoulder, hips high."],m:['torso','upper'],f:[
- {h:[85,54],N:[76,60],H:[46,68],L:[[31,75,16,82,12,89],[31,76,17,84,13,90]],A:[[72,75,71,90],[74,75,74,90]],a:[[92,58,96,70,92,82]]},
- {h:[86,73],N:[77,77],H:[46,80],L:[[31,83,16,86,12,90],[31,84,17,87,13,91]],A:[[66,78,71,90],[68,79,74,90]]}]},
+ {gl:[[82,58,8,88]],h:[85,54],N:[76,60],H:[46,68],L:[[31,75,16,82,12,89],[31,76,17,84,13,90]],A:[[72,75,71,90],[74,75,74,90]],a:[[92,58,96,70,92,82]]},
+ {gl:[[84,75,8,92]],h:[86,73],N:[77,77],H:[46,80],L:[[31,83,16,86,12,90],[31,84,17,87,13,91]],A:[[66,78,71,90],[68,79,74,90]]}]},
 deadbug:{c:["Lie on your back, lower back pressed to the floor.", "Slowly reach one arm back and the opposite leg out.", "Return and switch sides. Or hold a plank instead."],m:['torso'],f:[
  {fr:1,h:[17,76],fx:-1,N:[26,80],H:[58,80],L:[[64,60,80,60,83,56],[66,61,82,61,85,57]],A:[[30,64,33,50],[32,64,35,50]],a:[]},
- {fr:1,h:[17,76],fx:-1,N:[26,80],H:[58,80],L:[[64,60,80,60,83,56],[74,79,88,77,93,73]],A:[[18,70,7,64],[32,64,35,50]],a:[]}]},
+ {gl:[[22,84.5,62,84.5]],fr:1,h:[17,76],fx:-1,N:[26,80],H:[58,80],L:[[64,60,80,60,83,56],[74,79,88,77,93,73]],A:[[18,70,7,64],[32,64,35,50]],a:[]}]},
 split:{c:["Back foot on the bench, front foot well forward.", "Drop your back knee straight down.", "Push through the front heel. Keep the weight light."],m:['thigh'],p:[[72,61,24,6],[76,67,4,25],[90,67,4,25]],f:[
  {h:[45,10],fx:-1,N:[45,19],H:[45,46],L:[[57,56,74,62,81,60],[37,66,34,88,26,90]],A:[[44,33,43,46],[47,33,46,46]],g:[[45,48,0]],a:[[16,30,12,44,16,58]]},
- {h:[46,18],fx:-1,N:[46,27],H:[46,55],L:[[57,77,74,62,81,60],[32,68,34,88,26,90]],A:[[44,41,43,54],[47,41,46,54]],g:[[45,56,0]]}]}
+ {gl:[[33,60,33,92]],h:[46,18],fx:-1,N:[46,27],H:[46,55],L:[[57,77,74,62,81,60],[32,68,34,88,26,90]],A:[[44,41,43,54],[47,41,46,54]],g:[[45,56,0]]}]}
 };
 function exArtKey(name){
   const n = String(name).toLowerCase();
@@ -1738,8 +1745,9 @@ function exArtKey(name){
   if(n.includes('dead bug') || n.includes('plank')) return 'deadbug';
   return null;
 }
-function exArtSvg(k, big){
+function exArtSvg(k, big, style = exStyle()){
   const X = EX_ART[k]; if(!X) return '';
+  const solid = style === 'solid', stick = style === 'stick';
   const r1 = n => Math.round(n * 10) / 10;
   const sub = (a, b) => [a[0]-b[0], a[1]-b[1]], add = (a, b) => [a[0]+b[0], a[1]+b[1]], mul = (a, s) => [a[0]*s, a[1]*s];
   const lerp = (a, b, t) => [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
@@ -1750,7 +1758,8 @@ function exArtSvg(k, big){
   }
   const circ = (c, r) => `M${pt([c[0]-r, c[1]])}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
   // a group is drawn as one silhouette: every outline first, then every fill on top, so joints merge cleanly
-  const group = shapes => shapes.map(s => `<path d="${s[0]}" class="xo"/>`).join('') + shapes.map(s => `<path d="${s[0]}" class="${s[1]}"/>`).join('');
+  const SOLID = { xs:'xk', xm:'xma', xi:'xk' };
+  const group = shapes => shapes.map(s => `<path d="${s[0]}" class="xo"/>`).join('') + shapes.map(s => `<path d="${s[0]}" class="${solid ? SOLID[s[1]] || s[1] : s[1]}"/>`).join('');
   const mus = X.m || [];
   const skin = part => mus.includes(part) ? 'xm' : 'xs';
   // body frame: u = neck->hip axis, front = chest side (fr: 1 or -1 picks the side, 0 = seen from the front)
@@ -1790,7 +1799,7 @@ function exArtSvg(k, big){
     const torso = [[trunk(f, B), skin('torso')], [trunk(f, B, .84), 'xi'], [cap(N, lerp(N, c, .6), 3.1, 2.8), 'xs'], ...head];
     let s = group([...arm(f.A[0]), ...leg(f.L[0])]) + group([...torso, ...leg(f.L[1])]);
     // muscle definition: pecs and abs
-    const ln = (P, Q, C) => `<path d="M${pt(P)}Q${pt(C)} ${pt(Q)}" class="xd"/>`;
+    const ln = (P, Q, C) => `<path d="M${pt(P)}Q${pt(C)} ${pt(Q)}" class="${solid ? 'xdp' : 'xd'}"/>`;
     if(B.fr){ s += ln(B.at(.2, 1, .55), B.at(.36, 1, .98), B.at(.37, 1, .6)) + ln(B.at(.5, 1, .95), B.at(.5, 1, .7), B.at(.52, 1, .82)) + ln(B.at(.63, 1, .95), B.at(.63, 1, .72), B.at(.65, 1, .84)); }
     else { const side = (k) => mul(B.front, k); [-1, 1].forEach(sg => { s += ln(add(B.mid(.16), side(sg * 1)), add(B.mid(.38), side(sg * 7.6)), add(B.mid(.42), side(sg * 3))); });
       s += ln(B.mid(.3), B.mid(.78), B.mid(.55)); [.5, .63].forEach(t => s += ln(add(B.mid(t), side(-3.4)), add(B.mid(t), side(3.4)), add(B.mid(t + .02), [0, 0]))); }
@@ -1803,18 +1812,42 @@ function exArtSvg(k, big){
     for(let i = 0; i <= steps; i++){ const a = a1 + (a2 - a1) * i / steps; outer.push(dir(a, 5.9)); inner.unshift(dir(a, i === 0 || i === steps ? 5.3 : 3.9)); }
     s += `<path d="M${outer.map(pt).join('L')}L${inner.map(pt).join('L')}Z" class="xi" stroke-linejoin="round"/>`;
     if(fc){ const ear = add(add(c, mul(fc, -1.2)), mul(hu, -.4)), eye = add(add(c, mul(fc, 3.3)), mul(hu, 1));
-      s += `<path d="M${pt(add(ear, mul(hu, 1.4)))}Q${pt(add(ear, mul(fc, -1.8)))} ${pt(add(ear, mul(hu, -1.4)))}" class="xd"/><circle cx="${r1(eye[0])}" cy="${r1(eye[1])}" r=".6" class="xi"/>`; }
+      s += `<path d="M${pt(add(ear, mul(hu, 1.4)))}Q${pt(add(ear, mul(fc, -1.8)))} ${pt(add(ear, mul(hu, -1.4)))}" class="${solid ? 'xdp' : 'xd'}"/><circle cx="${r1(eye[0])}" cy="${r1(eye[1])}" r=".6" class="${solid ? 'xpf' : 'xi'}"/>`; }
     s += group(arm(f.A[1]));
+    return s;
+  }
+  // "stick" style: clean athletic stick figure, joints marked, worked segments in the accent color
+  function stickFig(f){
+    const N = f.N, H0 = f.H, B = frame(f), Sh0 = lerp(N, H0, .08), dot = (a, b) => a[0]*b[0] + a[1]*b[1];
+    const side = (P, from, w) => B.fr ? from : add(from, mul(B.front, Math.sign(dot(sub(P, from), B.front)) * w));
+    const seg = (P, Q, part, w = 3.4) => `<path d="M${pt(P)}L${pt(Q)}" class="${mus.includes(part) ? 'xsa' : 'xsl'}" stroke-width="${w}"/>`;
+    const joint = P => `<circle cx="${r1(P[0])}" cy="${r1(P[1])}" r="1.5" class="xj"/>`;
+    const arm = a => { const E = [a[0], a[1]], W = [a[2], a[3]], S = side(E, Sh0, 6); return seg(S, E, 'upper') + seg(E, W, 'fore', 3) + joint(E) + `<circle cx="${W[0]}" cy="${W[1]}" r="2" class="xk"/>`; };
+    const leg = l => { const K = [l[0], l[1]], A = [l[2], l[3]], T = [l[4], l[5]], H = side(K, H0, 3.2);
+      return seg(H, K, 'thigh', 4) + seg(K, A, 'shin', 3.4) + `<path d="M${pt(sub(A, mul(sub(T, A), .15)))}L${pt(T)}" class="xsl" stroke-width="3"/>` + joint(K); };
+    let s = `<g opacity=".45">${arm(f.A[0])}${leg(f.L[0])}</g>`;
+    const top = add(N, mul(B.u, -1));
+    if(!B.fr) s += `<path d="M${pt(add(Sh0, mul(B.front, -6)))}L${pt(add(Sh0, mul(B.front, 6)))}" class="xsl" stroke-width="3.4"/><path d="M${pt(add(H0, mul(B.front, -3.2)))}L${pt(add(H0, mul(B.front, 3.2)))}" class="xsl" stroke-width="3.4"/>`;
+    s += seg(top, H0, 'torso', 5.2) + leg(f.L[1]) + joint(H0);
+    s += `<path d="M${pt(N)}L${pt(lerp(N, f.h, .5))}" class="xsl" stroke-width="3"/><circle cx="${f.h[0]}" cy="${f.h[1]}" r="5.4" class="xk"/>`;
+    s += arm(f.A[1]) + joint(Sh0);
+    return s;
+  }
+  function extras(f){
+    let s = '';
     (f.g || []).forEach(g => s += `<g transform="translate(${g[0]} ${g[1]})${g[2] ? ' rotate(90)' : ''}"><rect x="-6" y="-1.1" width="12" height="2.2" class="xi"/><rect x="-9" y="-4" width="4.4" height="8" rx="1.3" class="xi"/><rect x="4.6" y="-4" width="4.4" height="8" rx="1.3" class="xi"/></g>`);
     (f.a || []).forEach(a => { const [x1, y1, qx, qy, x2, y2] = a, dx = x2 - qx, dy = y2 - qy, L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L;
       s += `<path d="M${x1} ${y1}Q${qx} ${qy} ${x2} ${y2}" class="xa"/><path d="M${r1(x2+ux*2)} ${r1(y2+uy*2)}L${r1(x2-ux*4-uy*3)} ${r1(y2-uy*4+ux*3)}L${r1(x2-ux*4+uy*3)} ${r1(y2-uy*4-ux*3)}Z" class="xi"/>`; });
     return s;
   }
+  const guides = f => big ? (f.gl || []).map(g => `<path d="M${g[0]} ${g[1]}L${g[2]} ${g[3]}" class="xgl"/>`).join('') : '';
   function panel(f, n, dx){
     let s = `<g transform="translate(${dx} 0)">`;
     (X.p || []).forEach(r => s += `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="1" class="xp"/>`);
     if(X.w) s += `<path d="M${X.w[0]} ${X.w[1]}V${X.w[2]}" class="xa" stroke-width="2"/>`;
-    s += `<path d="M3 92.6H97" class="xa" stroke-width="1.3"/>` + figure(f);
+    s += `<path d="M3 92.6H97" class="xa" stroke-width="1.3"/>`;
+    if(n === 2 && solid) s += `<g opacity=".14">${figure(X.f[0])}</g>`;   // ghost of the start position
+    s += (stick ? stickFig(f) : figure(f)) + extras(f) + guides(f);
     if(n) s += `<circle cx="8" cy="9" r="5.2" class="xi"/><text x="8" y="11.3" text-anchor="middle" class="xn">${n}</text>`;
     return s + '</g>';
   }
@@ -1823,12 +1856,14 @@ function exArtSvg(k, big){
   s += two ? panel(X.f[0], 1, 0) + `<path d="M100 8V92" class="xg"/>` + panel(X.f[1], 2, 100) : panel(X.f[X.f.length - 1], 0, 0);
   return s + '</svg>';
 }
+const EX_STYLES = [['poster','Poster'], ['stick','Stick figure'], ['solid','Silhouette']];
+function exStyle(){ try{ return localStorage.getItem('dash.exStyle') || 'poster'; }catch(e){ return 'poster'; } }
 const exOpen = new Set();
 function exerciseList(p, iso, st){
   const ex = p.exercises || []; const on = new Set(ExChecks.get(iso, p.cat)); const n = ex.filter((_, i) => on.has(i)).length;
   const rows = ex.map((e, i) => { const k = exArtKey(e[0]); const open = exOpen.has(`${iso}|${i}`);
     return `<li class="${open ? 'open' : ''}"><div class="ex-line"><button class="ex-row" role="checkbox" aria-checked="${on.has(i)}" data-ex="${iso}|${p.cat}|${i}"><span class="ex-box">${ICON_TICK}</span><span style="flex:1;min-width:0"><div class="ex-name">${esc(e[0])}</div><div class="ex-meta num">${esc(e[1])}${e[2] ? ` · rest ${esc(e[2])}` : ''}</div>${e[3] ? `<div class="ex-why">${esc(e[3])}</div>` : ''}</span></button>${k ? `<button class="ex-pic" data-exhow="${iso}|${i}" aria-expanded="${open}" aria-label="How to do ${esc(e[0])}">${exArtSvg(k)}<span class="ex-pic-l">${open ? 'Hide' : 'How to'}</span></button>` : ''}</div>
-    ${k && open ? `<div class="ex-how">${exArtSvg(k, true)}<div class="ex-legend"><span><b>1</b> Start</span><span><b>2</b> Finish</span><span><i></i>Muscles worked</span></div><ol>${EX_ART[k].c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}</li>`; }).join('');
+    ${k && open ? `<div class="ex-how"><div class="ex-styles" role="group" aria-label="Drawing style">${EX_STYLES.map(([v, l]) => `<button class="${exStyle() === v ? 'on' : ''}" data-exstyle="${v}">${l}</button>`).join('')}</div>${exArtSvg(k, true)}<div class="ex-legend"><span><b>1</b> Start</span><span><b>2</b> Finish</span><span><i class="${exStyle() === 'poster' ? '' : 'acc'}"></i>Muscles worked</span><span><i class="gl"></i>Form line</span></div><ol>${EX_ART[k].c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}</li>`; }).join('');
   const all = n === ex.length;
   const doneBox = all && st !== 'done' && p.cat !== 'run' ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Didn't record it on your watch?</span><button class="btn" data-manual="${iso}|${p.cat}|${esc(p.title)}">${ICON.check} Mark workout done</button></div>`
     : all ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Nice work.</span></div>` : '';
@@ -2250,6 +2285,7 @@ document.addEventListener('click', e => {
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const mv = e.target.closest('[data-moveto]'); if(mv){ const [from, i, to] = mv.dataset.moveto.split('|'); $('#session-dlg').close(); return Mover.move(from, +i, to); }
+  const exs = e.target.closest('[data-exstyle]'); if(exs){ try{ localStorage.setItem('dash.exStyle', exs.dataset.exstyle); }catch(err){} if(openSession) showSession(...openSession); return; }
   const exh = e.target.closest('[data-exhow]'); if(exh){ const k = exh.dataset.exhow; exOpen.has(k) ? exOpen.delete(k) : exOpen.add(k); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const exb = e.target.closest('[data-ex]'); if(exb){ const [iso, cat, i] = exb.dataset.ex.split('|'); ExChecks.toggle(iso, cat, +i); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); if(findCard(iso)){ showSession(iso, +i); $('#session-dlg').showModal(); } return; }

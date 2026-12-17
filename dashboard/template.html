@@ -318,16 +318,20 @@ section.first{ margin-top:8px; }
 .ex-pic .ex-art{ width:52px; height:52px; display:block; }
 .ex-pic-l{ font-size:10px; font-weight:600; color:var(--muted); letter-spacing:.02em; }
 .ex-pic[aria-expanded="true"]{ border-color:var(--strengthc); }
-.ex-art{ --ink:#15171C; --paper:#FFFFFF; background:var(--paper); border-radius:10px; }
-[data-theme="dark"] .ex-art{ --paper:#E9EBEE; }
-.ex-art .xo, .ex-art .xt{ stroke:var(--ink); } .ex-art .xs{ stroke:var(--paper); }
-.ex-art .xh, .ex-art .xp{ fill:var(--paper); stroke:var(--ink); } .ex-art .xi{ fill:var(--ink); } .ex-art .xg{ stroke:var(--ink); opacity:.16; }
-.ex-how{ display:flex; gap:14px; align-items:center; margin:0 0 12px 38px; padding:12px; border-radius:var(--radius-sm); background:var(--raised); }
-.ex-how .ex-art{ width:140px; height:140px; flex:none; }
-.ex-how ol{ margin:0; padding-left:18px; font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:6px; }
+.ex-art{ --ink:#15171C; --paper:#FFFFFF; --mus:#B8BDC6; background:var(--paper); border-radius:10px; display:block; }
+[data-theme="dark"] .ex-art{ --paper:#ECEEF1; --mus:#AEB4BE; }
+.ex-art .xo{ fill:var(--ink); stroke:var(--ink); stroke-width:2.6; stroke-linejoin:round; } .ex-art .xs{ fill:var(--paper); } .ex-art .xm{ fill:var(--mus); }
+.ex-art .xi{ fill:var(--ink); } .ex-art .xp{ fill:var(--paper); stroke:var(--ink); stroke-width:1.3; }
+.ex-art .xa{ fill:none; stroke:var(--ink); stroke-width:1.2; stroke-linecap:round; } .ex-art .xg{ stroke:var(--ink); opacity:.15; stroke-width:.6; }
+.ex-art .xn{ fill:var(--paper); font:700 7px system-ui, sans-serif; }
+.ex-how{ margin:0 0 12px 38px; padding:12px; border-radius:var(--radius-sm); background:var(--raised); }
+.ex-how .ex-art{ width:100%; max-width:420px; height:auto; aspect-ratio:2/1; }
+.ex-how ol{ margin:10px 0 0; padding-left:18px; font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:6px; }
+.ex-how .ex-legend{ display:flex; gap:12px; margin-top:8px; font-size:11px; color:var(--muted); }
+.ex-how .ex-legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; background:#B8BDC6; border:1px solid #15171C; vertical-align:-1px; margin-right:4px; }
 .exl > li.open{ border-top-color:var(--border); }
 .ex-row[aria-checked="true"] + .ex-pic{ opacity:.55; }
-@media (max-width:420px){ .ex-how{ margin-left:0; } .ex-how .ex-art{ width:116px; height:116px; } }
+@media (max-width:420px){ .ex-how{ margin-left:0; } }
 .exl-foot{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; min-height:20px; }
 .exl-done{ margin-top:12px; padding:12px 14px; border-radius:var(--radius-sm); background:var(--good-bg); display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
 .exl-done b{ color:var(--good); }
@@ -1680,10 +1684,45 @@ const ExChecks = (() => {
   return { get, toggle, flush };
 })();
 const ICON_TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-// Simple how-to drawings for planned exercises (original line art). Coordinates in a 100x100 box, side view.
-// h = head, N = neck, H = hip, L = legs [knee, ankle, toe] far then near, A = arms [elbow, hand] far then near,
-// g = dumbbells [x, y, vertical], p = bench/box [x, y, w, h], w = wall, a = motion arrows, c = form cues.
-const EX_ART = {"squat":{"h":[56,28],"N":[51,37],"H":[42,60],"L":[[62,60,56,88,64,90],[64,62,58,88,67,90]],"A":[[60,50,57,42],[62,50,60,42]],"g":[[59,40,0]],"a":[[84,40,84,70]],"c":["Hold one dumbbell against your chest.","Sit down between your heels, chest up.","Drive up through your whole foot."]},"rdl":{"h":[78,36],"N":[71,42],"H":[40,50],"L":[[43,70,41,88,49,90],[46,70,44,88,52,90]],"A":[[67,56,66,68],[69,56,68,68]],"g":[[67,71,0]],"a":[[90,56,90,76]],"c":["Soft knees, push your hips straight back.","Keep the weights close to your legs and your back flat.","Stop at a hamstring stretch, then stand tall."]},"bench":{"p":[[16,63,62,6],[22,69,4,23],[70,69,4,23]],"h":[20,54],"N":[29,58],"H":[60,58],"L":[[72,50,74,88,81,90],[74,52,78,88,85,90]],"A":[[31,44,33,29],[34,44,36,29]],"g":[[35,26,0]],"a":[[52,44,52,22]],"c":["Feet flat, shoulder blades pinned to the bench.","Lower to chest level, elbows about 45° from your sides.","Press up until your arms are straight."]},"ohp":{"h":[50,22],"N":[50,31],"H":[50,60],"L":[[45,76,44,88,38,90],[55,76,56,88,62,90]],"A":[[38,27,40,11],[62,27,60,11]],"g":[[40,8,0],[60,8,0]],"a":[[84,36,84,12]],"c":["Brace your core and squeeze your glutes.","Press from shoulders to overhead, biceps by your ears.","Don't lean back."]},"row":{"p":[[40,63,50,6],[44,69,4,23],[84,69,4,23]],"h":[80,45],"N":[72,50],"H":[46,51],"L":[[50,60,38,61,34,60],[36,71,30,88,38,90]],"A":[[73,56,74,62],[58,40,64,56]],"g":[[64,59,0]],"a":[[20,56,20,34]],"c":["One knee and one hand on the bench, back flat.","Pull the dumbbell up to your hip.","Lower slowly to a full stretch."]},"stepup":{"p":[[56,70,30,22]],"h":[48,17],"N":[48,26],"H":[46,52],"L":[[42,71,37,88,44,90],[62,57,62,68,70,69]],"A":[[47,40,48,53],[50,40,51,53]],"g":[[50,55,0]],"a":[[90,56,90,34]],"c":["Put your whole foot on the box or bench.","Push through the top heel to stand up.","Step down slowly. Do all reps on one leg, then switch."]},"hipthrust":{"p":[[6,57,22,6],[10,63,4,29],[22,63,4,29]],"h":[18,48],"N":[27,54],"H":[58,54],"L":[[74,55,74,88,81,90],[76,56,77,88,84,90]],"A":[[34,60,44,61],[36,60,46,61]],"g":[[58,49,1]],"a":[[44,84,44,66]],"c":["Upper back on the bench edge, feet flat.","Drive your hips up until knees, hips and shoulders line up.","Squeeze your glutes at the top, chin tucked."]},"calf":{"p":[[40,85,28,7]],"w":[80,6,80,92],"h":[50,14],"N":[50,23],"H":[50,52],"L":[[47,68,38,73,33,72],[51,68,53,80,62,84]],"A":[[64,28,77,32],[64,30,78,35]],"a":[[24,72,24,46]],"c":["Ball of the foot on a step, heel hanging off.","Rise as high as you can and pause.","Lower slowly, about 3 seconds, below the step."]},"pushup":{"h":[85,55],"N":[77,60],"H":[46,68],"L":[[31,75,16,82,12,89],[31,76,17,84,13,90]],"A":[[72,76,71,90],[74,76,74,90]],"a":[[94,70,94,86]],"c":["Hands under shoulders, body in one straight line.","Lower your chest to about a fist off the floor.","Side plank: elbow under shoulder, hips high."]},"deadbug":{"h":[18,76],"N":[27,80],"H":[60,80],"L":[[66,60,82,60,85,56],[76,79,90,77,94,73]],"A":[[20,70,8,64],[33,64,36,50]],"a":[],"c":["Lie on your back, lower back pressed to the floor.","Slowly reach one arm back and the opposite leg out.","Return and switch sides. Or hold a plank instead."]},"split":{"p":[[72,61,24,6],[76,67,4,25],[90,67,4,25]],"h":[46,17],"N":[46,26],"H":[46,54],"L":[[58,76,74,62,82,60],[32,68,34,88,43,90]],"A":[[44,40,43,53],[47,40,46,53]],"g":[[45,55,0]],"a":[[16,40,16,64]],"c":["Back foot on the bench, front foot well forward.","Drop your back knee straight down.","Push through the front heel. Keep the weight light."]}};
+// How-to diagrams for planned exercises: original outlined figures, start (1) and finish (2), worked muscles shaded.
+// Per exercise: c = form cues, m = shaded parts (torso/upper/fore/thigh/shin), p = bench/box [x,y,w,h], w = wall [x,y1,y2],
+// f = two poses in a 100x100 box: h head, N neck, H hip, L legs [knee, ankle, toe] far then near, A arms [elbow, hand] far then near,
+// g dumbbells [x, y, vertical], a curved arrows [x1,y1, ctrlx,ctrly, x2,y2], fx = -1 when facing left.
+const EX_ART = {
+squat:{c:["Hold one dumbbell against your chest.", "Sit down between your heels, chest up.", "Drive up through your whole foot."],m:['thigh'],f:[
+ {h:[50,17],N:[50,26],H:[50,53],L:[[49,71,48,88,55,90],[51,71,51,88,58,90]],A:[[55,40,53,31],[57,40,55,31]],g:[[54,31,0]],a:[[78,28,84,46,78,64]]},
+ {h:[56,30],N:[51,38],H:[40,61],L:[[60,60,55,88,62,90],[63,62,58,88,65,90]],A:[[60,51,57,43],[62,51,60,43]],g:[[59,42,0]]}]},
+rdl:{c:["Soft knees, push your hips straight back.", "Keep the weights close to your legs and your back flat.", "Stop at a hamstring stretch, then stand tall."],m:['thigh'],f:[
+ {h:[50,17],N:[50,26],H:[50,53],L:[[49,71,48,88,55,90],[51,71,51,88,58,90]],A:[[51,41,52,56],[53,41,54,56]],g:[[53,58,0]],a:[[70,20,84,34,82,58]]},
+ {h:[78,36],N:[70,42],H:[40,50],L:[[42,70,41,88,48,90],[45,70,44,88,51,90]],A:[[67,56,66,68],[69,56,68,69]],g:[[67,71,0]]}]},
+bench:{c:["Feet flat, shoulder blades pinned to the bench.", "Lower to chest level, elbows about 45° from your sides.", "Press up until your arms are straight."],m:['torso','upper'],p:[[14,64,64,5],[20,69,4,23],[68,69,4,23]],f:[
+ {h:[19,54],fx:-1,N:[28,58],H:[58,58],L:[[70,50,72,88,79,90],[72,52,76,88,83,90]],A:[[30,68,32,52],[33,68,35,52]],g:[[34,49,0]],a:[[48,50,52,38,48,26]]},
+ {h:[19,54],fx:-1,N:[28,58],H:[58,58],L:[[70,50,72,88,79,90],[72,52,76,88,83,90]],A:[[31,43,32,29],[34,43,35,29]],g:[[34,26,0]]}]},
+ohp:{c:["Brace your core and squeeze your glutes.", "Press from shoulders to overhead, biceps by your ears.", "Don't lean back."],m:['upper'],f:[
+ {h:[50,19],N:[50,28],H:[50,56],L:[[46,73,45,88,39,90],[54,73,55,88,61,90]],A:[[38,40,40,29],[62,40,60,29]],g:[[40,27,0],[60,27,0]],a:[[80,34,84,22,80,10]]},
+ {h:[50,19],N:[50,28],H:[50,56],L:[[46,73,45,88,39,90],[54,73,55,88,61,90]],A:[[39,18,41,8],[61,18,59,8]],g:[[41,6,0],[59,6,0]]}]},
+row:{c:["One knee and one hand on the bench, back flat.", "Pull the dumbbell up to your hip.", "Lower slowly to a full stretch."],m:['torso','upper'],p:[[38,63,52,5],[42,68,4,24],[84,68,4,24]],f:[
+ {h:[80,44],N:[72,50],H:[46,51],L:[[50,60,38,61,33,60],[36,71,30,88,37,90]],A:[[73,56,74,62],[66,60,66,72]],g:[[66,74,0]],a:[[20,62,14,48,20,34]]},
+ {h:[80,44],N:[72,50],H:[46,51],L:[[50,60,38,61,33,60],[36,71,30,88,37,90]],A:[[73,56,74,62],[58,40,63,55]],g:[[63,57,0]]}]},
+stepup:{c:["Put your whole foot on the box or bench.", "Push through the top heel to stand up.", "Step down slowly. Do all reps on one leg, then switch."],m:['thigh'],p:[[54,70,32,22]],f:[
+ {h:[44,17],N:[44,26],H:[44,52],L:[[41,71,37,88,44,90],[60,57,62,68,70,69]],A:[[43,40,44,53],[46,40,47,53]],g:[[46,55,0]],a:[[24,60,22,44,30,30]]},
+ {h:[66,12],N:[66,20],H:[66,44],L:[[64,57,62,68,69,69],[67,57,67,68,74,69]],A:[[65,32,66,45],[68,32,69,45]],g:[[68,47,0]]}]},
+hipthrust:{c:["Upper back on the bench edge, feet flat.", "Drive your hips up until knees, hips and shoulders line up.", "Squeeze your glutes at the top, chin tucked."],m:['thigh'],p:[[4,58,22,5],[8,63,4,29],[20,63,4,29]],f:[
+ {h:[17,49],fx:-1,N:[26,56],H:[48,74],L:[[68,60,74,88,81,90],[70,61,76,88,83,90]],A:[[34,64,42,70],[36,64,44,70]],g:[[48,67,1]],a:[[60,82,66,70,62,58]]},
+ {h:[17,49],fx:-1,N:[26,55],H:[56,54],L:[[73,55,74,88,81,90],[75,56,77,88,84,90]],A:[[34,60,44,61],[36,60,46,61]],g:[[56,47,1]]}]},
+calf:{c:["Ball of the foot on a step, heel hanging off.", "Rise as high as you can and pause.", "Lower slowly, about 3 seconds, below the step."],m:['shin'],p:[[40,85,28,7]],w:[82,6,92],f:[
+ {h:[50,18],N:[50,27],H:[50,56],L:[[47,71,38,76,33,75],[51,72,50,87,59,85]],A:[[64,32,79,35],[64,34,80,38]],a:[[24,74,20,60,24,46]]},
+ {h:[50,13],N:[50,22],H:[50,51],L:[[47,66,38,71,33,70],[51,67,53,79,61,84]],A:[[64,28,79,32],[64,30,80,35]]}]},
+pushup:{c:["Hands under shoulders, body in one straight line.", "Lower your chest to about a fist off the floor.", "Side plank: elbow under shoulder, hips high."],m:['torso','upper'],f:[
+ {h:[85,54],N:[76,60],H:[46,68],L:[[31,75,16,82,12,89],[31,76,17,84,13,90]],A:[[72,75,71,90],[74,75,74,90]],a:[[92,58,96,70,92,82]]},
+ {h:[86,73],N:[77,77],H:[46,80],L:[[31,83,16,86,12,90],[31,84,17,87,13,91]],A:[[66,78,71,90],[68,79,74,90]]}]},
+deadbug:{c:["Lie on your back, lower back pressed to the floor.", "Slowly reach one arm back and the opposite leg out.", "Return and switch sides. Or hold a plank instead."],m:['torso'],f:[
+ {h:[17,76],fx:-1,N:[26,80],H:[58,80],L:[[64,60,80,60,83,56],[66,61,82,61,85,57]],A:[[30,64,33,50],[32,64,35,50]],a:[]},
+ {h:[17,76],fx:-1,N:[26,80],H:[58,80],L:[[64,60,80,60,83,56],[74,79,88,77,93,73]],A:[[18,70,7,64],[32,64,35,50]],a:[]}]},
+split:{c:["Back foot on the bench, front foot well forward.", "Drop your back knee straight down.", "Push through the front heel. Keep the weight light."],m:['thigh'],p:[[72,61,24,6],[76,67,4,25],[90,67,4,25]],f:[
+ {h:[45,10],N:[45,19],H:[45,46],L:[[57,56,74,62,81,60],[37,66,34,88,42,90]],A:[[44,33,43,46],[47,33,46,46]],g:[[45,48,0]],a:[[16,30,12,44,16,58]]},
+ {h:[46,18],N:[46,27],H:[46,55],L:[[57,77,74,62,81,60],[32,68,34,88,42,90]],A:[[44,41,43,54],[47,41,46,54]],g:[[45,56,0]]}]}
+};
 function exArtKey(name){
   const n = String(name).toLowerCase();
   if(n.includes('split squat')) return 'split';
@@ -1700,38 +1739,54 @@ function exArtKey(name){
   return null;
 }
 function exArtSvg(k, big){
-  const f = EX_ART[k]; if(!f) return '';
-  const P = a => a.map(n => +n.toFixed(1)).join(','), line = (pts, cls, w) => `<polyline points="${pts.map(P).join(' ')}" class="${cls}" stroke-width="${w}"/>`;
+  const X = EX_ART[k]; if(!X) return '';
+  const r1 = n => Math.round(n * 10) / 10;
+  const sub = (a, b) => [a[0]-b[0], a[1]-b[1]], add = (a, b) => [a[0]+b[0], a[1]+b[1]], mul = (a, s) => [a[0]*s, a[1]*s];
   const lerp = (a, b, t) => [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
-  const N = f.N, H = f.H, Sh = lerp(N, H, .08);
-  const limb = pts => line(pts, 'xo', 9.5) + line(pts, 'xs', 6);
-  const leg = l => { const K = [l[0], l[1]], A = [l[2], l[3]], T = [l[4], l[5]];
-    return limb([H, K, A]) + line([H, lerp(H, K, .55)], 'xo', 11) /* shorts */ + line([A, T], 'xo', 7.5) /* shoe */; };
-  const arm = a => limb([Sh, [a[0], a[1]], [a[2], a[3]]]);
-  let s = `<svg class="ex-art" viewBox="0 0 100 100" aria-hidden="true">`;
-  if(big) s += `<defs><pattern id="xgrid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10M0 0L10 10M10 0L0 10" class="xg" fill="none" stroke-width=".35"/></pattern></defs><rect width="100" height="100" fill="url(#xgrid)"/>`;
-  s += `<g fill="none" stroke-linecap="round" stroke-linejoin="round">`;
-  (f.p || []).forEach(r => s += `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="1.2" class="xp" stroke-width="1.6"/>`);
-  if(f.w) s += line([[f.w[0], f.w[1]], [f.w[2], f.w[3]]], 'xo', 2);
-  s += line([[2, 92.5], [98, 92.5]], 'xo', 1.6);
-  const L = f.L, A = f.A;
-  s += arm(A[0]) + leg(L[0]);
-  s += line([N, H], 'xo', 15) + line([lerp(N, H, .05), lerp(N, H, .95)], 'xt', 11.5);   // tank top
-  s += leg(L[1]);
-  s += arm(A[1]);
-  const [cx, cy] = f.h;
-  s += `<circle cx="${cx}" cy="${cy}" r="6.6" class="xh" stroke-width="1.8"/><path d="M${cx-6.6} ${cy-.5}A6.6 6.6 0 0 1 ${cx+6.6} ${cy-.5}Q${cx} ${cy-3} ${cx-6.6} ${cy-.5}Z" class="xi"/>`;
-  (f.g || []).forEach(g => s += `<g transform="translate(${g[0]} ${g[1]})${g[2] ? ' rotate(90)' : ''}"><rect x="-8" y="-1.3" width="16" height="2.6" class="xi"/><rect x="-11" y="-5" width="5.5" height="10" rx="1.6" class="xi"/><rect x="5.5" y="-5" width="5.5" height="10" rx="1.6" class="xi"/></g>`);
-  (f.a || []).forEach(a => { const dx = a[2]-a[0], dy = a[3]-a[1], Ln = Math.hypot(dx, dy), ux = dx/Ln, uy = dy/Ln;
-    s += line([[a[0], a[1]], [a[2], a[3]]], 'xo', 1.5) + `<path d="M${a[2]} ${a[3]}L${a[2]-ux*6-uy*3} ${a[3]-uy*6+ux*3}L${a[2]-ux*6+uy*3} ${a[3]-uy*6-ux*3}Z" class="xi"/>`; });
-  return s + '</g></svg>';
+  const pt = a => `${r1(a[0])} ${r1(a[1])}`;
+  function cap(A, B, ra, rb){
+    const d = sub(B, A), L = Math.hypot(d[0], d[1]) || 1, n = [-d[1]/L, d[0]/L];
+    return `M${pt(add(A, mul(n, ra)))}L${pt(add(B, mul(n, rb)))}A${rb} ${rb} 0 0 0 ${pt(sub(B, mul(n, rb)))}L${pt(sub(A, mul(n, ra)))}A${ra} ${ra} 0 0 0 ${pt(add(A, mul(n, ra)))}Z`;
+  }
+  const circ = (c, r) => `M${pt([c[0]-r, c[1]])}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+  // a group is drawn as one silhouette: every outline first, then every fill on top, so joints merge cleanly
+  const group = shapes => shapes.map(s => `<path d="${s[0]}" class="xo"/>`).join('') + shapes.map(s => `<path d="${s[0]}" class="${s[1]}"/>`).join('');
+  const mus = X.m || [];
+  const skin = part => mus.includes(part) ? 'xm' : 'xs';
+  function figure(f){
+    const N = f.N, H = f.H, Sh = lerp(N, H, .1);
+    const arm = a => { const E = [a[0], a[1]], W = [a[2], a[3]]; return [[cap(Sh, E, 2.9, 2.4), skin('upper')], [cap(E, W, 2.3, 1.8), skin('fore')], [circ(W, 2.1), 'xs']]; };
+    const leg = l => { const K = [l[0], l[1]], A = [l[2], l[3]], T = [l[4], l[5]];
+      return [[cap(H, K, 4.3, 3.1), skin('thigh')], [cap(K, A, 3, 1.9), skin('shin')], [cap(H, lerp(H, K, .5), 4.7, 3.9), 'xi'], [cap(A, T, 2.3, 1.7), 'xi']]; };
+    const torso = [[cap(lerp(N, H, -.06), H, 6.2, 4.9), skin('torso')], [cap(N, lerp(N, f.h, .5), 2, 2), 'xs'], [circ(f.h, 5.6), 'xs']];
+    let s = group([...arm(f.A[0]), ...leg(f.L[0])]) + group([...torso, ...leg(f.L[1])]);
+    const [cx, cy] = f.h, fx = f.fx ?? 1;   // hair on the back/top of the head, opposite the face
+    s += `<path d="M${r1(cx - 5.6*fx)} ${r1(cy + 1.8)}A5.6 5.6 0 0 ${fx > 0 ? 1 : 0} ${r1(cx + 3.6*fx)} ${r1(cy - 4.3)}Q${r1(cx - .5*fx)} ${r1(cy - 1.2)} ${r1(cx - 2.2*fx)} ${r1(cy + 2.6)}Z" class="xi"/>`;
+    s += group(arm(f.A[1]));
+    (f.g || []).forEach(g => s += `<g transform="translate(${g[0]} ${g[1]})${g[2] ? ' rotate(90)' : ''}"><rect x="-6" y="-1.1" width="12" height="2.2" class="xi"/><rect x="-9" y="-4" width="4.4" height="8" rx="1.3" class="xi"/><rect x="4.6" y="-4" width="4.4" height="8" rx="1.3" class="xi"/></g>`);
+    (f.a || []).forEach(a => { const [x1, y1, qx, qy, x2, y2] = a, dx = x2 - qx, dy = y2 - qy, L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L;
+      s += `<path d="M${x1} ${y1}Q${qx} ${qy} ${x2} ${y2}" class="xa"/><path d="M${r1(x2+ux*2)} ${r1(y2+uy*2)}L${r1(x2-ux*4-uy*3)} ${r1(y2-uy*4+ux*3)}L${r1(x2-ux*4+uy*3)} ${r1(y2-uy*4-ux*3)}Z" class="xi"/>`; });
+    return s;
+  }
+  function panel(f, n, dx){
+    let s = `<g transform="translate(${dx} 0)">`;
+    (X.p || []).forEach(r => s += `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="1" class="xp"/>`);
+    if(X.w) s += `<path d="M${X.w[0]} ${X.w[1]}V${X.w[2]}" class="xa" stroke-width="2"/>`;
+    s += `<path d="M3 92.6H97" class="xa" stroke-width="1.3"/>` + figure(f);
+    if(n) s += `<circle cx="8" cy="9" r="5.2" class="xi"/><text x="8" y="11.3" text-anchor="middle" class="xn">${n}</text>`;
+    return s + '</g>';
+  }
+  const two = big && X.f.length > 1;
+  let s = `<svg class="ex-art${two ? ' two' : ''}" viewBox="0 0 ${two ? 200 : 100} 100" aria-hidden="true">`;
+  s += two ? panel(X.f[0], 1, 0) + `<path d="M100 8V92" class="xg"/>` + panel(X.f[1], 2, 100) : panel(X.f[X.f.length - 1], 0, 0);
+  return s + '</svg>';
 }
 const exOpen = new Set();
 function exerciseList(p, iso, st){
   const ex = p.exercises || []; const on = new Set(ExChecks.get(iso, p.cat)); const n = ex.filter((_, i) => on.has(i)).length;
   const rows = ex.map((e, i) => { const k = exArtKey(e[0]); const open = exOpen.has(`${iso}|${i}`);
     return `<li class="${open ? 'open' : ''}"><div class="ex-line"><button class="ex-row" role="checkbox" aria-checked="${on.has(i)}" data-ex="${iso}|${p.cat}|${i}"><span class="ex-box">${ICON_TICK}</span><span style="flex:1;min-width:0"><div class="ex-name">${esc(e[0])}</div><div class="ex-meta num">${esc(e[1])}${e[2] ? ` · rest ${esc(e[2])}` : ''}</div>${e[3] ? `<div class="ex-why">${esc(e[3])}</div>` : ''}</span></button>${k ? `<button class="ex-pic" data-exhow="${iso}|${i}" aria-expanded="${open}" aria-label="How to do ${esc(e[0])}">${exArtSvg(k)}<span class="ex-pic-l">${open ? 'Hide' : 'How to'}</span></button>` : ''}</div>
-    ${k && open ? `<div class="ex-how">${exArtSvg(k, true)}<ol>${EX_ART[k].c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}</li>`; }).join('');
+    ${k && open ? `<div class="ex-how">${exArtSvg(k, true)}<div class="ex-legend"><span><b>1</b> Start</span><span><b>2</b> Finish</span><span><i></i>Muscles worked</span></div><ol>${EX_ART[k].c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}</li>`; }).join('');
   const all = n === ex.length;
   const doneBox = all && st !== 'done' && p.cat !== 'run' ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Didn't record it on your watch?</span><button class="btn" data-manual="${iso}|${p.cat}|${esc(p.title)}">${ICON.check} Mark workout done</button></div>`
     : all ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Nice work.</span></div>` : '';

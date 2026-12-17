@@ -8,7 +8,7 @@
 <title>__TITLE__</title>
 <script>
 // theme before paint: saved choice, else the OS setting
-(function(){ try{ var t = localStorage.getItem('dash.theme'); if(!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; }catch(e){ document.documentElement.dataset.theme = 'light'; } })();
+(function(){ try{ var t = localStorage.getItem('dash.theme'); if(!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; document.documentElement.dataset.palette = 'twilight'; }catch(e){ document.documentElement.dataset.theme = 'light'; } })();
 </script>
 <style>
 :root, [data-theme="light"]{
@@ -244,6 +244,11 @@ dialog textarea{ min-height:110px; resize:vertical; }
 [data-theme="dark"]{
   --bg:#000000; --panel:#0E0E0E; --raised:#181818; --border:#262626; --text:#F5F5F5; --muted:#B5B5B5; --faint:#7A7A7A; --strengthc:#FFB000; --endurance:#D9DDE3; --speed:#4C8DFF; --endurance-ink:#D9DDE3; --s-run:#4C8DFF; --s-strength:#FFB000; --s-walk:#D9DDE3; --s-cycle:#D9B35A; --s-other:#7A7A7A; --ink-blue:#4C8DFF; --ink-violet:#9AA3B2; --ink-green:#4C8DFF; --ink-slate:#B5B5B5; --good:#4C8DFF; --good-bg:#0F1A2E; --warn:#FFE08A; --warn-bg:#2A230C; --bad:#FF6F5C; --bad-bg:#2E1512; --neutral-bg:#181818; --bar-empty:rgba(241,243,246,0.08); --shadow:none;
 }
+/* ================================================================
+   Golden Twilight theme (user's choice, 2026-12-17): navy + gold, light and dark. Overrides the
+   Night Signal tokens above (kept as the no-JS fallback). */
+:root[data-palette="twilight"]{ --bg:#F2F2F0; --panel:#FFFFFF; --raised:#E8E8E5; --border:#DCDCD8; --text:#071C3B; --muted:#3E4B66; --faint:#7C869A; --strengthc:#C99A14; --endurance:#8FA8D6; --speed:#1E3F7A; --endurance-ink:#5B7FC4; --s-run:#1E3F7A; --s-strength:#C99A14; --s-walk:#8FA8D6; --s-cycle:#8FA8D6; --s-other:#7C869A; --ink-blue:#1E3F7A; --ink-violet:#5B7FC4; --ink-green:#1E3F7A; --ink-slate:#3E4B66; --good:#1E3F7A; --good-bg:#E4EAF6; --warn:#8A6200; --warn-bg:#FBF0D2; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#E8E8E5; --bar-empty:rgba(0,0,0,0.07); --shadow:0 1px 0 rgba(0,0,0,0.03); --ring-s:#B88A00; --ring-p:#071C3B; --ring-z:#5B7FC4; --on-run:#FFFFFF; --on-str:#111111; --on-walk:#111111; }
+:root[data-palette="twilight"][data-theme="dark"]{ --bg:#010713; --panel:#071C3B; --raised:#0D2548; --border:#1C3358; --text:#F4F1E6; --muted:#B9C2D6; --faint:#7A88A6; --strengthc:#F6C544; --endurance:#A9BCE0; --speed:#6F95E0; --endurance-ink:#A9BCE0; --s-run:#6F95E0; --s-strength:#F6C544; --s-walk:#A9BCE0; --s-cycle:#A9BCE0; --s-other:#7A88A6; --ink-blue:#8FB0EE; --ink-violet:#A9BCE0; --ink-green:#6F95E0; --ink-slate:#B9C2D6; --good:#8FB0EE; --good-bg:#0F2547; --warn:#F8D74A; --warn-bg:#2A2508; --bad:#FF7A5C; --bad-bg:#2E1512; --neutral-bg:#0D2548; --bar-empty:rgba(255,255,255,0.08); --shadow:none; --ring-s:#F8D74A; --ring-p:#E8EDF5; --ring-z:#8FB0EE; --on-run:#111111; --on-str:#111111; --on-walk:#111111; }
 body{ font-size:15px; }
 header{ padding:28px 0 4px; }
 h1{ font-size:clamp(26px,4.2vw,38px); font-weight:700; letter-spacing:-0.035em; }
@@ -429,6 +434,57 @@ section.first{ margin-top:8px; }
 .hv-cal.dots .hv-days i{ border-radius:50%; align-items:center; justify-content:center; padding:0; font-size:12px; }
 .hv-cal.dots .hv-mon{ padding-top:0; align-self:center; }
 .hv-card:has(.hv-cal.dots) .hv-legend i{ border-radius:50%; }
+.hv-days i .dn{ line-height:1; }
+.ex-dots .hv-days i{ flex-direction:column; gap:3px; }
+.hx{ display:flex; gap:2px; } .hx b{ width:4px; height:4px; border-radius:50%; background:currentColor; opacity:.28; } .hx b.on{ opacity:1; } .hx b.no{ opacity:0; }
+.ex-rings .hv-days{ gap:9px; margin-bottom:9px; } .ex-rings .hv-days i{ position:relative; overflow:visible; }
+.ex-rings .hv-days i::before{ content:''; position:absolute; inset:-4px; border-radius:50%; pointer-events:none;
+  background:conic-gradient(var(--r1, transparent) 0 112deg, transparent 112deg 124deg, var(--r2, transparent) 124deg 232deg, transparent 232deg 244deg, var(--r3, transparent) 244deg 352deg, transparent 352deg);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px)); mask:radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px)); }
+.hv-layers{ display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px; } @media (max-width:420px){ .hv-layers button{ font-size:12px; padding:6px 8px; } }
+.hv-layers button{ font:inherit; font-size:12.5px; font-weight:600; border:1px solid var(--border); background:var(--panel); color:var(--muted); border-radius:99px; padding:6px 10px; cursor:pointer; }
+.hv-layers button small{ font-weight:500; color:var(--faint); margin-left:2px; }
+.hv-layers button[aria-pressed="true"]{ background:var(--text); color:var(--panel); border-color:var(--text); } .hv-layers button[aria-pressed="true"] small{ color:inherit; opacity:.75; }
+.hv-lnote{ margin:4px 0 10px; text-align:center; } .hv-lnote b{ font-weight:650; color:var(--text); }
+.ex-layers .hv-days i:not(.f):not(.blank){ background:var(--wb); }
+.ex-layers.L-s .hv-days i:not(.f):not(.blank){ background:var(--sb, var(--bar-empty)); }
+.ex-layers.L-p .hv-days i:not(.f):not(.blank){ background:var(--pb, var(--bar-empty)); }
+.ex-layers.L-z .hv-days i:not(.f):not(.blank){ background:var(--zb, var(--bar-empty)); }
+.ex-layers:not(.L-w) .hv-days i{ color:var(--faint) !important; }
+.ex-layers.L-s .hv-days i.hs, .ex-layers.L-p .hv-days i.hp, .ex-layers.L-z .hv-days i.hz{ color:#fff !important; }
+.ex-activity .hv-days{ gap:5px; margin-bottom:5px; }
+.ex-activity .hv-days i{ position:relative; background:none !important; border-radius:50%; padding:0; }
+.ex-activity .hv-days i.f{ box-shadow:none; } .ex-activity .hv-days i.f .core{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--border); }
+.ex-activity .hv-days i svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+.hv-days svg .tr, .hv-akey svg .tr{ fill:none; stroke:var(--bar-empty); stroke-width:2; }
+.hv-days svg .ar, .hv-akey svg .ar{ fill:none; stroke-width:2; stroke-linecap:round; }
+/* Consistency card palette "Sky & Brass": three hues (blue, brass, slate) in two tones, checked for deuteranopia.
+   Workout fills use the mid tones; the habit rings use the same hues in the opposite tone (deep on light, pale on dark),
+   so a ring never matches a fill. Run = blue, strength = brass, walk = slate; steps = brass, protein = neutral, sleep = blue. */
+/* habit arcs on the Consistency calendar (Night Signal defaults; preview palettes override) */
+:root{ --ring-s:#C98A12; --ring-p:#0F766E; --ring-z:#2F55D4; } [data-theme="dark"]{ --ring-s:#FFD56B; --ring-p:#5EEAD4; --ring-z:#8DB0FF; }
+:root[data-palette] .hv-days i.c-run{ color:var(--on-run); } :root[data-palette] .hv-days i.c-str{ color:var(--on-str); } :root[data-palette] .hv-days i.c-walk{ color:var(--on-walk); }
+svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ stroke:var(--ring-z); }
+.hv-akey i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:0; }
+.ex-activity .core{ position:absolute; inset:26%; border-radius:50%; background:var(--bar-empty); display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:650; }
+.ex-activity .hv-days i.now{ box-shadow:none; } .ex-activity .hv-days i.now .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--text); }
+.ex-activity .hv-days i.sel .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--muted); }
+.hv-akey{ display:flex; gap:12px; align-items:center; justify-content:center; margin:8px 0 10px; } .hv-akey svg{ width:58px; height:58px; transform:rotate(-90deg); flex:none; } .hv-akey b{ color:var(--text); font-weight:650; }
+.ex-arcs .hv-days{ gap:5px; margin-bottom:5px; }
+.ex-arcs .hv-days i{ position:relative; background:none !important; border-radius:50%; padding:0; }
+.ex-arcs .hv-days i.f{ box-shadow:none; } .ex-arcs .hv-days i.f .core{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--border); }
+.ex-arcs .hv-days i svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+.ex-arcs svg .tr, .hv-akey svg .tr{ stroke-linecap:round; }
+.ex-arcs .hv-days svg .tr, .ex-arcs .hv-days svg .ar{ stroke-width:2.8; }
+.ex-arcs .core{ position:absolute; inset:15%; border-radius:50%; background:var(--bar-empty); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:650; }
+.ex-arcs .hv-days i.now{ box-shadow:none; } .ex-arcs .hv-days i.now .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--text); }
+.ex-arcs .hv-days i.sel .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--muted); }
+/* selected day (defaults to today): a small dot under the date instead of an outline */
+.ex-arcs .hv-days i.now .core, .ex-arcs .hv-days i.sel .core, .ex-arcs .hv-days i.sel, .ex-arcs .hv-days i:focus-visible{ box-shadow:none; }
+.ex-arcs .core{ flex-direction:column; gap:2px; }
+.ex-arcs .core::after{ content:''; width:4px; height:4px; border-radius:50%; background:currentColor; display:none; }
+.ex-arcs .hv-days i.sel .core::after{ display:block; } .ex-arcs .hv-days i.sel .core{ font-weight:800; }
+.ex-arcs .hv-days i.now .core{ font-weight:800; } .ex-arcs .hv-days i:is(.now, .sel):not(.c-run):not(.c-str):not(.c-walk):not(.c-both) .core{ color:var(--text); }
 .hv-info{ min-height:34px; margin-top:8px; white-space:pre-line; text-align:center; }
 .hv-legend{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px 16px; padding-top:14px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); align-items:center; }
 .hv-legend span{ display:inline-flex; align-items:center; gap:6px; }
@@ -758,6 +814,10 @@ function hvShow(c){ const box = $('#hv-info'); if(!c || !box) return; box.textCo
 document.addEventListener('pointerover', e => { const c = e.target.closest('[data-hv]'); if(c && e.pointerType === 'mouse') hvShow(c); });
 document.addEventListener('click', e => { const c = e.target.closest('[data-hv]'); if(c) hvShow(c); });
 document.addEventListener('focusin', e => { const c = e.target.closest('[data-hv]'); if(c) hvShow(c); });
+const LAYER_NOTE = { w: 'Workouts, as before.', s: 'Solid blue = step goal hit. Lighter = how close you got.', p: 'Solid blue = protein target hit. Blank = not logged in Cronometer.', z: 'Solid blue = 7+ hours of sleep. Lighter = how close you got.' };
+document.addEventListener('click', e => { const b = e.target.closest('[data-layer]'); if(!b) return; const cal = document.querySelector('.hv-cal'); if(!cal) return;
+  cal.classList.remove('L-w', 'L-s', 'L-p', 'L-z'); cal.classList.add('L-' + b.dataset.layer);
+  document.querySelectorAll('[data-layer]').forEach(x => x.setAttribute('aria-pressed', x === b)); const n = $('#hv-lnote'); if(n) n.textContent = LAYER_NOTE[b.dataset.layer]; });
 
 /* ------------------------------------------------------------ chart helpers (inline SVG, no library) */
 function scale(d0, d1, r0, r1){ const k = (d1 - d0) ? (r1 - r0) / (d1 - d0) : 0; return v => r0 + (v - d0) * k; }
@@ -1303,6 +1363,7 @@ function weekStripTitle(){ const PS = DATA.training.planStatus; return PS && PS.
 const WEEK_STYLE = 'cards';   // 'list' or 'cards'
 const CONS_STYLE = 'calendar';   // Consistency map: 'calendar', 'months' or 'weeks'
 const CONS_DOTS = true;          // calendar style: circles instead of rounded squares
+const CONS_EXTRA = 'arcs';       // extra habits on the calendar: 'none', 'dots', 'layers' or 'rings'
 function weekStrip(){
   const cards = WEEK_STYLE === 'cards';
   return `<div class="strip ${cards ? 'cards' : ''}">${stripCards().map(c => {
@@ -2224,6 +2285,16 @@ function renderProgress(){
   const lvl = m => m >= 60 ? 100 : m >= 30 ? 82 : 64;
   const mix = (c, k) => `color-mix(in srgb, ${c} ${k}%, var(--panel))`;
   const weeks = []; for(let i = 0; i < C.heatmap.length; i += 7) weeks.push(C.heatmap.slice(i, i + 7));
+  // other daily habits (steps, protein, sleep) for the optional extra layer on the calendar
+  const PHIT = DATA.nutrition && DATA.nutrition.hit, PTGT = DATA.nutrition && DATA.nutrition.proteinTarget, SLEEP_H = 7;
+  const habitsOf = h => { if(h.future) return null;
+    const g = h.stepGoal || 8000, r = (v, t) => Math.max(0, Math.min(1, v / t));
+    return {
+      s: isNum(h.steps) ? {hit: h.steps >= g, r: r(h.steps, g), txt: `${fmtInt(h.steps)} steps${h.steps >= g ? ' (goal hit)' : ` of ${fmtInt(g)}`}`} : null,
+      p: isNum(h.protein) && PHIT ? {hit: h.protein >= PHIT, r: r(h.protein, PTGT), txt: `${fmtInt(h.protein)} g protein${h.protein >= PHIT ? ' (target hit)' : ` of ${PTGT}`}`} : null,
+      z: isNum(h.sleepH) ? {hit: h.sleepH >= SLEEP_H, r: r(h.sleepH, SLEEP_H), txt: `${fmt1(h.sleepH)} h sleep${h.sleepH >= SLEEP_H ? '' : ' (under 7 h)'}`} : null }; };
+  const layerBg = x => !x ? 'var(--bar-empty)' : x.hit ? 'var(--good)' : `color-mix(in srgb, var(--good) ${Math.round(12 + x.r * 38)}%, var(--panel))`;
+  const ringC = x => !x ? 'transparent' : x.hit ? 'var(--text)' : 'var(--border)';
   const heatRows = weeks.map(w => {
     const ws = w[0].date, done = w.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
     const wn = PSt && dt(ws) <= dt(PSt.end) && dt(w[6].date) >= dt(PSt.start) ? Math.round((dt(ws).getTime() - pm) / (7 * 864e5)) + 1 : null;
@@ -2239,7 +2310,26 @@ function renderProgress(){
         cls = run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk';
         bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
       const d1 = dt(h.date).getDate() === 1;
-      return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}" tabindex="0" data-hv="${esc(t)}" data-tip="${esc(t)}"${bg ? ` style="background:${bg}"` : ''}>${dt(h.date).getDate()}</i>`; }).join('')}</div></div>`; }).join('');
+      const x = CONS_EXTRA !== 'none' ? habitsOf(h) : null;
+      const tt = x ? `${t}\n${['s', 'p', 'z'].map(k => x[k] && x[k].txt).filter(Boolean).join(' · ')}` : t;
+      let st = bg ? `background:${bg};` : '', hx = '';
+      if(CONS_EXTRA === 'layers') st = `--wb:${bg || 'var(--bar-empty)'};` + (x ? `--sb:${layerBg(x.s)};--pb:${layerBg(x.p)};--zb:${layerBg(x.z)};` : '');
+      if(CONS_EXTRA === 'rings' && x) st += `--r1:${ringC(x.s)};--r2:${ringC(x.p)};--r3:${ringC(x.z)};`;
+      if(CONS_EXTRA === 'dots' && x) hx = `<span class="hx">${['s', 'p', 'z'].map(k => `<b class="${!x[k] ? 'no' : x[k].hit ? 'on' : ''}"></b>`).join('')}</span>`;
+      if(CONS_EXTRA === 'arcs'){
+        // one ring split into three arcs (steps, protein, sleep), each filling toward its goal
+        const r = 20.6, C = 2 * Math.PI * r, seg = C * 108 / 360;
+        const arc = (k, i) => { const off = -(C * (i * 120 + 6) / 360), f = x && x[k] ? (x[k].hit ? 1 : x[k].r) : 0;
+          return `<circle class="tr" cx="22" cy="22" r="${r}" stroke-dasharray="${seg.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>${f > 0.02 ? `<circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(seg * f).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>` : ''}`; };
+        const core = `<span class="core" style="${bg ? `background:${bg}` : ''}">${dt(h.date).getDate()}</span>`;
+        return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}" tabindex="0" data-hv="${esc(tt)}" data-tip="${esc(tt)}">${h.future ? '' : `<svg viewBox="0 0 44 44" aria-hidden="true">${['s', 'p', 'z'].map(arc).join('')}</svg>`}${core}</i>`; }
+      if(CONS_EXTRA === 'activity'){
+        const R = [21, 17.4, 13.8], arc = (k, i) => { const r = R[i], c = 2 * Math.PI * r, f = x && x[k] ? (x[k].hit ? 1 : x[k].r) : 0;
+          return `<circle class="tr" cx="22" cy="22" r="${r}"/>${f > 0 ? `<circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/>` : ''}`; };
+        const core = `<span class="core" style="${bg ? `background:${bg}` : ''}">${dt(h.date).getDate()}</span>`;
+        return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}" tabindex="0" data-hv="${esc(tt)}" data-tip="${esc(tt)}">${h.future ? '' : `<svg viewBox="0 0 44 44" aria-hidden="true">${['s', 'p', 'z'].map(arc).join('')}</svg>`}${core}</i>`; }
+      const hits = x ? ['s', 'p', 'z'].filter(k => x[k] && x[k].hit).map(k => ' h' + k).join('') : '';
+      return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}${hits}" tabindex="0" data-hv="${esc(tt)}" data-tip="${esc(tt)}"${st ? ` style="${st}"` : ''}><span class="dn">${dt(h.date).getDate()}</span>${hx}</i>`; }).join('')}</div></div>`; }).join('');
   const cellOf = (h, extra='') => { const day = `${fmtDow(h.date)} ${fmtDay(h.date)}`, isT = h.date === DATA.meta.today;
     const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : 'rest';
     let bg = '', cls = '';
@@ -2265,7 +2355,16 @@ function renderProgress(){
       const mk = dt(we).toLocaleDateString('en-US', {month:'long'}); const head = mk !== lastM ? `<div class="hv-wl-m">${mk}</div>` : ''; lastM = mk;
       return `${head}<div class="hv-wl-row"><span class="hv-wl-d">${fmtDay(ws)}–${dt(we).getDate()}${wn ? `<em>Plan wk ${wn}</em>` : ''}</span><div class="hv-days">${w.map(h => cellOf(h)).join('')}</div><span class="hv-wl-t"><span class="track thin"><i style="width:${mins / maxW * 100}%"></i></span><span class="tiny muted">${done.length ? `${done.length}d · ${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}` : 'rest'}</span></span></div>`; }).join('')}</div>`;
   } else {
-    heat = `<div class="hv-cal${CONS_DOTS ? ' dots' : ''}"><div class="hv-row hv-dow"><span class="hv-mon"></span><div class="hv-days">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div></div><div class="hv-scroll">${heatRows}</div></div>`;
+    const last = C.heatmap.filter(h => !h.future).slice(-28).map(habitsOf);
+    const cnt = k => { const xs = last.filter(x => x && x[k]); return xs.length ? `${xs.filter(x => x[k].hit).length}/${xs.length}` : '—'; };
+    const chips = CONS_EXTRA === 'layers' ? `<div class="hv-layers" role="tablist">${[['w', 'Workouts', ''], ['s', 'Steps', cnt('s')], ['p', 'Protein', cnt('p')], ['z', 'Sleep', cnt('z')]].map(([k, l, c], i) => `<button data-layer="${k}" aria-pressed="${i === 0}">${l}${c ? ` <small>${c}</small>` : ''}</button>`).join('')}</div><div class="tiny muted hv-lnote" id="hv-lnote">Tap a layer. Numbers are goal days in the last 4 weeks.</div>` : '';
+    const key = CONS_EXTRA === 'dots' ? `<div class="tiny muted hv-lnote">Dots under each date, left to right: <b>steps goal</b>, <b>protein target</b>, <b>7 h+ sleep</b>. Solid = hit, faint = missed, none = no data.</div>`
+      : CONS_EXTRA === 'arcs' ? (() => { const r = 20.6, C = 2 * Math.PI * r, seg = C * 108 / 360, fr = [0.8, 0.55, 1];
+          const a = [0, 1, 2].map(i => { const off = -(C * (i * 120 + 6) / 360); return `<circle class="tr" cx="22" cy="22" r="${r}" stroke-dasharray="${seg.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/><circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(seg * fr[i]).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>`; }).join('');
+          return `<div class="hv-akey"><svg viewBox="0 0 44 44" aria-hidden="true">${a}</svg><div class="tiny muted"><b>Center</b>: workout, as before<br><i style="background:var(--ring-s)"></i><b>Top right</b>: steps toward your goal<br><i style="background:var(--ring-p)"></i><b>Bottom</b>: protein toward ${PTGT || 150} g<br><i style="background:var(--ring-z)"></i><b>Top left</b>: sleep toward 7 h<br>Each arc fills as you get closer. Full = goal hit.</div></div>`; })()
+      : CONS_EXTRA === 'activity' ? `<div class="hv-akey"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="21"/><circle class="ar a0" cx="22" cy="22" r="21" stroke-dasharray="132 132"/><circle class="tr" cx="22" cy="22" r="17.4"/><circle class="ar a1" cx="22" cy="22" r="17.4" stroke-dasharray="72 109.3"/><circle class="tr" cx="22" cy="22" r="13.8"/><circle class="ar a2" cx="22" cy="22" r="13.8" stroke-dasharray="44 86.7"/></svg><div class="tiny muted"><b>Center</b>: workout, as before<br><i style="background:var(--ring-s)"></i><b>Outer</b>: steps toward your goal<br><i style="background:var(--ring-p)"></i><b>Middle</b>: protein toward ${PTGT || 150} g<br><i style="background:var(--ring-z)"></i><b>Inner</b>: sleep toward 7 h<br>A full ring means the goal was hit.</div></div>`
+      : CONS_EXTRA === 'rings' ? `<div class="tiny muted hv-lnote">Ring around each date, clockwise from the top: <b>steps goal</b>, <b>protein target</b>, <b>7 h+ sleep</b>. Dark arc = hit, light arc = missed.</div>` : '';
+    heat = `${chips}<div class="hv-cal${CONS_DOTS ? ' dots' : ''} ex-${CONS_EXTRA} L-w"><div class="hv-row hv-dow"><span class="hv-mon"></span><div class="hv-days">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div></div><div class="hv-scroll">${heatRows}</div></div>${key}`;
   }
   const sw = (c, k) => mix(c, k);
 
@@ -2358,6 +2457,7 @@ function showView(v, push=true){
   fillCharts($('#view-' + v)); animateRings($('#view-' + v));
   window.scrollTo({top:0});
   document.querySelectorAll('.hv-scroll').forEach(h => h.scrollTop = h.scrollHeight);
+  if(v === 'progress' && !document.querySelector('.hv-days i.sel')) hvShow(document.querySelector('.hv-days i.now'));
 }
 document.addEventListener('click', e => {
   const x = e.target.closest('dialog [data-close]'); if(x) return x.closest('dialog').close();

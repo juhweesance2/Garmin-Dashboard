@@ -8,7 +8,7 @@
 <title>__TITLE__</title>
 <script>
 // theme before paint: saved choice, else the OS setting
-(function(){ try{ var t = localStorage.getItem('dash.theme'); if(!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; var p = localStorage.getItem('dash.palette'); if(p) document.documentElement.dataset.palette = p; }catch(e){ document.documentElement.dataset.theme = 'light'; } })();
+(function(){ try{ var t = localStorage.getItem('dash.theme'); if(!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; }catch(e){ document.documentElement.dataset.theme = 'light'; } })();
 </script>
 <style>
 :root, [data-theme="light"]{
@@ -235,28 +235,14 @@ dialog textarea{ min-height:110px; resize:vertical; }
 .save-status.err{ color:var(--bad); }
 
 /* ================================================================ v21 redesign: goal-first, one accent per goal
-   Themes (2026-12-16 preview), all checked for deuteranopia/protanopia: categories differ by blue vs orange and by
-   lightness, never red vs green. Neutral gray base; color only marks goals, workout types and status.
-   sky = "Sky & Ember" (default): Stronger orange, Lighter sky blue, Faster navy.
-   signal = "Night Signal": AMOLED black, Stronger amber, Lighter silver, Faster blue.
-   inkblue = "Ink & Blue": nearly monochrome, Stronger ink, Lighter gray, Faster blue. */
+   Theme "Night Signal" (chosen 2026-12-16), checked for deuteranopia/protanopia: categories differ by blue vs amber and
+   by lightness, never red vs green. Neutral gray base (pure black in dark mode); color only marks goals, workout types
+   and status. Stronger/strength = amber, Lighter/walk = silver, Faster/run = blue; good = blue, warn = amber, bad = brick. */
 :root, [data-theme="light"]{
-  --bg:#F4F5F7; --panel:#FFFFFF; --raised:#EEF0F3; --border:#E1E4E9; --text:#15171C; --muted:#555B66; --faint:#8A909B; --strengthc:#E07000; --endurance:#3D8FD6; --speed:#1F3FA8; --endurance-ink:#2F7CC0; --s-run:#1F3FA8; --s-strength:#E07000; --s-walk:#3D8FD6; --s-cycle:#B08A2E; --s-other:#8A909B; --ink-blue:#1F3FA8; --ink-violet:#5B6B8C; --ink-green:#3D8FD6; --ink-slate:#555B66; --good:#1F3FA8; --good-bg:#E5EAF7; --warn:#A86E00; --warn-bg:#FAEFD8; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#EEF0F3; --bar-empty:rgba(21,23,28,0.07); --shadow:0 1px 0 rgba(21,23,28,0.03); --radius:20px; --radius-sm:14px;
-}
-[data-theme="dark"]{
-  --bg:#0D0F12; --panel:#16181D; --raised:#1F2228; --border:#2A2E36; --text:#F1F3F6; --muted:#B4BAC4; --faint:#7D8490; --strengthc:#FF9A3C; --endurance:#A6D4FF; --speed:#5A8BFF; --endurance-ink:#A6D4FF; --s-run:#5A8BFF; --s-strength:#FF9A3C; --s-walk:#A6D4FF; --s-cycle:#D9B35A; --s-other:#7D8490; --ink-blue:#7FA8FF; --ink-violet:#A9B4D0; --ink-green:#A6D4FF; --ink-slate:#B4BAC4; --good:#7FA8FF; --good-bg:#151C2B; --warn:#FFC24D; --warn-bg:#2B210C; --bad:#FF7A5C; --bad-bg:#2E1512; --neutral-bg:#1F2228; --bar-empty:rgba(241,243,246,0.08); --shadow:none;
-}
-:root[data-palette="signal"]{
   --bg:#F4F5F7; --panel:#FFFFFF; --raised:#EEF0F3; --border:#E1E4E9; --text:#15171C; --muted:#555B66; --faint:#8A909B; --strengthc:#C76A00; --endurance:#7A8494; --speed:#1D5BD6; --endurance-ink:#5E6673; --s-run:#1D5BD6; --s-strength:#C76A00; --s-walk:#7A8494; --s-cycle:#B08A2E; --s-other:#8A909B; --ink-blue:#1D5BD6; --ink-violet:#5E6673; --ink-green:#1D5BD6; --ink-slate:#555B66; --good:#1D5BD6; --good-bg:#E4ECFB; --warn:#8F6A00; --warn-bg:#F8EFD3; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#EEF0F3; --bar-empty:rgba(21,23,28,0.07); --shadow:0 1px 0 rgba(21,23,28,0.03); --radius:20px; --radius-sm:14px;
 }
-:root[data-palette="signal"][data-theme="dark"]{
+[data-theme="dark"]{
   --bg:#000000; --panel:#0E0E0E; --raised:#181818; --border:#262626; --text:#F5F5F5; --muted:#B5B5B5; --faint:#7A7A7A; --strengthc:#FFB000; --endurance:#D9DDE3; --speed:#4C8DFF; --endurance-ink:#D9DDE3; --s-run:#4C8DFF; --s-strength:#FFB000; --s-walk:#D9DDE3; --s-cycle:#D9B35A; --s-other:#7A7A7A; --ink-blue:#4C8DFF; --ink-violet:#9AA3B2; --ink-green:#4C8DFF; --ink-slate:#B5B5B5; --good:#4C8DFF; --good-bg:#0F1A2E; --warn:#FFE08A; --warn-bg:#2A230C; --bad:#FF6F5C; --bad-bg:#2E1512; --neutral-bg:#181818; --bar-empty:rgba(241,243,246,0.08); --shadow:none;
-}
-:root[data-palette="inkblue"]{
-  --bg:#F4F5F7; --panel:#FFFFFF; --raised:#EEF0F3; --border:#E1E4E9; --text:#15171C; --muted:#555B66; --faint:#8A909B; --strengthc:#1A1C22; --endurance:#9AA1AD; --speed:#2563EB; --endurance-ink:#6B7280; --s-run:#2563EB; --s-strength:#1A1C22; --s-walk:#9AA1AD; --s-cycle:#B08A2E; --s-other:#8A909B; --ink-blue:#2563EB; --ink-violet:#6B7280; --ink-green:#2563EB; --ink-slate:#555B66; --good:#2563EB; --good-bg:#E3EBFD; --warn:#A86E00; --warn-bg:#FAEFD8; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#EEF0F3; --bar-empty:rgba(21,23,28,0.07); --shadow:0 1px 0 rgba(21,23,28,0.03); --radius:20px; --radius-sm:14px;
-}
-:root[data-palette="inkblue"][data-theme="dark"]{
-  --bg:#0D0F12; --panel:#16181D; --raised:#1F2228; --border:#2A2E36; --text:#F1F3F6; --muted:#B4BAC4; --faint:#7D8490; --strengthc:#F1F3F6; --endurance:#7D8490; --speed:#60A5FA; --endurance-ink:#9AA1AD; --s-run:#60A5FA; --s-strength:#F1F3F6; --s-walk:#7D8490; --s-cycle:#D9B35A; --s-other:#7D8490; --ink-blue:#60A5FA; --ink-violet:#9AA1AD; --ink-green:#60A5FA; --ink-slate:#B4BAC4; --good:#60A5FA; --good-bg:#12203A; --warn:#FBBF24; --warn-bg:#2B210C; --bad:#FF7A5C; --bad-bg:#2E1512; --neutral-bg:#1F2228; --bar-empty:rgba(241,243,246,0.08); --shadow:none;
 }
 body{ font-size:15px; }
 header{ padding:28px 0 4px; }

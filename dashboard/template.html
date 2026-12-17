@@ -298,8 +298,8 @@ section.first{ margin-top:8px; }
 .exl-head .track.thin.met > i{ background:var(--good); }
 .exl-count{ font-size:13px; color:var(--muted); white-space:nowrap; }
 .exl{ list-style:none; margin:0; padding:0; }
-.exl li{ border-top:1px solid var(--border); }
-.exl li:first-child{ border-top:none; }
+.exl > li{ border-top:1px solid var(--border); }
+.exl > li:first-child{ border-top:none; }
 .ex-row{ display:flex; gap:12px; align-items:flex-start; width:100%; padding:12px 2px; background:none; border:none; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .ex-box{ flex:none; width:26px; height:26px; border-radius:8px; border:2px solid var(--faint); display:grid; place-items:center; margin-top:1px; transition:background .15s, border-color .15s; }
 .ex-box svg{ width:16px; height:16px; fill:none; stroke:var(--panel); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
@@ -312,6 +312,27 @@ section.first{ margin-top:8px; }
 .ex-row[aria-checked="true"] .ex-meta, .ex-row[aria-checked="true"] .ex-why{ opacity:.6; }
 .ex-row:focus-visible{ outline:2px solid var(--speed); outline-offset:2px; border-radius:10px; }
 #exl + *{ margin-top:14px; }
+.ex-line{ display:flex; align-items:center; gap:8px; }
+.ex-line .ex-row{ flex:1; min-width:0; }
+.ex-pic{ flex:none; width:64px; padding:4px 4px 3px; border:1px solid var(--border); border-radius:12px; background:var(--raised); color:var(--text); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; font:inherit; }
+.ex-pic .ex-art{ width:52px; height:52px; display:block; }
+.ex-pic-l{ font-size:10px; font-weight:600; color:var(--muted); letter-spacing:.02em; }
+.ex-pic[aria-expanded="true"]{ border-color:var(--strengthc); }
+.ex-art{ --ink:#15171C; --paper:#FFFFFF; background:var(--paper); border-radius:10px; display:block; }
+[data-theme="dark"] .ex-art{ --paper:#ECEEF1; }
+.ex-art .x-gear{ fill:var(--ink); }
+.ex-art .x-prop{ fill:var(--paper); stroke:var(--ink); stroke-width:1.6; } .ex-art .x-prop-line{ stroke:var(--ink); stroke-width:1.6; } .ex-art .x-floor{ stroke:var(--ink); stroke-width:1.2; }
+.ex-art .p-gap{ fill:var(--paper); stroke:var(--paper); stroke-width:2.2; stroke-linejoin:round; } .ex-art .p-ink{ fill:var(--ink); }
+.ex-art .x-arrow{ fill:none; stroke:var(--ink); stroke-width:1.2; stroke-linecap:round; } .ex-art .x-arrowhead{ fill:var(--ink); }
+.ex-art .x-num{ fill:var(--ink); } .ex-art .x-numt{ fill:var(--paper); font:700 7px system-ui, sans-serif; } .ex-art .x-div{ stroke:var(--ink); opacity:.15; stroke-width:.6; }
+.ex-how{ margin:0 0 12px 38px; padding:12px; border-radius:var(--radius-sm); background:var(--raised); }
+.ex-how .ex-art{ width:100%; max-width:420px; height:auto; aspect-ratio:2/1; }
+.ex-how ol{ margin:10px 0 0; padding-left:18px; font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:6px; }
+.ex-how .ex-legend span{ white-space:nowrap; }
+.ex-how .ex-legend{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; font-size:11px; color:var(--muted); }
+.exl > li.open{ border-top-color:var(--border); }
+.ex-row[aria-checked="true"] + .ex-pic{ opacity:.55; }
+@media (max-width:420px){ .ex-how{ margin-left:0; } }
 .exl-foot{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; min-height:20px; }
 .exl-done{ margin-top:12px; padding:12px 14px; border-radius:var(--radius-sm); background:var(--good-bg); display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
 .exl-done b{ color:var(--good); }
@@ -1664,9 +1685,170 @@ const ExChecks = (() => {
   return { get, toggle, flush };
 })();
 const ICON_TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+// ---- rig: proportioned skeleton posed with 2-bone IK. Units: 100x100 panel, floor y=92.
+const RIG = { torso:26, neck:3.5, headR:5.2, upper:14, fore:12.5, thigh:20, shin:19.5, foot:8.5, heel:2.2 };
+const V = { add:(a,b)=>[a[0]+b[0],a[1]+b[1]], sub:(a,b)=>[a[0]-b[0],a[1]-b[1]], mul:(a,s)=>[a[0]*s,a[1]*s],
+  len:a=>Math.hypot(a[0],a[1]), unit:a=>{const l=Math.hypot(a[0],a[1])||1;return [a[0]/l,a[1]/l];},
+  dir:deg=>[Math.cos(deg*Math.PI/180),Math.sin(deg*Math.PI/180)], rot:(a,r)=>[a[0]*Math.cos(r)-a[1]*Math.sin(r),a[0]*Math.sin(r)+a[1]*Math.cos(r)],
+  lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t] };
+// two-bone IK: root R, target T, lengths a,b; bend = +1/-1 picks the side of the middle joint
+function ik(R, T, a, b, bend){
+  let d = V.sub(T, R), dist = V.len(d); const u = V.unit(d);
+  if(dist > a + b - .01){ dist = a + b - .01; T = V.add(R, V.mul(u, dist)); }
+  if(dist < Math.abs(a - b) + .01) dist = Math.abs(a - b) + .01;
+  const al = Math.acos(Math.max(-1, Math.min(1, (a*a + dist*dist - b*b) / (2*a*dist))));
+  const M = V.add(R, V.mul(V.rot(u, -bend * al), a));
+  return [M, V.add(M, V.mul(V.unit(V.sub(T, M)), b))];
+}
+// pose spec: hip [x,y], t torso angle (deg, hip->neck), hd head angle, L [[ax,ay,footDeg,kneeBend] far, near], A [[hx,hy,elbowBend] far, near] or 'hang'
+function solve(p, sc = 1){
+  const S = a => [50 + (a[0]-50)*sc, 92 + (a[1]-92)*sc];
+  const H = p.hip, tu = V.dir(p.t), N = V.add(H, V.mul(tu, RIG.torso));
+  const front = [-tu[1], tu[0]];                   // chest side: torso direction turned 90 degrees
+  const Sh = V.add(N, V.mul(tu, -2.6));            // shoulder joint just below the neck
+  const hu = V.dir(p.hd ?? p.t), Hc = V.add(N, V.mul(hu, RIG.neck + RIG.headR));
+  const legs = p.L.map(l => { const [K, A] = ik(H, [l[0], l[1]], RIG.thigh, RIG.shin, l[3] ?? 1); const fd = V.dir(l[2]);
+    return { H, K, A, heel: V.sub(A, V.mul(fd, RIG.heel)), toe: V.add(A, V.mul(fd, RIG.foot)), fd }; });
+  const arms = p.A.map(a => { const T = a === 'hang' ? V.add(Sh, [0.5, 26]) : [a[0], a[1]]; const [E, W] = ik(Sh, T, RIG.upper, RIG.fore, a === 'hang' ? 1 : (a[2] ?? 1));
+    return { S: Sh, E, W, hd: V.unit(V.sub(W, E)) }; });
+  const f = { H, N, Sh, Hc, tu, hu, front, legs, arms };
+  if(sc !== 1){ const m = o => { for(const k in o){ const v = o[k]; if(Array.isArray(v) && typeof v[0] === 'number' && k !== 'tu' && k !== 'hu' && k !== 'front' && k !== 'fd' && k !== 'hd') o[k] = S(v); } };
+    m(f); f.legs.forEach(m); f.arms.forEach(m); f.sc = sc; }
+  return f;
+}
+// All poses drawn facing right (front of body toward +x) unless lying on the back (front up).
+// L: [ankleX, ankleY, footAngle, kneeBend], far leg first. Foot angle 0 = toes forward/flat, 90 = toes down.
+// A: [handX, handY, elbowBend] or 'hang', far arm first. g: dumbbells [x, y, angleDeg]. p: props.
+const EX_ART = {
+squat:{ c:["Hold one dumbbell against your chest.", "Sit down between your heels, chest up.", "Drive up through your whole foot."], m:['thigh','glute'], f:[
+  { a:[[80,30,86,48,80,66]], hip:[50,51], t:-88, L:[[48,89,0,1],[52,89,0,1]], A:[[55,35,-1],[56,35,-1]], g:90 },
+  { hip:[37,69], t:-60, hd:-75, L:[[48,89,0,1],[52,89,0,1]], A:[[57,47,-1],[58,47,-1]], g:90 } ],
+  gl:[null,[[60,58,60,92]]], arc:[null,{j:'knee',leg:1}] },
+rdl:{ c:["Soft knees, push your hips straight back.", "Keep the weights close to your legs and your back flat.", "Stop at a hamstring stretch, then stand tall."], m:['ham','glute'], f:[
+  { a:[[72,24,86,36,84,58]], hip:[50,51], t:-90, L:[[48,89,0,1],[52,89,0,1]], A:['hang','hang'], g:0 },
+  { hip:[38,52], t:-17, hd:-12, L:[[48,89,0,1],[52,89,0,1]], A:[[61,71,-1],[63,71,-1]], g:0 } ],
+  gl:[null,[[36,47,76,35]]], arc:[null,{j:'hip',leg:1}] },
+bench:{ c:["Feet flat, shoulder blades pinned to the bench.", "Lower to chest level, elbows about 45° from your sides.", "Press up until your arms are straight."], m:['chest','tri'], p:[['bench',14,74,52,18]], f:[
+  { a:[[54,58,58,46,54,32]], hip:[60,69.5], t:180, hd:183, L:[[73,89,0,1],[77,89,0,1]], A:[[45,62,-1],[47,62,-1]], g:0 },
+  { hip:[60,69.5], t:180, hd:183, L:[[73,89,0,1],[77,89,0,1]], A:[[36,43,1],[38,43,1]], g:0 } ],
+  gl:[null,[[37,36,37,70]]] },
+ohp:{ sc:.8, c:["Brace your core and squeeze your glutes.", "Press from shoulders to overhead, biceps by your ears.", "Don't lean back."], m:['shoulder','tri'], f:[
+  { a:[[78,40,82,26,78,12]], hip:[50,51], t:-90, L:[[47,89,0,1],[53,89,0,1]], A:[[56,24,-1],[57,24,-1]], g:0 },
+  { hip:[50,51], t:-90, L:[[47,89,0,1],[53,89,0,1]], A:[[50,-2,-1],[51,-2,-1]], g:0 } ],
+  gl:[null,[[51,-8,51,92]]] },
+row:{ c:["One knee and one hand on the bench, back flat.", "Pull the dumbbell up to your hip.", "Lower slowly to a full stretch."], m:['lat','bicep'], p:[['bench',16,73.5,68,18.5]], f:[
+  { a:[[88,74,90,60,82,48]], hip:[40,50], t:-8, hd:-2, L:[[21,71,172,1],[31,89,0,1]], A:[[64,73,1],[67,73,1]], g:0 },
+  { hip:[40,50], t:-8, hd:-2, L:[[21,71,172,1],[31,89,0,1]], A:[[64,73,1],[53,55,-1]], g:0 } ],
+  gl:[[[34,52,72,46]],[[34,52,72,46]]] },
+stepup:{ c:["Put your whole foot on the box or bench.", "Push through the top heel to stand up.", "Step down slowly. Do all reps on one leg, then switch."], m:['quad','glute'], sc:.86, p:[['box',58,70,28,22]], f:[
+  { a:[[26,72,24,52,34,38]], hip:[45,52], t:-84, L:[[38,89,0,1],[66,67,0,1]], A:['hang','hang'], g:0 },
+  { hip:[67,27.5], t:-90, L:[[66,67,0,1],[70,67,0,1]], A:['hang','hang'], g:0 } ],
+  gl:[[[66,48,66,67]],null], arc:[{j:'knee',leg:1},null] },
+hipthrust:{ c:["Upper back on the bench edge, feet flat.", "Drive your hips up until knees, hips and shoulders line up.", "Squeeze your glutes at the top, chin tucked."], m:['glute','ham'], p:[['bench',4,75,20,17]], f:[
+  { a:[[34,90,32,80,38,72]], hip:[44,82], t:208, hd:205, L:[[66,89,0,1],[70,89,0,1]], A:[[44,74,1],[46,74,1]], g:90 },
+  { hip:[48,68], t:176, hd:200, L:[[66,89,0,1],[68.5,89,0,1]], A:[[48,61,1],[50,61,1]], g:90 } ],
+  gl:[null,[[18,71,74,66]]], arc:[null,{j:'knee',leg:1}] },
+calf:{ c:["Ball of the foot on a step, heel hanging off.", "Rise as high as you can and pause.", "Lower slowly, about 3 seconds, below the step."], m:['calf'], p:[['step',58,85,22,7],['wall',81]], f:[
+  { a:[[30,82,26,70,30,58]], hip:[52,49.5], t:-90, L:[[40,70,135,1],[52,88,-22,1]], A:[[79,34,-1],[79,37,-1]] },
+  { hip:[56,41.6], t:-90, L:[[44,62,135,1],[56,80,35,1]], A:[[79,27,-1],[79,30,-1]] } ],
+  gl:[null,[[56,4,56,86]]] },
+pushup:{ c:["Hands under shoulders, body in one straight line.", "Lower your chest to about a fist off the floor.", "Side plank: elbow under shoulder, hips high."], m:['chest','tri'], f:[
+  { a:[[92,58,96,68,92,80]], hip:[50.5,70.6], t:-22.5, L:[[13,83.5,95,1],[15,84,95,1]], A:[[71,89,-1],[73,89,-1]] },
+  { hip:[53,82.6], t:-7.6, L:[[13,84,98,1],[15,84.5,98,1]], A:[[71,89,-1],[73,89,-1]] } ],
+  gl:[[[8,87,82,57]],[[8,89,84,77]]] },
+deadbug:{ c:["Lie on your back, lower back pressed to the floor.", "Slowly reach one arm back and the opposite leg out.", "Return and switch sides. Or hold a plank instead."], m:['abs'], f:[
+  { a:[[22,56,8,60,5,74]], hip:[58,86.5], t:180, hd:180, L:[[77,66,-30,1],[79,67,-30,1]], A:[[34,60.5,1],[36,60.5,1]] },
+  { hip:[56,86.5], t:180, hd:180, L:[[95,82,-70,1],[77,67,-30,1]], A:[[32,60.5,1],[7,84,1]] } ],
+  gl:[null,[[26,92,62,92]]] },
+split:{ c:["Back foot on the bench, front foot well forward.", "Drop your back knee straight down.", "Push through the front heel. Keep the weight light."], m:['quad','glute'], p:[['bench',2,72,24,20]], f:[
+  { a:[[82,40,86,52,82,64]], hip:[47,51], t:-88, L:[[21,69,172,1],[60,89,0,1]], A:['hang','hang'], g:0 },
+  { hip:[45,66], t:-85, L:[[21,69,172,1],[59,89,0,1]], A:['hang','hang'], g:0 } ],
+  gl:[null,[[59,62,59,89]]], arc:[null,{j:'knee',leg:1}] }
+};
+function exArtKey(name){
+  const n = String(name).toLowerCase();
+  if(n.includes('split squat')) return 'split';
+  if(n.includes('squat')) return 'squat';
+  if(n.includes('romanian') || n.includes('deadlift')) return 'rdl';
+  if(n.includes('bench press')) return 'bench';
+  if(n.includes('overhead')) return 'ohp';
+  if(n.includes('row')) return 'row';
+  if(n.includes('step-up') || n.includes('step up')) return 'stepup';
+  if(n.includes('hip thrust') || n.includes('glute bridge')) return 'hipthrust';
+  if(n.includes('calf')) return 'calf';
+  if(n.includes('push-up') || n.includes('push up') || n.includes('pushup')) return 'pushup';
+  if(n.includes('dead bug') || n.includes('plank')) return 'deadbug';
+  return null;
+}
+// Draws an exercise as a solid pictogram figure: start (1) and finish (2) panels when big, the finish pose alone as a thumbnail.
+function exArtSvg(k, big){
+  const X = EX_ART[k]; if(!X) return '';
+  const sc = X.sc || 1, S = a => [50 + (a[0]-50)*sc, 92 + (a[1]-92)*sc];
+  const r1 = n => Math.round(n * 10) / 10, pt = a => `${r1(a[0])} ${r1(a[1])}`;
+  const { add, sub, mul, unit, lerp } = V;
+  const cap = (A, B, ra, rb) => { const d = sub(B, A), L = Math.hypot(d[0], d[1]) || 1, n = [-d[1]/L, d[0]/L];
+    return `M${pt(add(A, mul(n, ra)))}L${pt(add(B, mul(n, rb)))}A${rb} ${rb} 0 0 0 ${pt(sub(B, mul(n, rb)))}L${pt(sub(A, mul(n, ra)))}A${ra} ${ra} 0 0 0 ${pt(add(A, mul(n, ra)))}Z`; };
+  const circ = (c, r) => `M${pt([c[0]-r, c[1]])}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+  const z = sc;   // body widths scale with the figure
+
+  // trunk outline: chest/belly on the front, shoulder blades and glutes behind, narrow waist
+  function trunk(f, t0 = -.12){
+    const d = sub(f.N, f.H), u = unit(mul(d, -1)), fr = f.front, back = mul(fr, -1);
+    const T = [-.12, .08, .3, .55, .8, 1], wf = [6.6, 8.4, 8.2, 6.3, 6.2, 5.9].map(w => w*z), wb = [6.6, 7.8, 7.1, 5.6, 7.1, 6.7].map(w => w*z);
+    const w = (W, t) => { for(let i = 1; i < T.length; i++) if(t <= T[i]){ const q = (t - T[i-1]) / (T[i] - T[i-1]); return W[i-1] + (W[i]-W[i-1])*q; } return W[W.length-1]; };
+    const at = (t, side) => add(add(f.N, mul(u, t * RIG.torso * z)), mul(side > 0 ? fr : back, side > 0 ? w(wf, t) : w(wb, t)));
+    const ts = [t0, ...T.filter(t => t > t0 + .02)], F = ts.map(t => at(t, 1)), K = ts.map(t => at(t, -1)).reverse();
+    const sm = P => P.map((q, i) => i ? `Q${pt(P[i-1])} ${pt(lerp(P[i-1], q, .5))}` : '').join('') + `L${pt(P[P.length-1])}`;
+    const bot = add(f.H, mul(u, 5*z)), top = add(f.N, mul(u, -6*z));
+    const start = t0 <= -.12 ? top : F[0];
+    return `M${pt(start)}` + sm([start, ...F]) + `Q${pt(add(bot, mul(fr, 3.6*z)))} ${pt(bot)}Q${pt(add(bot, mul(back, 4.6*z)))} ${pt(K[0])}` + sm(K) + (t0 <= -.12 ? `Q${pt(top)} ${pt(top)}` : '') + 'Z';
+  }
+  // pictogram: solid figure, each limb one smooth piece, thin paper gaps between pieces, head floating above the shoulders
+  function drawPicto(f){
+    const piece = (L, cls = 'p-ink') => L.map(d => `<path d="${d[0] || d}" class="p-gap"/>`).join('') + L.map(d => `<path d="${d[0] || d}" class="${Array.isArray(d) ? d[1] : cls}"/>`).join('');
+    const arm = (a, base) => { const fist = add(a.W, mul(a.hd, 1.5*z));
+      return piece([[circ(a.S, 3.9*z), base], [cap(a.S, a.E, 3.4*z, 2.6*z), base], [cap(a.E, a.W, 2.6*z, 1.9*z), base], [circ(fist, 2.3*z), base]]); };
+    const leg = (l, base) => { const C = lerp(l.K, l.A, .3);
+      return piece([[cap(l.H, l.K, 5.3*z, 3.5*z), base], [cap(l.K, C, 3.3*z, 3.8*z), base], [cap(C, l.A, 3.8*z, 2.1*z), base], [cap(l.heel, l.toe, 2.5*z, 1.7*z), base], [cap(l.A, lerp(l.A, l.toe, .4), 2.5*z, 2.3*z), base]]); };
+    const hc = add(f.Hc, mul(f.hu, .9*z));
+    return arm(f.arms[0], 'p-ink') + leg(f.legs[0], 'p-ink') + piece([[trunk(f), 'p-ink']]) + leg(f.legs[1], 'p-ink') + piece([[circ(hc, 5.6*z), 'p-ink']]) + arm(f.arms[1], 'p-ink');
+  }
+  function gear(f, g){
+    if(g == null) return '';
+    const a = f.arms[1], c = add(a.W, mul(a.hd, 1.6*z)), rot = g;
+    return `<g transform="translate(${r1(c[0])} ${r1(c[1])}) rotate(${rot})" class="x-gear"><rect x="${-6*z}" y="${-1.2*z}" width="${12*z}" height="${2.4*z}"/><rect x="${-9.5*z}" y="${-4.2*z}" width="${4.6*z}" height="${8.4*z}" rx="${1.3*z}"/><rect x="${4.9*z}" y="${-4.2*z}" width="${4.6*z}" height="${8.4*z}" rx="${1.3*z}"/></g>`;
+  }
+  function props(){
+    let s = '';
+    (X.p || []).forEach(p => {
+      if(p[0] === 'wall') s += `<path d="M${p[1]} 4V92.6" class="x-prop-line"/>`;
+      else if(p[0] === 'bench'){ const [, x, y, w, h] = p; s += `<rect x="${x}" y="${y}" width="${w}" height="3.6" rx="1.2" class="x-prop"/><rect x="${x + 4}" y="${y + 3.6}" width="3" height="${92.6 - y - 3.6}" class="x-prop"/><rect x="${x + w - 7}" y="${y + 3.6}" width="3" height="${92.6 - y - 3.6}" class="x-prop"/>`; }
+      else { const [, x, y, w, h] = p; s += `<rect x="${x}" y="${y}" width="${w}" height="${92.6 - y}" rx="1" class="x-prop"/>`; }
+    });
+    return s;
+  }
+  function arrows(list){ return (list || []).map(a => { const [x1, y1, qx, qy, x2, y2] = a, P = S([x1, y1]), Q = S([qx, qy]), E = S([x2, y2]), d = unit(sub(E, Q)), n = [-d[1], d[0]];
+    return `<path d="M${pt(P)}Q${pt(Q)} ${pt(E)}" class="x-arrow"/><path d="M${pt(add(E, mul(d, 1.5)))}L${pt(add(sub(E, mul(d, 4)), mul(n, 2.8)))}L${pt(sub(sub(E, mul(d, 4)), mul(n, 2.8)))}Z" class="x-arrowhead"/>`; }).join(''); }
+  function panel(i, n, dx){
+    const p = X.f[i], f = solve(p, sc);
+    let s = `<g transform="translate(${dx} 0)">` + props() + `<path d="M2 92.6H98" class="x-floor"/>`;
+    s += drawPicto(f);
+    s += gear(f, p.g);
+    if(big){ s += arrows(p.a);
+      if(n) s += `<circle cx="8" cy="9" r="5.2" class="x-num"/><text x="8" y="11.3" text-anchor="middle" class="x-numt">${n}</text>`; }
+    return s + '</g>';
+  }
+  const two = big && X.f.length > 1;
+  let s = `<svg class="ex-art${two ? ' two' : ''}" viewBox="0 0 ${two ? 200 : 100} 100" aria-hidden="true">`;
+  s += two ? panel(0, 1, 0) + `<path d="M100 8V92" class="x-div"/>` + panel(1, 2, 100) : panel(X.f.length - 1, 0, 0);
+  return s + '</svg>';
+}
+const exOpen = new Set();
 function exerciseList(p, iso, st){
   const ex = p.exercises || []; const on = new Set(ExChecks.get(iso, p.cat)); const n = ex.filter((_, i) => on.has(i)).length;
-  const rows = ex.map((e, i) => `<li><button class="ex-row" role="checkbox" aria-checked="${on.has(i)}" data-ex="${iso}|${p.cat}|${i}"><span class="ex-box">${ICON_TICK}</span><span style="flex:1;min-width:0"><div class="ex-name">${esc(e[0])}</div><div class="ex-meta num">${esc(e[1])}${e[2] ? ` · rest ${esc(e[2])}` : ''}</div>${e[3] ? `<div class="ex-why">${esc(e[3])}</div>` : ''}</span></button></li>`).join('');
+  const rows = ex.map((e, i) => { const k = exArtKey(e[0]); const open = exOpen.has(`${iso}|${i}`);
+    return `<li class="${open ? 'open' : ''}"><div class="ex-line"><button class="ex-row" role="checkbox" aria-checked="${on.has(i)}" data-ex="${iso}|${p.cat}|${i}"><span class="ex-box">${ICON_TICK}</span><span style="flex:1;min-width:0"><div class="ex-name">${esc(e[0])}</div><div class="ex-meta num">${esc(e[1])}${e[2] ? ` · rest ${esc(e[2])}` : ''}</div>${e[3] ? `<div class="ex-why">${esc(e[3])}</div>` : ''}</span></button>${k ? `<button class="ex-pic" data-exhow="${iso}|${i}" aria-expanded="${open}" aria-label="How to do ${esc(e[0])}">${exArtSvg(k)}<span class="ex-pic-l">${open ? 'Hide' : 'How to'}</span></button>` : ''}</div>
+    ${k && open ? `<div class="ex-how">${exArtSvg(k, true)}<div class="ex-legend"><span><b>1</b> Start</span><span><b>2</b> Finish</span></div><ol>${EX_ART[k].c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}</li>`; }).join('');
   const all = n === ex.length;
   const doneBox = all && st !== 'done' && p.cat !== 'run' ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Didn't record it on your watch?</span><button class="btn" data-manual="${iso}|${p.cat}|${esc(p.title)}">${ICON.check} Mark workout done</button></div>`
     : all ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Nice work.</span></div>` : '';
@@ -2088,6 +2270,7 @@ document.addEventListener('click', e => {
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const mv = e.target.closest('[data-moveto]'); if(mv){ const [from, i, to] = mv.dataset.moveto.split('|'); $('#session-dlg').close(); return Mover.move(from, +i, to); }
+  const exh = e.target.closest('[data-exhow]'); if(exh){ const k = exh.dataset.exhow; exOpen.has(k) ? exOpen.delete(k) : exOpen.add(k); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const exb = e.target.closest('[data-ex]'); if(exb){ const [iso, cat, i] = exb.dataset.ex.split('|'); ExChecks.toggle(iso, cat, +i); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); if(findCard(iso)){ showSession(iso, +i); $('#session-dlg').showModal(); } return; }
   const ci = e.target.closest('[data-ci]'); if(ci){ const [ws, id, sc] = ci.dataset.ci.split('|'); return setCheckin(ws, id, sc, ci); }

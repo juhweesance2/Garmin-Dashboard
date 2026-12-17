@@ -633,7 +633,8 @@ def build_today(ctx):
         return {"key": key, "label": label, "unit": unit, "value": v, "goal": goal,
                 "pct": rnd(v / goal, 3) if (v is not None and goal) else None,
                 "avg7": rnd(avg, 1), "yesterday": transform(yday.get(key)) if yday.get(key) is not None else None,
-                "spark": [{"date": r["date"], "v": transform(r.get(key)) if r.get(key) is not None else None} for r in last7]}
+                "spark": [{"date": r["date"], "v": transform(r.get(key)) if r.get(key) is not None else None,
+                           "goal": r.get(goal_key) if goal_key else None} for r in last7]}
 
     # intensity minutes: Garmin's goal is weekly (vigorous counts double), so show week-to-date
     ws = week_start(t)
@@ -644,9 +645,14 @@ def build_today(ctx):
                "pct": rnd(im_week / im_goal, 3) if im_week is not None else None, "avg7": None,
                "today": (rec.get("modMin") or 0) + 2 * (rec.get("vigMin") or 0) if rec else None,
                "spark": [{"date": r["date"], "v": ((r.get("modMin") or 0) + 2 * (r.get("vigMin") or 0)) if r.get("modMin") is not None else None} for r in last7]}
+    # Mon..Sun of this week, split moderate / vigorous (vigorous counts double toward the goal)
+    im_tile["week"] = [{"date": d.isoformat(), "future": d > t,
+                        "mod": (ctx.day(d) or {}).get("modMin"), "vig": (ctx.day(d) or {}).get("vigMin")}
+                       for d in daterange(ws, ws + timedelta(days=6))]
 
     tiles = [tile("steps", "Steps", "steps", "stepGoal"), im_tile,
-             tile("activeKcal", "Active calories", "kcal"), tile("floors", "Floors climbed", "floors", "floorsGoal")]
+             tile("activeKcal", "Active calories", "kcal"), tile("floors", "Floors climbed", "floors", "floorsGoal"),
+             tile("distanceM", "Distance", "mi", transform=lambda v: round(v / 1609.344, 2))]
 
     # recovery: today's sleep may be missing (watch off / not synced) -> fall back with a flag
     sleep = rec.get("sleep")

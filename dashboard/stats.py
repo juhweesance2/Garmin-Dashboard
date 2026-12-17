@@ -820,6 +820,12 @@ def build_progress(ctx, goals_cfg):
         m = [x for x in ctx.manual_sessions if x["date"] == d.isoformat()]
         heat.append({"date": d.isoformat(), "min": round(sum((x.get("durationSec") or 0) for x in a) / 60), "n": len(a) + len(m),
                      "cats": sorted({x["cat"] for x in a} | {x["cat"] for x in m}), "future": d > t})
+        # other daily habits, for the optional layers on the Consistency calendar
+        rec = ctx.day(d) or {}
+        sl = rec.get("sleep") or {}
+        food = ((ctx.nut or {}).get("days") or {}).get(d.isoformat()) or {}
+        heat[-1].update({"steps": rec.get("steps"), "stepGoal": rec.get("stepGoal"),
+                         "protein": food.get("protein"), "sleepH": rnd(sl["totalSec"] / 3600, 1) if sl.get("totalSec") else None})
     week_hits = []
     for i in range(1, 27):
         w = ws - timedelta(days=7 * i)

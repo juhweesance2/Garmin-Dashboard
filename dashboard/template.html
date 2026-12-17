@@ -456,8 +456,8 @@ section.first{ margin-top:8px; }
 /* Consistency card palette "Sky & Brass": three hues (blue, brass, slate) in two tones, checked for deuteranopia.
    Workout fills use the mid tones; the habit rings use the same hues in the opposite tone (deep on light, pale on dark),
    so a ring never matches a fill. Run = blue, strength = brass, walk = slate; steps = brass, protein = neutral, sleep = blue. */
-.hv-card{ --s-run:#4A7BEA; --s-strength:#E2A73E; --s-walk:#A3ABB9; --ring-s:#8A5A00; --ring-p:#2B2B2B; --ring-z:#1F3FB8; }
-[data-theme="dark"] .hv-card{ --s-run:#3D6BFF; --s-strength:#E8A33A; --s-walk:#6F7A8C; --ring-s:#FFE08A; --ring-p:#F4F1EA; --ring-z:#9DBEFF; }
+.hv-card{ --s-run:#4A7BEA; --s-strength:#E2A73E; --s-walk:#A3ABB9; --ring-s:#C98A12; --ring-p:#0F766E; --ring-z:#2F55D4; }
+[data-theme="dark"] .hv-card{ --s-run:#3D6BFF; --s-strength:#E8A33A; --s-walk:#6F7A8C; --ring-s:#FFD56B; --ring-p:#5EEAD4; --ring-z:#8DB0FF; }
 .hv-card .hv-days i.c-str, .hv-card .hv-days i.c-walk{ color:#15171C; }
 [data-theme="dark"] .hv-card .hv-days i.c-walk{ color:#fff; }
 svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ stroke:var(--ring-z); }
@@ -466,6 +466,15 @@ svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ strok
 .ex-activity .hv-days i.now{ box-shadow:none; } .ex-activity .hv-days i.now .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--text); }
 .ex-activity .hv-days i.sel .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--muted); }
 .hv-akey{ display:flex; gap:12px; align-items:center; justify-content:center; margin:8px 0 10px; } .hv-akey svg{ width:58px; height:58px; transform:rotate(-90deg); flex:none; } .hv-akey b{ color:var(--text); font-weight:650; }
+.ex-arcs .hv-days{ gap:5px; margin-bottom:5px; }
+.ex-arcs .hv-days i{ position:relative; background:none !important; border-radius:50%; padding:0; }
+.ex-arcs .hv-days i.f{ box-shadow:none; } .ex-arcs .hv-days i.f .core{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--border); }
+.ex-arcs .hv-days i svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+.ex-arcs svg .tr, .hv-akey svg .tr{ stroke-linecap:round; }
+.ex-arcs .hv-days svg .tr, .ex-arcs .hv-days svg .ar{ stroke-width:2.8; }
+.ex-arcs .core{ position:absolute; inset:15%; border-radius:50%; background:var(--bar-empty); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:650; }
+.ex-arcs .hv-days i.now{ box-shadow:none; } .ex-arcs .hv-days i.now .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--text); }
+.ex-arcs .hv-days i.sel .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--muted); }
 .hv-info{ min-height:34px; margin-top:8px; white-space:pre-line; text-align:center; }
 .hv-legend{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px 16px; padding-top:14px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); align-items:center; }
 .hv-legend span{ display:inline-flex; align-items:center; gap:6px; }
@@ -2297,6 +2306,13 @@ function renderProgress(){
       if(CONS_EXTRA === 'layers') st = `--wb:${bg || 'var(--bar-empty)'};` + (x ? `--sb:${layerBg(x.s)};--pb:${layerBg(x.p)};--zb:${layerBg(x.z)};` : '');
       if(CONS_EXTRA === 'rings' && x) st += `--r1:${ringC(x.s)};--r2:${ringC(x.p)};--r3:${ringC(x.z)};`;
       if(CONS_EXTRA === 'dots' && x) hx = `<span class="hx">${['s', 'p', 'z'].map(k => `<b class="${!x[k] ? 'no' : x[k].hit ? 'on' : ''}"></b>`).join('')}</span>`;
+      if(CONS_EXTRA === 'arcs'){
+        // one ring split into three arcs (steps, protein, sleep), each filling toward its goal
+        const r = 20.6, C = 2 * Math.PI * r, seg = C * 108 / 360;
+        const arc = (k, i) => { const off = -(C * (i * 120 + 6) / 360), f = x && x[k] ? (x[k].hit ? 1 : x[k].r) : 0;
+          return `<circle class="tr" cx="22" cy="22" r="${r}" stroke-dasharray="${seg.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>${f > 0.02 ? `<circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(seg * f).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>` : ''}`; };
+        const core = `<span class="core" style="${bg ? `background:${bg}` : ''}">${dt(h.date).getDate()}</span>`;
+        return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}" tabindex="0" data-hv="${esc(tt)}" data-tip="${esc(tt)}">${h.future ? '' : `<svg viewBox="0 0 44 44" aria-hidden="true">${['s', 'p', 'z'].map(arc).join('')}</svg>`}${core}</i>`; }
       if(CONS_EXTRA === 'activity'){
         const R = [21, 17.4, 13.8], arc = (k, i) => { const r = R[i], c = 2 * Math.PI * r, f = x && x[k] ? (x[k].hit ? 1 : x[k].r) : 0;
           return `<circle class="tr" cx="22" cy="22" r="${r}"/>${f > 0 ? `<circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/>` : ''}`; };
@@ -2333,6 +2349,9 @@ function renderProgress(){
     const cnt = k => { const xs = last.filter(x => x && x[k]); return xs.length ? `${xs.filter(x => x[k].hit).length}/${xs.length}` : '—'; };
     const chips = CONS_EXTRA === 'layers' ? `<div class="hv-layers" role="tablist">${[['w', 'Workouts', ''], ['s', 'Steps', cnt('s')], ['p', 'Protein', cnt('p')], ['z', 'Sleep', cnt('z')]].map(([k, l, c], i) => `<button data-layer="${k}" aria-pressed="${i === 0}">${l}${c ? ` <small>${c}</small>` : ''}</button>`).join('')}</div><div class="tiny muted hv-lnote" id="hv-lnote">Tap a layer. Numbers are goal days in the last 4 weeks.</div>` : '';
     const key = CONS_EXTRA === 'dots' ? `<div class="tiny muted hv-lnote">Dots under each date, left to right: <b>steps goal</b>, <b>protein target</b>, <b>7 h+ sleep</b>. Solid = hit, faint = missed, none = no data.</div>`
+      : CONS_EXTRA === 'arcs' ? (() => { const r = 20.6, C = 2 * Math.PI * r, seg = C * 108 / 360, fr = [0.8, 0.55, 1];
+          const a = [0, 1, 2].map(i => { const off = -(C * (i * 120 + 6) / 360); return `<circle class="tr" cx="22" cy="22" r="${r}" stroke-dasharray="${seg.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/><circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(seg * fr[i]).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>`; }).join('');
+          return `<div class="hv-akey"><svg viewBox="0 0 44 44" aria-hidden="true">${a}</svg><div class="tiny muted"><b>Center</b>: workout, as before<br><i style="background:var(--ring-s)"></i><b>Top right</b>: steps toward your goal<br><i style="background:var(--ring-p)"></i><b>Bottom</b>: protein toward ${PTGT || 150} g<br><i style="background:var(--ring-z)"></i><b>Top left</b>: sleep toward 7 h<br>Each arc fills as you get closer. Full = goal hit.</div></div>`; })()
       : CONS_EXTRA === 'activity' ? `<div class="hv-akey"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="21"/><circle class="ar a0" cx="22" cy="22" r="21" stroke-dasharray="132 132"/><circle class="tr" cx="22" cy="22" r="17.4"/><circle class="ar a1" cx="22" cy="22" r="17.4" stroke-dasharray="72 109.3"/><circle class="tr" cx="22" cy="22" r="13.8"/><circle class="ar a2" cx="22" cy="22" r="13.8" stroke-dasharray="44 86.7"/></svg><div class="tiny muted"><b>Center</b>: workout, as before<br><i style="background:var(--ring-s)"></i><b>Outer</b>: steps toward your goal<br><i style="background:var(--ring-p)"></i><b>Middle</b>: protein toward ${PTGT || 150} g<br><i style="background:var(--ring-z)"></i><b>Inner</b>: sleep toward 7 h<br>A full ring means the goal was hit.</div></div>`
       : CONS_EXTRA === 'rings' ? `<div class="tiny muted hv-lnote">Ring around each date, clockwise from the top: <b>steps goal</b>, <b>protein target</b>, <b>7 h+ sleep</b>. Dark arc = hit, light arc = missed.</div>` : '';
     heat = `${chips}<div class="hv-cal${CONS_DOTS ? ' dots' : ''} ex-${CONS_EXTRA} L-w"><div class="hv-row hv-dow"><span class="hv-mon"></span><div class="hv-days">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div></div><div class="hv-scroll">${heatRows}</div></div>${key}`;

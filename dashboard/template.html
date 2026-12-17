@@ -1707,64 +1707,56 @@ function solve(p, sc = 1){
   const front = [-tu[1], tu[0]];                   // chest side: torso direction turned 90 degrees
   const Sh = V.add(N, V.mul(tu, -2.6));            // shoulder joint just below the neck
   const hu = V.dir(p.hd ?? p.t), Hc = V.add(N, V.mul(hu, RIG.neck + RIG.headR));
-  const legs = p.L.map(l => { const [K, A] = ik(H, [l[0], l[1]], RIG.thigh, RIG.shin, l[3] ?? 1); const fd = V.dir(l[2]);
-    return { H, K, A, heel: V.sub(A, V.mul(fd, RIG.heel)), toe: V.add(A, V.mul(fd, RIG.foot)), fd }; });
-  const arms = p.A.map(a => { const T = a === 'hang' ? V.add(Sh, [0.5, 26]) : [a[0], a[1]]; const [E, W] = ik(Sh, T, RIG.upper, RIG.fore, a === 'hang' ? 1 : (a[2] ?? 1));
+  const fv = p.front, hipOf = i => fv ? V.add(H, [i ? 3.6 : -3.6, 0]) : H, shOf = i => fv ? V.add(N, [i ? 7.4 : -7.4, 2.2]) : Sh;
+  const legs = p.L.map((l, li) => { const H = hipOf(li); const [K, A] = ik(H, [l[0], l[1]], RIG.thigh, RIG.shin, l[3] ?? 1); const fd = V.dir(l[2]);
+    return { H, K, A, heel: V.sub(A, V.mul(fd, RIG.heel * (fv ? .4 : 1))), toe: V.add(A, V.mul(fd, RIG.foot * (fv ? .45 : 1))), fd }; });
+  const arms = p.A.map((a, ai) => { const Sh = shOf(ai); const T = a === 'hang' ? V.add(Sh, [0.5, 26]) : [a[0], a[1]]; const [E, W] = ik(Sh, T, RIG.upper * (a === 'hang' ? 1 : a[3] ?? 1), RIG.fore * (a === 'hang' ? 1 : a[4] ?? 1), a === 'hang' ? 1 : (a[2] ?? 1));
     return { S: Sh, E, W, hd: V.unit(V.sub(W, E)) }; });
-  const f = { H, N, Sh, Hc, tu, hu, front, legs, arms };
+  const f = { H, N, Sh, Hc, tu, hu, front, legs, arms, fv };
   if(sc !== 1){ const m = o => { for(const k in o){ const v = o[k]; if(Array.isArray(v) && typeof v[0] === 'number' && k !== 'tu' && k !== 'hu' && k !== 'front' && k !== 'fd' && k !== 'hd') o[k] = S(v); } };
     m(f); f.legs.forEach(m); f.arms.forEach(m); f.sc = sc; }
   return f;
 }
 // All poses drawn facing right (front of body toward +x) unless lying on the back (front up).
 // L: [ankleX, ankleY, footAngle, kneeBend], far leg first. Foot angle 0 = toes forward/flat, 90 = toes down.
-// A: [handX, handY, elbowBend] or 'hang', far arm first. g: dumbbells [x, y, angleDeg]. p: props.
+// A: [handX, handY, elbowBend, upperArmScale, forearmScale] or 'hang', far arm first (a scale below 1 foreshortens a limb that points at the viewer).
+// g: dumbbell angle in the near hand ('end' = seen end-on), both: dumbbells in both hands, front: drawn from the front. p: props, a: arrows, c: form cues.
 const EX_ART = {
-squat:{ c:["Hold one dumbbell against your chest.", "Sit down between your heels, chest up.", "Drive up through your whole foot."], m:['thigh','glute'], f:[
-  { a:[[80,30,86,48,80,66]], hip:[50,51], t:-88, L:[[48,89,0,1],[52,89,0,1]], A:[[55,35,-1],[56,35,-1]], g:90 },
-  { hip:[37,69], t:-60, hd:-75, L:[[48,89,0,1],[52,89,0,1]], A:[[57,47,-1],[58,47,-1]], g:90 } ],
-  gl:[null,[[60,58,60,92]]], arc:[null,{j:'knee',leg:1}] },
-rdl:{ c:["Soft knees, push your hips straight back.", "Keep the weights close to your legs and your back flat.", "Stop at a hamstring stretch, then stand tall."], m:['ham','glute'], f:[
+squat:{ c:["Hold one dumbbell against your chest.", "Sit down between your heels, chest up.", "Drive up through your whole foot."], f:[
+  { a:[[80,30,86,48,80,66]], hip:[48,50], t:-90, hd:-90, L:[[46,89,0,1],[50,89,0,1]], A:[[57,34,-1,.8],[58,34,-1,.8]], g:90 },
+  { hip:[38.5,70.5], t:-56, hd:-80, L:[[46,89,0,1],[50,89,0,1]], A:[[60,59,-1,.8],[61,59,-1,.8]], g:90 } ] },
+rdl:{ c:["Soft knees, push your hips straight back.", "Keep the weights close to your legs and your back flat.", "Stop at a hamstring stretch, then stand tall."], f:[
   { a:[[72,24,86,36,84,58]], hip:[50,51], t:-90, L:[[48,89,0,1],[52,89,0,1]], A:['hang','hang'], g:0 },
-  { hip:[38,52], t:-17, hd:-12, L:[[48,89,0,1],[52,89,0,1]], A:[[61,71,-1],[63,71,-1]], g:0 } ],
-  gl:[null,[[36,47,76,35]]], arc:[null,{j:'hip',leg:1}] },
-bench:{ c:["Feet flat, shoulder blades pinned to the bench.", "Lower to chest level, elbows about 45° from your sides.", "Press up until your arms are straight."], m:['chest','tri'], p:[['bench',14,74,52,18]], f:[
-  { a:[[54,58,58,46,54,32]], hip:[60,69.5], t:180, hd:183, L:[[73,89,0,1],[77,89,0,1]], A:[[45,62,-1],[47,62,-1]], g:0 },
-  { hip:[60,69.5], t:180, hd:183, L:[[73,89,0,1],[77,89,0,1]], A:[[36,43,1],[38,43,1]], g:0 } ],
-  gl:[null,[[37,36,37,70]]] },
-ohp:{ sc:.8, c:["Brace your core and squeeze your glutes.", "Press from shoulders to overhead, biceps by your ears.", "Don't lean back."], m:['shoulder','tri'], f:[
-  { a:[[78,40,82,26,78,12]], hip:[50,51], t:-90, L:[[47,89,0,1],[53,89,0,1]], A:[[56,24,-1],[57,24,-1]], g:0 },
-  { hip:[50,51], t:-90, L:[[47,89,0,1],[53,89,0,1]], A:[[50,-2,-1],[51,-2,-1]], g:0 } ],
-  gl:[null,[[51,-8,51,92]]] },
-row:{ c:["One knee and one hand on the bench, back flat.", "Pull the dumbbell up to your hip.", "Lower slowly to a full stretch."], m:['lat','bicep'], p:[['bench',16,73.5,68,18.5]], f:[
-  { a:[[88,74,90,60,82,48]], hip:[40,50], t:-8, hd:-2, L:[[21,71,172,1],[31,89,0,1]], A:[[64,73,1],[67,73,1]], g:0 },
-  { hip:[40,50], t:-8, hd:-2, L:[[21,71,172,1],[31,89,0,1]], A:[[64,73,1],[53,55,-1]], g:0 } ],
-  gl:[[[34,52,72,46]],[[34,52,72,46]]] },
-stepup:{ c:["Put your whole foot on the box or bench.", "Push through the top heel to stand up.", "Step down slowly. Do all reps on one leg, then switch."], m:['quad','glute'], sc:.86, p:[['box',58,70,28,22]], f:[
+  { hip:[38,52], t:-17, hd:-12, L:[[48,89,0,1],[52,89,0,1]], A:[[61,71,-1],[63,71,-1]], g:0 } ] },
+bench:{ c:["Feet flat, shoulder blades pinned to the bench.", "Lower to chest level, elbows about 45° from your sides.", "Press up until your arms are straight."], p:[['bench',14,74,52,18]], f:[
+  { a:[[54,58,58,46,54,32]], hip:[60,69.5], t:180, hd:183, L:[[73,89,0,1],[77,89,0,1]], A:[[41,59,1,.38],[43,59,1,.38]], g:0 },
+  { hip:[60,69.5], t:180, hd:183, L:[[73,89,0,1],[77,89,0,1]], A:[[36,43,1],[38,43,1]], g:0 } ] },
+ohp:{ c:["Brace your core and squeeze your glutes.", "Press from shoulders to overhead, biceps by your ears.", "Don't lean back."], sc:.86, f:[
+  { a:[[88,40,92,26,88,12]], front:true, both:true, hip:[50,50], t:-90, L:[[44.5,89.4,180,-1],[55.5,89.4,0,1]], A:[[30,16,1],[70,16,-1]], g:0 },
+  { front:true, both:true, hip:[50,50], t:-90, L:[[44.5,89.4,180,-1],[55.5,89.4,0,1]], A:[[40,-1,1],[60,-1,-1]], g:0 } ] },
+row:{ c:["One knee and one hand on the bench, back flat.", "Pull the dumbbell up to your hip.", "Lower slowly to a full stretch."], p:[['bench',16,73.5,68,18.5]], f:[
+  { a:[[79,78,82,68,79,58]], hip:[40,50], t:-8, hd:-2, L:[[21,71,172,1],[31,89,0,1]], A:[[67,72.5,1],[64,78,1,1.1,1.1]], g:0 },
+  { hip:[40,50], t:-8, hd:-2, L:[[21,71,172,1],[31,89,0,1]], A:[[67,72.5,1],[52,56,-1]], g:0 } ] },
+stepup:{ c:["Put your whole foot on the box or bench.", "Push through the top heel to stand up.", "Step down slowly. Do all reps on one leg, then switch."], sc:.86, p:[['box',58,70,28,22]], f:[
   { a:[[26,72,24,52,34,38]], hip:[45,52], t:-84, L:[[38,89,0,1],[66,67,0,1]], A:['hang','hang'], g:0 },
-  { hip:[67,27.5], t:-90, L:[[66,67,0,1],[70,67,0,1]], A:['hang','hang'], g:0 } ],
-  gl:[[[66,48,66,67]],null], arc:[{j:'knee',leg:1},null] },
-hipthrust:{ c:["Upper back on the bench edge, feet flat.", "Drive your hips up until knees, hips and shoulders line up.", "Squeeze your glutes at the top, chin tucked."], m:['glute','ham'], p:[['bench',4,75,20,17]], f:[
-  { a:[[34,90,32,80,38,72]], hip:[44,82], t:208, hd:205, L:[[66,89,0,1],[70,89,0,1]], A:[[44,74,1],[46,74,1]], g:90 },
-  { hip:[48,68], t:176, hd:200, L:[[66,89,0,1],[68.5,89,0,1]], A:[[48,61,1],[50,61,1]], g:90 } ],
-  gl:[null,[[18,71,74,66]]], arc:[null,{j:'knee',leg:1}] },
-calf:{ c:["Ball of the foot on a step, heel hanging off.", "Rise as high as you can and pause.", "Lower slowly, about 3 seconds, below the step."], m:['calf'], p:[['step',58,85,22,7],['wall',81]], f:[
-  { a:[[30,82,26,70,30,58]], hip:[52,49.5], t:-90, L:[[40,70,135,1],[52,88,-22,1]], A:[[79,34,-1],[79,37,-1]] },
-  { hip:[56,41.6], t:-90, L:[[44,62,135,1],[56,80,35,1]], A:[[79,27,-1],[79,30,-1]] } ],
-  gl:[null,[[56,4,56,86]]] },
-pushup:{ c:["Hands under shoulders, body in one straight line.", "Lower your chest to about a fist off the floor.", "Side plank: elbow under shoulder, hips high."], m:['chest','tri'], f:[
+  { hip:[67,27.5], t:-90, L:[[66,67,0,1],[70,67,0,1]], A:['hang','hang'], g:0 } ] },
+hipthrust:{ c:["Upper back on the bench edge, feet flat.", "Drive your hips up until knees, hips and shoulders line up.", "Squeeze your glutes at the top, chin tucked."], p:[['bench',4,75,20,17]], f:[
+  { a:[[46,90,44,80,48,72]], hip:[44,83], t:206, hd:212, L:[[66,89,0,1],[70,89,0,1]], A:[[44,76,1],[46,76.5,1]], g:'end' },
+  { hip:[48,69.5], t:180, hd:205, L:[[67,89,0,1],[69,89,0,1]], A:[[47,62.5,1],[49,63,1]], g:'end' } ] },
+calf:{ c:["Ball of the foot on a step, heel hanging off.", "Rise as high as you can and pause.", "Lower slowly, about 3 seconds, below the step."], p:[['step',58,85,22,7],['wall',81]], f:[
+  { a:[[30,82,26,70,30,58]], hip:[54,49.5], t:-90, L:[[42,70,135,1],[54,88,-22,1]], A:[[79,36,1],[79,39,1]] },
+  { hip:[58,41.6], t:-90, L:[[46,62,135,1],[58,80,35,1]], A:[[79,29,1],[79,32,1]] } ] },
+pushup:{ c:["Hands under shoulders, body in one straight line.", "Lower your chest to about a fist off the floor.", "Side plank: elbow under shoulder, hips high."], f:[
   { a:[[92,58,96,68,92,80]], hip:[50.5,70.6], t:-22.5, L:[[13,83.5,95,1],[15,84,95,1]], A:[[71,89,-1],[73,89,-1]] },
-  { hip:[53,82.6], t:-7.6, L:[[13,84,98,1],[15,84.5,98,1]], A:[[71,89,-1],[73,89,-1]] } ],
-  gl:[[[8,87,82,57]],[[8,89,84,77]]] },
-deadbug:{ c:["Lie on your back, lower back pressed to the floor.", "Slowly reach one arm back and the opposite leg out.", "Return and switch sides. Or hold a plank instead."], m:['abs'], f:[
+  { hip:[53,82.6], t:-7.6, L:[[13,84,98,1],[15,84.5,98,1]], A:[[71,89,-1],[73,89,-1]] } ] },
+deadbug:{ c:["Lie on your back, lower back pressed to the floor.", "Slowly reach one arm back and the opposite leg out.", "Return and switch sides. Or hold a plank instead."], f:[
   { a:[[22,56,8,60,5,74]], hip:[58,86.5], t:180, hd:180, L:[[77,66,-30,1],[79,67,-30,1]], A:[[34,60.5,1],[36,60.5,1]] },
-  { hip:[56,86.5], t:180, hd:180, L:[[95,82,-70,1],[77,67,-30,1]], A:[[32,60.5,1],[7,84,1]] } ],
-  gl:[null,[[26,92,62,92]]] },
-split:{ c:["Back foot on the bench, front foot well forward.", "Drop your back knee straight down.", "Push through the front heel. Keep the weight light."], m:['quad','glute'], p:[['bench',2,72,24,20]], f:[
+  { hip:[56,86.5], t:180, hd:180, L:[[95,82,-70,1],[77,67,-30,1]], A:[[32,60.5,1],[7,84,1]] } ] },
+split:{ c:["Back foot on the bench, front foot well forward.", "Drop your back knee straight down.", "Push through the front heel. Keep the weight light."], p:[['bench',2,72,24,20]], f:[
   { a:[[82,40,86,52,82,64]], hip:[47,51], t:-88, L:[[21,69,172,1],[60,89,0,1]], A:['hang','hang'], g:0 },
-  { hip:[45,66], t:-85, L:[[21,69,172,1],[59,89,0,1]], A:['hang','hang'], g:0 } ],
-  gl:[null,[[59,62,59,89]]], arc:[null,{j:'knee',leg:1}] }
+  { hip:[45,66], t:-85, L:[[21,69,172,1],[59,89,0,1]], A:['hang','hang'], g:0 } ] }
 };
+
 function exArtKey(name){
   const n = String(name).toLowerCase();
   if(n.includes('split squat')) return 'split';
@@ -1804,6 +1796,13 @@ function exArtSvg(k, big){
     return `M${pt(start)}` + sm([start, ...F]) + `Q${pt(add(bot, mul(fr, 3.6*z)))} ${pt(bot)}Q${pt(add(bot, mul(back, 4.6*z)))} ${pt(K[0])}` + sm(K) + (t0 <= -.12 ? `Q${pt(top)} ${pt(top)}` : '') + 'Z';
   }
   // pictogram: solid figure, each limb one smooth piece, thin paper gaps between pieces, head floating above the shoulders
+  // trunk seen from the front: broad shoulders, narrow waist, hips
+  function frontTrunk(f){
+    const N = f.N, H = f.H, P = (x, y) => pt([x, y]), w = k => k*z, L = H[1] - N[1];
+    const y = t => N[1] + L*t;
+    return `M${P(N[0]-w(4), y(-.03))}Q${P(N[0]-w(9.4), y(-.02))} ${P(N[0]-w(9.6), y(.12))}Q${P(N[0]-w(8.6), y(.45))} ${P(N[0]-w(5.6), y(.7))}Q${P(N[0]-w(6.8), y(.95))} ${P(N[0]-w(6.4), y(1.08))}`
+      + `L${P(N[0]+w(6.4), y(1.08))}Q${P(N[0]+w(6.8), y(.95))} ${P(N[0]+w(5.6), y(.7))}Q${P(N[0]+w(8.6), y(.45))} ${P(N[0]+w(9.6), y(.12))}Q${P(N[0]+w(9.4), y(-.02))} ${P(N[0]+w(4), y(-.03))}Z`;
+  }
   function drawPicto(f){
     const piece = (L, cls = 'p-ink') => L.map(d => `<path d="${d[0] || d}" class="p-gap"/>`).join('') + L.map(d => `<path d="${d[0] || d}" class="${Array.isArray(d) ? d[1] : cls}"/>`).join('');
     const arm = (a, base) => { const fist = add(a.W, mul(a.hd, 1.5*z));
@@ -1811,12 +1810,16 @@ function exArtSvg(k, big){
     const leg = (l, base) => { const C = lerp(l.K, l.A, .3);
       return piece([[cap(l.H, l.K, 5.3*z, 3.5*z), base], [cap(l.K, C, 3.3*z, 3.8*z), base], [cap(C, l.A, 3.8*z, 2.1*z), base], [cap(l.heel, l.toe, 2.5*z, 1.7*z), base], [cap(l.A, lerp(l.A, l.toe, .4), 2.5*z, 2.3*z), base]]); };
     const hc = add(f.Hc, mul(f.hu, .9*z));
-    return arm(f.arms[0], 'p-ink') + leg(f.legs[0], 'p-ink') + piece([[trunk(f), 'p-ink']]) + leg(f.legs[1], 'p-ink') + piece([[circ(hc, 5.6*z), 'p-ink']]) + arm(f.arms[1], 'p-ink');
+    return arm(f.arms[0], 'p-ink') + leg(f.legs[0], 'p-ink') + piece([[f.fv ? frontTrunk(f) : trunk(f), 'p-ink']]) + leg(f.legs[1], 'p-ink') + piece([[circ(hc, 5.6*z), 'p-ink']]) + arm(f.arms[1], 'p-ink');
   }
-  function gear(f, g){
+  // dumbbell in the near hand: g = angle in degrees, or 'end' when it points at the viewer (seen end-on as one plate)
+  function gear(f, g, both){
     if(g == null) return '';
-    const a = f.arms[1], c = add(a.W, mul(a.hd, 1.6*z)), rot = g;
-    return `<g transform="translate(${r1(c[0])} ${r1(c[1])}) rotate(${rot})" class="x-gear"><rect x="${-6*z}" y="${-1.2*z}" width="${12*z}" height="${2.4*z}"/><rect x="${-9.5*z}" y="${-4.2*z}" width="${4.6*z}" height="${8.4*z}" rx="${1.3*z}"/><rect x="${4.9*z}" y="${-4.2*z}" width="${4.6*z}" height="${8.4*z}" rx="${1.3*z}"/></g>`;
+    return (both ? [0, 1] : [1]).map(i => one(f.arms[i])).join('');
+    function one(a){ const c = add(a.W, mul(a.hd, 1.4*z));
+    const parts = g === 'end' ? [`<circle cx="0" cy="0" r="${5.2*z}"/>`]
+      : [`<rect x="${-6.5*z}" y="${-1.3*z}" width="${13*z}" height="${2.6*z}"/>`, `<rect x="${-10.5*z}" y="${-4.8*z}" width="${5*z}" height="${9.6*z}" rx="${1.4*z}"/>`, `<rect x="${5.5*z}" y="${-4.8*z}" width="${5*z}" height="${9.6*z}" rx="${1.4*z}"/>`];
+    return `<g transform="translate(${r1(c[0])} ${r1(c[1])}) rotate(${g === 'end' ? 0 : g})"><g class="p-gap">${parts.join('')}</g><g class="x-gear">${parts.join('')}</g></g>`; }
   }
   function props(){
     let s = '';
@@ -1833,7 +1836,7 @@ function exArtSvg(k, big){
     const p = X.f[i], f = solve(p, sc);
     let s = `<g transform="translate(${dx} 0)">` + props() + `<path d="M2 92.6H98" class="x-floor"/>`;
     s += drawPicto(f);
-    s += gear(f, p.g);
+    s += gear(f, p.g, p.both);
     if(big){ s += arrows(p.a);
       if(n) s += `<circle cx="8" cy="9" r="5.2" class="x-num"/><text x="8" y="11.3" text-anchor="middle" class="x-numt">${n}</text>`; }
     return s + '</g>';

@@ -399,7 +399,7 @@ section.first{ margin-top:8px; }
 .ac-val{ font-size:26px; font-weight:700; letter-spacing:-0.03em; line-height:1.15; }
 .ac svg.mini{ width:100%; height:44px; margin-top:12px; overflow:visible; }
 /* consistency: one row per week, newest on top, Monday on the left */
-.hv-card{ display:grid; grid-template-columns:220px 360px; gap:24px 36px; align-items:start; width:fit-content; max-width:100%; }
+.hv-card{ display:grid; grid-template-columns:220px 400px; gap:24px 36px; align-items:start; width:fit-content; max-width:100%; }
 .hv-kv{ grid-template-columns:1fr; gap:18px; }
 .hv-map{ width:100%; }
 .hv-scroll{ max-height:340px; overflow-y:auto; padding:3px; scrollbar-width:none; overscroll-behavior:contain;
@@ -410,6 +410,22 @@ section.first{ margin-top:8px; }
 .hv-days i.f{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--border); }
 .hv-days i.now{ box-shadow:0 0 0 2px var(--panel), 0 0 0 3.5px var(--text); }
 .hv-days i.sel, .hv-days i:focus-visible{ box-shadow:0 0 0 2px var(--panel), 0 0 0 3.5px var(--muted); }
+.hv-row{ display:grid; grid-template-columns:34px minmax(0,1fr); gap:6px; align-items:center; }
+.hv-mon{ font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:.02em; align-self:start; padding-top:6px; }
+.hv-dow .hv-days{ margin-bottom:6px; } .hv-dow b{ font-size:11px; font-weight:650; color:var(--faint); text-align:center; }
+.hv-days i{ display:flex; align-items:flex-start; justify-content:flex-start; padding:4px 0 0 6px; font-size:11px; font-style:normal; font-weight:600; color:var(--faint); font-variant-numeric:tabular-nums; }
+.hv-days i.d1{ color:var(--text); font-weight:800; }
+.hv-days i.c-run, .hv-days i.c-str, .hv-days i.c-walk, .hv-days i.c-both{ color:#fff; }
+[data-theme="dark"] .hv-days i.c-str, [data-theme="dark"] .hv-days i.c-walk{ color:#000; }
+.hv-days i.blank{ background:transparent; cursor:default; }
+.hv-dowrow{ margin-bottom:6px; } .hv-dowrow b{ font-size:11px; font-weight:650; color:var(--faint); text-align:center; }
+.hv-months .hv-month{ margin-bottom:18px; } .hv-mh{ display:flex; justify-content:space-between; align-items:baseline; margin:0 0 8px; font-size:13px; } .hv-mh span{ font-size:12px; color:var(--muted); }
+.hv-wl .hv-wl-m{ font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:10px 0 6px; }
+.hv-wl-row{ display:grid; grid-template-columns:66px minmax(0,1fr) 92px; gap:10px; align-items:center; margin-bottom:6px; }
+.hv-wl-row .hv-days{ gap:5px; margin:0; } .hv-wl-row .hv-days i{ border-radius:50%; justify-content:center; align-items:center; padding:0; font-size:10.5px; }
+.hv-wl-d{ font-size:12px; font-weight:600; white-space:nowrap; } .hv-wl-d em{ display:block; font-style:normal; font-weight:500; font-size:10.5px; color:var(--faint); }
+.hv-wl-t{ display:block; white-space:nowrap; } .hv-wl-t .track.thin{ display:block; margin:0 0 5px; } .hv-wl-t .track.thin > i{ background:var(--good); opacity:1; }
+@media (max-width:760px){ .hv-wl-row{ grid-template-columns:50px minmax(0,1fr) 58px; gap:6px; } .hv-wl-t .tiny{ font-size:10.5px; } .hv-wl-d{ font-size:11px; } }
 .hv-info{ min-height:34px; margin-top:8px; white-space:pre-line; text-align:center; }
 .hv-legend{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px 16px; padding-top:14px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); align-items:center; }
 .hv-legend span{ display:inline-flex; align-items:center; gap:6px; }
@@ -1282,6 +1298,7 @@ function goalsGlance(){
 function stripCards(){ const TR = DATA.training, PS = TR.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? TR.nextWeek : TR.thisWeek; }
 function weekStripTitle(){ const PS = DATA.training.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? 'Week 1 of the plan' : 'This week'; }
 const WEEK_STYLE = 'cards';   // 'list' or 'cards'
+const CONS_STYLE = 'calendar';   // Consistency map: 'calendar', 'months' or 'weeks'
 function weekStrip(){
   const cards = WEEK_STYLE === 'cards';
   return `<div class="strip ${cards ? 'cards' : ''}">${stripCards().map(c => {
@@ -2196,8 +2213,8 @@ function renderProgress(){
 
   // consistency
   const C = P.consistency;
-  // minimal map: one row per week (oldest on top, newest at the bottom), Monday on the left, no labels.
-  // Hover or tap a square for the day, its plan week and that week's totals.
+  // calendar map: one row per week (oldest on top, newest at the bottom), Monday on the left, the date in each
+  // square and the month name beside the week it starts in. Hover or tap a square for details.
   const PSt = DATA.training.planStatus;
   const pm = PSt ? dt(PSt.start).getTime() - ((dt(PSt.start).getDay() + 6) % 7) * 864e5 : 0;
   const lvl = m => m >= 60 ? 100 : m >= 30 ? 82 : 64;
@@ -2207,15 +2224,45 @@ function renderProgress(){
     const ws = w[0].date, done = w.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
     const wn = PSt && dt(ws) <= dt(PSt.end) && dt(w[6].date) >= dt(PSt.start) ? Math.round((dt(ws).getTime() - pm) / (7 * 864e5)) + 1 : null;
     const wk = `Week of ${fmtDay(ws)}${wn ? ` (plan week ${wn})` : ''}: ${done.length ? `${done.length} workout day${done.length === 1 ? '' : 's'}, ${fmtHM(mins * 60)}` : 'no workouts'}`;
-    return `<div class="hv-days">${w.map(h => {
+    const first = w.find(h => dt(h.date).getDate() === 1) || (w === weeks[0] ? w[0] : null);
+    const mon = first ? dt(first.date).toLocaleDateString('en-US', {month:'short'}) : '';
+    return `<div class="hv-row"><span class="hv-mon">${mon}</span><div class="hv-days">${w.map(h => {
       const day = `${fmtDow(h.date)} ${fmtDay(h.date)}`, isT = h.date === DATA.meta.today;
       const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : 'rest';
       const t = `${day}${isT ? ' (today)' : ''}: ${what}\n${wk}`;
-      let bg = '';
+      let bg = '', cls = '';
       if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
+        cls = run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk';
         bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
-      return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''}" tabindex="0" data-hv="${esc(t)}" data-tip="${esc(t)}"${bg ? ` style="background:${bg}"` : ''}></i>`; }).join('')}</div>`; }).join('');
-  const heat = `<div class="hv-scroll">${heatRows}</div>`;
+      const d1 = dt(h.date).getDate() === 1;
+      return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}" tabindex="0" data-hv="${esc(t)}" data-tip="${esc(t)}"${bg ? ` style="background:${bg}"` : ''}>${dt(h.date).getDate()}</i>`; }).join('')}</div></div>`; }).join('');
+  const cellOf = (h, extra='') => { const day = `${fmtDow(h.date)} ${fmtDay(h.date)}`, isT = h.date === DATA.meta.today;
+    const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : 'rest';
+    let bg = '', cls = '';
+    if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
+      cls = run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk';
+      bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
+    const t = `${day}${isT ? ' (today)' : ''}: ${what}${extra}`;
+    return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}" tabindex="0" data-hv="${esc(t)}" data-tip="${esc(t)}"${bg ? ` style="background:${bg}"` : ''}>${dt(h.date).getDate()}</i>`; };
+  const DOW = `<div class="hv-days hv-dowrow">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div>`;
+  let heat;
+  if(CONS_STYLE === 'months'){
+    // B: one mini calendar per month, newest at the bottom
+    const months = []; C.heatmap.forEach(h => { const k = h.date.slice(0, 7); if(!months.length || months[months.length-1].k !== k) months.push({k, days: []}); months[months.length-1].days.push(h); });
+    heat = `<div class="hv-scroll hv-months">${months.map(m => { const d0 = dt(m.days[0].date), lead = (d0.getDay() + 6) % 7;
+      const done = m.days.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
+      return `<div class="hv-month"><div class="hv-mh"><b>${d0.toLocaleDateString('en-US', {month:'long', year:'numeric'})}</b><span>${done.length} workout day${done.length === 1 ? '' : 's'} · ${fmtHM(mins * 60)}</span></div>${DOW}<div class="hv-days">${'<i class="blank"></i>'.repeat(lead)}${m.days.map(h => cellOf(h)).join('')}</div></div>`; }).join('')}</div>`;
+  } else if(CONS_STYLE === 'weeks'){
+    // C: week list: date range, 7 day dots, and a bar of that week's training time
+    const maxW = Math.max(60, ...weeks.map(w => w.reduce((a, h) => a + (h.future ? 0 : h.min), 0)));
+    let lastM = '';
+    heat = `<div class="hv-scroll hv-wl">${weeks.map(w => { const ws = w[0].date, we = w[6].date, done = w.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
+      const wn = PSt && dt(ws) <= dt(PSt.end) && dt(we) >= dt(PSt.start) ? Math.round((dt(ws).getTime() - pm) / (7 * 864e5)) + 1 : null;
+      const mk = dt(we).toLocaleDateString('en-US', {month:'long'}); const head = mk !== lastM ? `<div class="hv-wl-m">${mk}</div>` : ''; lastM = mk;
+      return `${head}<div class="hv-wl-row"><span class="hv-wl-d">${fmtDay(ws)}–${dt(we).getDate()}${wn ? `<em>Plan wk ${wn}</em>` : ''}</span><div class="hv-days">${w.map(h => cellOf(h)).join('')}</div><span class="hv-wl-t"><span class="track thin"><i style="width:${mins / maxW * 100}%"></i></span><span class="tiny muted">${done.length ? `${done.length}d · ${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}` : 'rest'}</span></span></div>`; }).join('')}</div>`;
+  } else {
+    heat = `<div class="hv-row hv-dow"><span class="hv-mon"></span><div class="hv-days">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div></div><div class="hv-scroll">${heatRows}</div>`;
+  }
   const sw = (c, k) => mix(c, k);
 
   el.innerHTML = `

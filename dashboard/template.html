@@ -248,7 +248,21 @@ dialog textarea{ min-height:110px; resize:vertical; }
    Golden Twilight theme (user's choice, 2026-12-17): navy + gold, light and dark. Overrides the
    Night Signal tokens above (kept as the no-JS fallback). */
 :root[data-palette="twilight"]{ --bg:#F2F2F0; --panel:#FFFFFF; --raised:#E8E8E5; --border:#DCDCD8; --text:#071C3B; --muted:#3E4B66; --faint:#7C869A; --strengthc:#C99A14; --endurance:#8FA8D6; --speed:#1E3F7A; --endurance-ink:#5B7FC4; --s-run:#1E3F7A; --s-strength:#C99A14; --s-walk:#8FA8D6; --s-cycle:#8FA8D6; --s-other:#7C869A; --ink-blue:#1E3F7A; --ink-violet:#5B7FC4; --ink-green:#1E3F7A; --ink-slate:#3E4B66; --good:#1E3F7A; --good-bg:#E4EAF6; --warn:#8A6200; --warn-bg:#FBF0D2; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#E8E8E5; --bar-empty:rgba(0,0,0,0.07); --shadow:0 1px 0 rgba(0,0,0,0.03); --ring-s:#B88A00; --ring-p:#071C3B; --ring-z:#5B7FC4; --on-run:#FFFFFF; --on-str:#111111; --on-walk:#111111; }
-:root[data-palette="twilight"][data-theme="dark"]{ --bg:#010713; --panel:#071C3B; --raised:#0D2548; --border:#1C3358; --text:#F4F1E6; --muted:#B9C2D6; --faint:#7A88A6; --strengthc:#F6C544; --endurance:#A9BCE0; --speed:#6F95E0; --endurance-ink:#A9BCE0; --s-run:#6F95E0; --s-strength:#F6C544; --s-walk:#A9BCE0; --s-cycle:#A9BCE0; --s-other:#7A88A6; --ink-blue:#8FB0EE; --ink-violet:#A9BCE0; --ink-green:#6F95E0; --ink-slate:#B9C2D6; --good:#8FB0EE; --good-bg:#0F2547; --warn:#F8D74A; --warn-bg:#2A2508; --bad:#FF7A5C; --bad-bg:#2E1512; --neutral-bg:#0D2548; --bar-empty:rgba(255,255,255,0.08); --shadow:none; --ring-s:#F8D74A; --ring-p:#E8EDF5; --ring-z:#8FB0EE; --on-run:#111111; --on-str:#111111; --on-walk:#111111; }
+:root[data-palette="twilight"][data-theme="dark"]{ --bg:#000000; --panel:#010713; --raised:#071C3B; --border:#14315F; --text:#F4F1E6; --muted:#B9C2D6; --faint:#7A88A6; --strengthc:#F6C544; --endurance:#A9BCE0; --speed:#6F95E0; --endurance-ink:#A9BCE0; --s-run:#6F95E0; --s-strength:#F6C544; --s-walk:#A9BCE0; --s-cycle:#A9BCE0; --s-other:#7A88A6; --ink-blue:#8FB0EE; --ink-violet:#A9BCE0; --ink-green:#6F95E0; --ink-slate:#B9C2D6; --good:#8FB0EE; --good-bg:#0B2450; --warn:#F8D74A; --warn-bg:#1F1A05; --bad:#FF7A5C; --bad-bg:#241010; --neutral-bg:#071C3B; --bar-empty:rgba(255,255,255,0.10); --shadow:none; --ring-s:#F8D74A; --ring-p:#E8EDF5; --ring-z:#8FB0EE; --on-run:#111111; --on-str:#111111; --on-walk:#111111; }
+/* Golden Twilight accents: gold (#F6C544) and yellow (#F8D74A) for active states, "today" markers and labels.
+   Light mode keeps fills gold but uses deeper gold for thin lines/text so they read on white. */
+:root[data-palette="twilight"]{ --acc:#F6C544; --acc-2:#F8D74A; --on-acc:#071C3B; --acc-line:#B88A00; --acc-text:#8A6200; }
+:root[data-palette="twilight"][data-theme="dark"]{ --acc-line:#F6C544; --acc-text:#F8D74A; }
+:root[data-palette="twilight"] :is(.tab[aria-selected="true"], .btn.primary, .filter[aria-pressed="true"], .hv-layers button[aria-pressed="true"], .seg button[aria-pressed="true"], .move-row .btn[aria-current="true"]){ background:var(--acc); color:var(--on-acc); border-color:var(--acc); }
+:root[data-palette="twilight"] .strip.cards .sd.today .sd-h b::after{ background:var(--acc); color:var(--on-acc); }
+:root[data-palette="twilight"] .day.today{ border-color:var(--acc-line); box-shadow:0 0 0 1px var(--acc-line); }
+:root[data-palette="twilight"] .strip:not(.cards) .sd.today{ border-color:var(--acc-line); box-shadow:inset 0 0 0 1px var(--acc-line); }
+:root[data-palette="twilight"] .strip.cards .sd.today .si{ border-color:var(--acc-line); }
+:root[data-palette="twilight"] .tl-now{ background:var(--acc-line); }
+:root[data-palette="twilight"] .tl-fill{ background:color-mix(in srgb, var(--acc) 30%, transparent); }
+:root[data-palette="twilight"] .tl-cp.past i{ background:var(--acc-line); }
+:root[data-palette="twilight"] .tl-cp i{ border-color:var(--acc-line); }
+:root[data-palette="twilight"] .eyebrow{ color:var(--acc-text); }
 body{ font-size:15px; }
 header{ padding:28px 0 4px; }
 h1{ font-size:clamp(26px,4.2vw,38px); font-weight:700; letter-spacing:-0.035em; }

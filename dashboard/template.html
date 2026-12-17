@@ -426,6 +426,9 @@ section.first{ margin-top:8px; }
 .hv-wl-d{ font-size:12px; font-weight:600; white-space:nowrap; } .hv-wl-d em{ display:block; font-style:normal; font-weight:500; font-size:10.5px; color:var(--faint); }
 .hv-wl-t{ display:block; white-space:nowrap; } .hv-wl-t .track.thin{ display:block; margin:0 0 5px; } .hv-wl-t .track.thin > i{ background:var(--good); opacity:1; }
 @media (max-width:760px){ .hv-wl-row{ grid-template-columns:50px minmax(0,1fr) 58px; gap:6px; } .hv-wl-t .tiny{ font-size:10.5px; } .hv-wl-d{ font-size:11px; } }
+.hv-cal.dots .hv-days i{ border-radius:50%; align-items:center; justify-content:center; padding:0; font-size:12px; }
+.hv-cal.dots .hv-mon{ padding-top:0; align-self:center; }
+.hv-card:has(.hv-cal.dots) .hv-legend i{ border-radius:50%; }
 .hv-info{ min-height:34px; margin-top:8px; white-space:pre-line; text-align:center; }
 .hv-legend{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px 16px; padding-top:14px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); align-items:center; }
 .hv-legend span{ display:inline-flex; align-items:center; gap:6px; }
@@ -1299,6 +1302,7 @@ function stripCards(){ const TR = DATA.training, PS = TR.planStatus; return PS &
 function weekStripTitle(){ const PS = DATA.training.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? 'Week 1 of the plan' : 'This week'; }
 const WEEK_STYLE = 'cards';   // 'list' or 'cards'
 const CONS_STYLE = 'calendar';   // Consistency map: 'calendar', 'months' or 'weeks'
+const CONS_DOTS = true;          // calendar style: circles instead of rounded squares
 function weekStrip(){
   const cards = WEEK_STYLE === 'cards';
   return `<div class="strip ${cards ? 'cards' : ''}">${stripCards().map(c => {
@@ -2261,7 +2265,7 @@ function renderProgress(){
       const mk = dt(we).toLocaleDateString('en-US', {month:'long'}); const head = mk !== lastM ? `<div class="hv-wl-m">${mk}</div>` : ''; lastM = mk;
       return `${head}<div class="hv-wl-row"><span class="hv-wl-d">${fmtDay(ws)}–${dt(we).getDate()}${wn ? `<em>Plan wk ${wn}</em>` : ''}</span><div class="hv-days">${w.map(h => cellOf(h)).join('')}</div><span class="hv-wl-t"><span class="track thin"><i style="width:${mins / maxW * 100}%"></i></span><span class="tiny muted">${done.length ? `${done.length}d · ${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}` : 'rest'}</span></span></div>`; }).join('')}</div>`;
   } else {
-    heat = `<div class="hv-row hv-dow"><span class="hv-mon"></span><div class="hv-days">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div></div><div class="hv-scroll">${heatRows}</div>`;
+    heat = `<div class="hv-cal${CONS_DOTS ? ' dots' : ''}"><div class="hv-row hv-dow"><span class="hv-mon"></span><div class="hv-days">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div></div><div class="hv-scroll">${heatRows}</div></div>`;
   }
   const sw = (c, k) => mix(c, k);
 

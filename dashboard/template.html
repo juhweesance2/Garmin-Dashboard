@@ -298,8 +298,8 @@ section.first{ margin-top:8px; }
 .exl-head .track.thin.met > i{ background:var(--good); }
 .exl-count{ font-size:13px; color:var(--muted); white-space:nowrap; }
 .exl{ list-style:none; margin:0; padding:0; }
-.exl li{ border-top:1px solid var(--border); }
-.exl li:first-child{ border-top:none; }
+.exl > li{ border-top:1px solid var(--border); }
+.exl > li:first-child{ border-top:none; }
 .ex-row{ display:flex; gap:12px; align-items:flex-start; width:100%; padding:12px 2px; background:none; border:none; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .ex-box{ flex:none; width:26px; height:26px; border-radius:8px; border:2px solid var(--faint); display:grid; place-items:center; margin-top:1px; transition:background .15s, border-color .15s; }
 .ex-box svg{ width:16px; height:16px; fill:none; stroke:var(--panel); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
@@ -312,6 +312,27 @@ section.first{ margin-top:8px; }
 .ex-row[aria-checked="true"] .ex-meta, .ex-row[aria-checked="true"] .ex-why{ opacity:.6; }
 .ex-row:focus-visible{ outline:2px solid var(--speed); outline-offset:2px; border-radius:10px; }
 #exl + *{ margin-top:14px; }
+.ex-line{ display:flex; align-items:center; gap:8px; }
+.ex-line .ex-row{ flex:1; min-width:0; }
+.ex-pic{ flex:none; width:64px; padding:4px 4px 3px; border:1px solid var(--border); border-radius:12px; background:var(--raised); color:var(--text); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; font:inherit; }
+.ex-pic .ex-art{ width:52px; height:52px; display:block; }
+.ex-pic-l{ font-size:10px; font-weight:600; color:var(--muted); letter-spacing:.02em; }
+.ex-pic[aria-expanded="true"]{ border-color:var(--strengthc); }
+.ex-art{ --ink:#15171C; --paper:#FFFFFF; --acc:#C76A00; background:var(--paper); border-radius:10px; display:block; }
+[data-theme="dark"] .ex-art{ --paper:#ECEEF1; }
+.ex-art .x-arrow{ fill:none; stroke:var(--ink); stroke-width:1.2; stroke-linecap:round; } .ex-art .x-arrowhead{ fill:var(--ink); }
+.ex-art .x-num{ fill:var(--ink); } .ex-art .x-numt{ fill:var(--paper); font:700 7px system-ui, sans-serif; } .ex-art .x-div{ stroke:var(--ink); opacity:.15; stroke-width:.6; }
+.iso .i-gap{ fill:var(--paper); stroke:var(--paper); stroke-width:1.6; stroke-linejoin:round; } .iso .i-floor{ fill:#EEF0F3; } .iso .i-grid{ stroke:#D5D9DF; stroke-width:.4; }
+.iso .i-f.near, .iso .i-f.body{ fill:#1E2430; } .iso .i-f.far{ fill:#6A7383; } .iso .i-f.gear{ fill:var(--acc); } .iso .i-face{ fill:none; stroke:#FFD9A8; stroke-width:.5; }
+.iso .i-f.prop{ stroke:#AEB5BF; stroke-width:.5; } .iso .i-f.prop.top{ fill:#FFFFFF; } .iso .i-f.prop.side{ fill:#C9CED6; } .iso .i-f.prop.face{ fill:#DEE2E7; } .iso .i-f.prop.line{ fill:#8D95A1; stroke:none; }
+.ex-how{ margin:0 0 12px 38px; padding:12px; border-radius:var(--radius-sm); background:var(--raised); }
+.ex-how .ex-art{ width:100%; max-width:420px; height:auto; aspect-ratio:2/1; }
+.ex-how ol{ margin:10px 0 0; padding-left:18px; font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:6px; }
+.ex-how .ex-legend span{ white-space:nowrap; }
+.ex-how .ex-legend{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; font-size:11px; color:var(--muted); }
+.exl > li.open{ border-top-color:var(--border); }
+.ex-row[aria-checked="true"] + .ex-pic{ opacity:.55; }
+@media (max-width:420px){ .ex-how{ margin-left:0; } }
 .exl-foot{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; min-height:20px; }
 .exl-done{ margin-top:12px; padding:12px 14px; border-radius:var(--radius-sm); background:var(--good-bg); display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
 .exl-done b{ color:var(--good); }
@@ -1664,9 +1685,219 @@ const ExChecks = (() => {
   return { get, toggle, flush };
 })();
 const ICON_TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+// ---- rig: proportioned skeleton posed with 2-bone IK. Units: 100x100 panel, floor y=92.
+const RIG = { torso:26, neck:3.5, headR:5.2, upper:14, fore:12.5, thigh:20, shin:19.5, foot:8.5, heel:2.2 };
+const V = { add:(a,b)=>[a[0]+b[0],a[1]+b[1]], sub:(a,b)=>[a[0]-b[0],a[1]-b[1]], mul:(a,s)=>[a[0]*s,a[1]*s],
+  len:a=>Math.hypot(a[0],a[1]), unit:a=>{const l=Math.hypot(a[0],a[1])||1;return [a[0]/l,a[1]/l];},
+  dir:deg=>[Math.cos(deg*Math.PI/180),Math.sin(deg*Math.PI/180)], rot:(a,r)=>[a[0]*Math.cos(r)-a[1]*Math.sin(r),a[0]*Math.sin(r)+a[1]*Math.cos(r)],
+  lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t] };
+// two-bone IK: root R, target T, lengths a,b; bend = +1/-1 picks the side of the middle joint
+function ik(R, T, a, b, bend){
+  let d = V.sub(T, R), dist = V.len(d); const u = V.unit(d);
+  if(dist > a + b - .01){ dist = a + b - .01; T = V.add(R, V.mul(u, dist)); }
+  if(dist < Math.abs(a - b) + .01) dist = Math.abs(a - b) + .01;
+  const al = Math.acos(Math.max(-1, Math.min(1, (a*a + dist*dist - b*b) / (2*a*dist))));
+  const M = V.add(R, V.mul(V.rot(u, -bend * al), a));
+  return [M, V.add(M, V.mul(V.unit(V.sub(T, M)), b))];
+}
+// anatomical joints: try the requested bend, flip it if the elbow or knee would bend backwards
+const crossZ = (P, M, Q) => (M[0]-P[0])*(Q[1]-M[1]) - (M[1]-P[1])*(Q[0]-M[0]);
+function ikJoint(R, T, a, b, bend, want, free){
+  let r = ik(R, T, a, b, bend); if(free) return r;
+  const c = crossZ(R, r[0], r[1]); if(Math.abs(c) > 1e-6 && Math.sign(c) !== want) r = ik(R, T, a, b, -bend); return r;
+}
+// pose spec: hip [x,y], t torso angle (deg, hip->neck), hd head angle, L [[ax,ay,footDeg,kneeBend] far, near], A [[hx,hy,elbowBend] far, near] or 'hang'
+function solve(p, sc = 1){
+  const S = a => [50 + (a[0]-50)*sc, 92 + (a[1]-92)*sc];
+  const H = p.hip, tu = V.dir(p.t), N = V.add(H, V.mul(tu, RIG.torso));
+  const front = [-tu[1], tu[0]];                   // chest side: torso direction turned 90 degrees
+  const Sh = V.add(N, V.mul(tu, -2.6));            // shoulder joint just below the neck
+  const hu = V.dir(p.hd ?? p.t), Hc = V.add(N, V.mul(hu, RIG.neck + RIG.headR));
+  const fv = p.front, hipOf = i => fv ? V.add(H, [i ? 3.6 : -3.6, 0]) : H, shOf = i => fv ? V.add(N, [i ? 7.4 : -7.4, 2.2]) : Sh;
+  const legs = p.L.map((l, li) => { const H = hipOf(li); const [K, A] = ikJoint(H, [l[0], l[1]], RIG.thigh, RIG.shin, l[3] ?? 1, 1, fv); const fd = V.dir(l[2]);
+    return { H, K, A, heel: V.sub(A, V.mul(fd, RIG.heel * (fv ? .4 : 1))), toe: V.add(A, V.mul(fd, RIG.foot * (fv ? .45 : 1))), fd }; });
+  const arms = p.A.map((a, ai) => { const Sh = shOf(ai); const T = a === 'hang' ? V.add(Sh, [0.5, 26]) : [a[0], a[1]]; const [E, W] = ikJoint(Sh, T, RIG.upper * (a === 'hang' ? 1 : a[3] ?? 1), RIG.fore * (a === 'hang' ? 1 : a[4] ?? 1), a === 'hang' ? 1 : (a[2] ?? 1), -1, fv);
+    return { S: Sh, E, W, hd: V.unit(V.sub(W, E)) }; });
+  const f = { H, N, Sh, Hc, tu, hu, front, legs, arms, fv };
+  if(sc !== 1){ const m = o => { for(const k in o){ const v = o[k]; if(Array.isArray(v) && typeof v[0] === 'number' && k !== 'tu' && k !== 'hu' && k !== 'front' && k !== 'fd' && k !== 'hd') o[k] = S(v); } };
+    m(f); f.legs.forEach(m); f.arms.forEach(m); f.sc = sc; }
+  return f;
+}
+// 3D-ready poses. Same 2D rig spec as before plus: hz/ez/fz = sideways (z) position of hands/elbows/ankles, far then near;
+// gear: [{hand|at:'mid', axis:'x'|'y'|'z', len, r, bar, off}] dumbbells or bar; p: props (bench, box, step, post); cam: camera direction; a: arrows; c: form cues.
+const EX_ART = {
+squat:{ c:["Bar across your upper back, hands just outside your shoulders.", "Sit down between your heels, chest up.", "Drive up through your whole foot."], f:[
+  { a:[[80,30,86,48,80,66]], hip:[48,50], t:-90, hd:-88, L:[[47,89,8,1],[49,89,8,1]], fz:[-8,8], A:[[45.5,25,-1,.5,.5],[46,25,-1,.5,.5]], hz:[-12,12], ez:[-12,12], gear:[{ at:'mid', axis:'z', len:4.6, r:8, bar:.9, pw:2.2 }] },
+  { hip:[37,70], t:-48, hd:-72, L:[[47,89,8,1],[49,89,8,1]], fz:[-8,8], kz:[-3,3], A:[[51,48,-1,.5,.5],[51.5,48,-1,.5,.5]], hz:[-12,12], ez:[-12,12], gear:[{ at:'mid', axis:'z', len:4.6, r:8, bar:.9, pw:2.2 }] } ] },
+rdl:{ c:["Soft knees, push your hips straight back.", "Keep the weights close to your legs and your back flat.", "Stop at a hamstring stretch, then stand tall."], f:[
+  { a:[[72,24,86,36,84,58]], hip:[50,51], t:-90, L:[[48,89,0,1],[52,89,0,1]], A:['hang','hang'], hz:[-8.5,8.5], gear:[{hand:0,axis:'x'},{hand:1,axis:'x'}] },
+  { hip:[38,52], t:-17, hd:-12, L:[[48,89,0,1],[52,89,0,1]], A:[[61,71,-1],[63,71,-1]], hz:[-8,8], gear:[{hand:0,axis:'x'},{hand:1,axis:'x'}] } ] },
+bench:{ c:["Feet flat, shoulder blades pinned to the bench.", "Lower to chest level, elbows about 45° from your sides.", "Press up until your arms are straight."], cam:[0.45,0.55,0.8], p:[['bench',14,74,52,18]], f:[
+  { a:[[54,58,58,46,54,32]], hip:[60,69.5], t:180, hd:183, L:[[73,89,0,1],[77,89,0,1]], fz:[-10,10], A:[[41,58,1,.5],[42,58,1,.5]], hz:[-12,12], ez:[-16,16], gear:[{hand:0,axis:'z'},{hand:1,axis:'z'}] },
+  { hip:[60,69.5], t:180, hd:183, L:[[73,89,0,1],[77,89,0,1]], fz:[-10,10], A:[[37,43,1],[38,43,1]], hz:[-8,8], gear:[{hand:0,axis:'z'},{hand:1,axis:'z'}] } ] },
+ohp:{ c:["Brace your core and squeeze your glutes.", "Press from shoulders to overhead, biceps by your ears.", "Don't lean back."], f:[
+  { a:[[88,40,92,26,88,12]], front:true, hip:[50,50], t:-90, L:[[44.5,89.4,180,-1],[55.5,89.4,0,1]], A:[[30,16,1],[70,16,-1]], gear:[{hand:0,axis:'x'},{hand:1,axis:'x'}] },
+  { front:true, hip:[50,50], t:-90, L:[[44.5,89.4,180,-1],[55.5,89.4,0,1]], A:[[40,-1,1],[60,-1,-1]], gear:[{hand:0,axis:'x'},{hand:1,axis:'x'}] } ] },
+row:{ c:["One knee and one hand on the bench, back flat.", "Pull the dumbbell up to your hip.", "Lower slowly to a full stretch."], p:[['bench',16,73.5,68,18.5]], f:[
+  { a:[[79,78,82,68,79,58]], hip:[40,50], t:-8, hd:-2, L:[[21,71,172,1],[31,89,0,1]], fz:[-3,11], A:[[67,72.5,1],[64,78,1,1.1,1.1]], hz:[-5,11], gear:[{hand:1,axis:'x'}] },
+  { hip:[40,50], t:-8, hd:-2, L:[[21,71,172,1],[31,89,0,1]], fz:[-3,11], A:[[67,72.5,1],[52,56,-1]], hz:[-5,9], gear:[{hand:1,axis:'x'}] } ] },
+stepup:{ c:["Put your whole foot on the box or bench.", "Push through the top heel to stand up.", "Step down slowly. Do all reps on one leg, then switch."], p:[['box',58,70,28,22]], f:[
+  { a:[[26,72,24,52,34,38]], hip:[45,52], t:-84, L:[[38,89,0,1],[66,67,0,1]], A:['hang','hang'], hz:[-9,9], gear:[{hand:0,axis:'x'},{hand:1,axis:'x'}] },
+  { hip:[67,27.5], t:-90, L:[[66,67,0,1],[70,67,0,1]], A:['hang','hang'], hz:[-9,9], gear:[{hand:0,axis:'x'},{hand:1,axis:'x'}] } ] },
+hipthrust:{ c:["Upper back on the bench edge, feet flat.", "Drive your hips up until knees, hips and shoulders line up.", "Squeeze your glutes at the top, chin tucked."], cam:[0.4,0.5,0.85], p:[['bench',4,75,20,17]], f:[
+  { a:[[55,86,53,77,55,68]], hip:[44,83], t:206, hd:212, L:[[66,89,0,1],[70,89,0,1]], fz:[-8,8], A:[[44,76,1],[46,76.5,1]], hz:[-7,7], gear:[{ at:'mid', axis:'z', off:[0,1.5,0] }] },
+  { hip:[48,69.5], t:180, hd:205, L:[[67,89,0,1],[69,89,0,1]], fz:[-8,8], A:[[47,62.5,1],[49,63,1]], hz:[-7,7], gear:[{ at:'mid', axis:'z', off:[0,1.5,0] }] } ] },
+calf:{ c:["Ball of the foot on a step, heel hanging off.", "Rise as high as you can and pause.", "Lower slowly, about 3 seconds, below the step."], p:[['step',58,85,22,7],['post',80,0,70]], f:[
+  { a:[[30,82,26,70,30,58]], hip:[54,49.5], t:-90, L:[[42,70,135,1],[54,88,-22,1]], A:[[79,36,1],[79,39,1]], hz:[-1.5,1.5] },
+  { hip:[58,41.6], t:-90, L:[[46,62,135,1],[58,80,35,1]], A:[[79,29,1],[79,32,1]], hz:[-1.5,1.5] } ] },
+pushup:{ c:["Hands under shoulders, body in one straight line.", "Lower your chest to about a fist off the floor.", "Side plank: elbow under shoulder, hips high."], f:[
+  { a:[[92,58,96,68,92,80]], hip:[50.5,70.6], t:-22.5, L:[[13,83.5,95,1],[15,84,95,1]], fz:[-5,5], A:[[71,89,-1],[73,89,-1]], hz:[-9,9] },
+  { hip:[53,82.6], t:-7.6, L:[[13,84,98,1],[15,84.5,98,1]], fz:[-5,5], A:[[71,89,-1],[73,89,-1]], hz:[-10,10], ez:[-14,14] } ] },
+deadbug:{ c:["Lie on your back, lower back pressed to the floor.", "Slowly reach one arm back and the opposite leg out.", "Return and switch sides. Or hold a plank instead."], cam:[0.32,0.5,0.85], f:[
+  { a:[[22,56,8,60,5,74]], hip:[58,86.5], t:180, hd:180, L:[[77,66,-30,1],[79,67,-30,1]], A:[[34,60.5,1],[36,60.5,1]] },
+  { hip:[56,86.5], t:180, hd:180, L:[[95,82,-70,1],[77,67,-30,1]], A:[[32,60.5,1],[7,84,1]] } ] },
+split:{ c:["Back foot on the bench, front foot well forward.", "Drop your back knee straight down.", "Push through the front heel. Keep the weight light."], p:[['bench',2,72,24,20]], f:[
+  { a:[[82,40,86,52,82,64]], hip:[47,51], t:-88, L:[[21,69,172,1],[60,89,0,1]], A:['hang','hang'], hz:[-9,9], gear:[{hand:0,axis:'x'},{hand:1,axis:'x'}] },
+  { hip:[45,66], t:-85, L:[[21,69,172,1],[59,89,0,1]], A:['hang','hang'], hz:[-9,9], gear:[{hand:0,axis:'x'},{hand:1,axis:'x'}] } ] }
+};
+// ---- isometric renderer: lifts the 2D rig into 3D (x forward, y up, z to the figure's left side toward the camera) and draws it from an angled camera.
+const ISO = (() => {
+  const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], mul = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], nrm = a => { const l = Math.hypot(...a) || 1; return mul(a, 1/l); };
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  let CAM, R, U; const camera = v => { CAM = nrm(v || [0.62, 0.52, 0.78]); R = nrm(cross([0, 1, 0], CAM)); U = cross(CAM, R); }; camera();
+  const proj = P => [dot(P, R), -dot(P, U)], depth = P => dot(P, CAM);
+  const W = { sh: 6.4, hip: 3.9 };
+  // figure joints in 3D from a 2D pose
+  function figure(p){
+    const f = solve(p, 1), lift = (q, z) => p.front ? [50 + (p.dx || 0), 92 - q[1], q[0] - 50] : [q[0], 92 - q[1], z];
+    const side = i => i ? 1 : -1, hz = p.hz || [], fz = p.fz || [], ez = p.ez || [];
+    const legs = f.legs.map((l, i) => { const zh = side(i)*W.hip, za = fz[i] ?? zh, A = lift(l.A, za);
+      return { H: lift(l.H, zh), K: lift(l.K, (zh + za)/2 + (p.kz ? p.kz[i] : 0)), A, heel: p.front ? add(A, [-2.2, 0, 0]) : lift(l.heel, za), toe: p.front ? add(A, [8, -1.5, 0]) : lift(l.toe, za), far: !i }; });
+    const arms = f.arms.map((a, i) => { const zs = side(i)*W.sh, zw = hz[i] ?? zs, ze = ez[i] ?? (zs + zw)/2;
+      return { S: lift(a.S, zs), E: lift(a.E, ze), W: lift(a.W, zw), hd: nrm(sub(lift(a.W, zw), lift(a.E, ze))), far: !i }; });
+    const hc = V.add(f.Hc, V.mul(f.hu, .9));
+    return { pelvis: lift(f.H, 0), neck: lift(f.N, 0), chest: lift(V.lerp(f.N, f.H, .2), 0), head: lift(hc, 0), legs, arms, front: !!p.front };
+  }
+  // primitives: capsule {a,b,ra,rb}, ball {c,r}, poly {pts}; each with a role used by the styles
+  function prims(fg, p){
+    const out = [], cap = (a, b, ra, rb, role, grp) => out.push({ t:'cap', a, b, ra, rb, role, grp });
+    fg.legs.forEach((l, i) => { const g = 'leg' + i, r = l.far ? 'far' : 'near', C = add(l.K, mul(sub(l.A, l.K), .3));
+      cap(l.H, l.K, 5.2, 3.5, r, g); cap(l.K, C, 3.3, 3.7, r, g); cap(C, l.A, 3.7, 2.1, r, g); cap(l.heel, l.toe, 2.4, 1.7, r, g); });
+    fg.arms.forEach((a, i) => { const g = 'arm' + i, r = a.far ? 'far' : 'near';
+      cap(a.S, a.E, 3.3, 2.6, r, g); cap(a.E, a.W, 2.6, 1.9, r, g); out.push({ t:'ball', c: add(a.W, mul(a.hd, 1.5)), r: 2.3, role: r, grp: g }); });
+    const sL = fg.arms[0].S, sR = fg.arms[1].S, hL = fg.legs[0].H, hR = fg.legs[1].H;
+    cap(fg.pelvis, fg.chest, 5.8, 6.6, 'body', 'trunk'); cap(sL, sR, 4.4, 4.4, 'body', 'trunk'); cap(hL, hR, 5.4, 5.4, 'body', 'trunk');
+    out.push({ t:'ball', c: fg.head, r: 5.6, role: 'body', grp: 'head' });
+    (p.gear || []).forEach(gd => gear(fg, gd, out));
+    return out;
+  }
+  function gear(fg, gd, out){
+    let c; const ax = { x:[1,0,0], y:[0,1,0], z:[0,0,1] }[gd.axis || 'z'];
+    if(gd.at === 'mid'){ const a = fg.arms[0], b = fg.arms[1]; c = mul(add(add(a.W, mul(a.hd, 1.5)), add(b.W, mul(b.hd, 1.5))), .5); c = add(c, gd.off || [0,0,0]); }
+    else { const a = fg.arms[gd.hand ?? 1]; c = add(a.W, mul(a.hd, 1.5)); }
+    const L = gd.len || 1, pr = gd.r || 4.4, cy = (s, e, r) => out.push({ t:'cyl', a: add(c, mul(ax, s)), b: add(c, mul(ax, e)), r, role: 'gear', grp: gd.r ? 'g' + out.length : 'g' + (gd.hand ?? 'm') });
+    const half = 6.2*L, pw = gd.pw || 3.4;
+    cy(-half, half, gd.bar || 1.1); cy(-half - pw, -half, pr); cy(half, half + pw, pr);
+    if(gd.r) { cy(-half - 2*pw - .4, -half - pw - .4, pr*.8); cy(half + pw + .4, half + 2*pw + .4, pr*.8); }
+  }
+  function box(x0, y0, z0, x1, y1, z1, role){ // visible faces for this camera: top, +x, +z
+    const P = (x, y, z) => [x, y, z];
+    return [{ t:'poly', pts:[P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)], role: role + ' top', box: [x0,y0,z0,x1,y1,z1] },
+      { t:'poly', pts:[P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)], role: role + ' side', box: [x0,y0,z0,x1,y1,z1] },
+      { t:'poly', pts:[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)], role: role + ' face', box: [x0,y0,z0,x1,y1,z1] }];
+  }
+  function props(X){
+    const out = [];
+    (X.p || []).forEach(q => {
+      if(q[0] === 'bench'){ const [, x, y, w] = q, top = 92 - y; out.push(...box(x, top - 3.4, -7.5, x + w, top, 7.5, 'prop'));
+        [x + 3, x + w - 6.5].forEach(lx => out.push(...box(lx, 0, -6, lx + 3.5, top - 3.4, 6, 'prop leg'))); }
+      else if(q[0] === 'post'){ out.push({ t:'cap', a:[q[1], 0, q[2] || 0], b:[q[1], q[3] || 72, q[2] || 0], ra: 1.4, rb: 1.4, role: 'prop line', grp:'post' }); }
+      else { const [, x, y, w] = q; out.push(...box(x, 0, -10, x + w, 92 - y, 10, 'prop')); }
+    });
+    return out;
+  }
+  const r1 = n => Math.round(n*10)/10, pt = a => `${r1(a[0])} ${r1(a[1])}`;
+  function ring(c, ax, r){ const a = nrm(Math.abs(ax[1]) < .9 ? cross(ax, [0,1,0]) : cross(ax, [1,0,0])), b = cross(ax, a), P = [];
+    for(let i = 0; i < 28; i++){ const t = i/28*2*Math.PI; P.push(add(c, add(mul(a, Math.cos(t)*r), mul(b, Math.sin(t)*r)))); } return P; }
+  function hull(P){ P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
+    const lo = [], up = []; for(const p of P){ while(lo.length >= 2 && cr(lo[lo.length-2], lo[lo.length-1], p) <= 0) lo.pop(); lo.push(p); }
+    for(const p of P.slice().reverse()){ while(up.length >= 2 && cr(up[up.length-2], up[up.length-1], p) <= 0) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1)); }
+  function shape(o, T){
+    if(o.t === 'cyl'){ const ax = nrm(sub(o.b, o.a)), A = ring(o.a, ax, o.r).map(T), B = ring(o.b, ax, o.r).map(T);
+      const near = depth(o.a) > depth(o.b) ? A : B; return { d: 'M' + hull(A.concat(B)).map(pt).join('L') + 'Z', face: 'M' + near.map(pt).join('L') + 'Z' }; }
+    if(o.t === 'ball'){ const c = T(o.c); return { d:`M${pt([c[0]-o.r*T.s, c[1]])}a${r1(o.r*T.s)} ${r1(o.r*T.s)} 0 1 0 ${r1(2*o.r*T.s)} 0a${r1(o.r*T.s)} ${r1(o.r*T.s)} 0 1 0 ${r1(-2*o.r*T.s)} 0Z` }; }
+    if(o.t === 'poly') return { d: 'M' + o.pts.map(q => pt(T(q))).join('L') + 'Z' };
+    const A = T(o.a), B = T(o.b), ra = o.ra*T.s, rb = o.rb*T.s, d = [B[0]-A[0], B[1]-A[1]], L = Math.hypot(...d);
+    if(L < Math.abs(ra - rb) + .05){ const r = Math.max(ra, rb), c = ra > rb ? A : B; return { d:`M${pt([c[0]-r, c[1]])}a${r1(r)} ${r1(r)} 0 1 0 ${r1(2*r)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-2*r)} 0Z` }; }
+    const n = [-d[1]/L, d[0]/L], P = (o, k, r) => [o[0] + n[0]*r*k, o[1] + n[1]*r*k];
+    return { d:`M${pt(P(A,1,ra))}L${pt(P(B,1,rb))}A${r1(rb)} ${r1(rb)} 0 0 0 ${pt(P(B,-1,rb))}L${pt(P(A,-1,ra))}A${r1(ra)} ${r1(ra)} 0 0 0 ${pt(P(A,1,ra))}Z` };
+  }
+  const dep = o => o.t === 'ball' ? depth(o.c) : o.t === 'cap' || o.t === 'cyl' ? Math.max(depth(o.a), depth(o.b)) * .5 + Math.min(depth(o.a), depth(o.b)) * .5 : o.box ? depth([(o.box[0]+o.box[3])/2, (o.box[1]+o.box[4])/2, (o.box[2]+o.box[5])/2]) - 30 : 0;
+  function scene(X, pose){ const fg = figure(pose); return [...props(X), ...prims(fg, pose)]; }
+  function bounds(list){ let b = [1e9, 1e9, -1e9, -1e9]; const g = (P, r = 0) => { const q = proj(P); b = [Math.min(b[0], q[0]-r), Math.min(b[1], q[1]-r), Math.max(b[2], q[0]+r), Math.max(b[3], q[1]+r)]; };
+    list.forEach(o => { if(o.t === 'ball') g(o.c, o.r); else if(o.t === 'cap'){ g(o.a, o.ra); g(o.b, o.rb); } else if(o.t === 'cyl'){ g(o.a, o.r); g(o.b, o.r); } else o.pts.forEach(q => g(q)); }); return b; }
+  function floor(X, poses){ let x0 = 1e9, x1 = -1e9; poses.forEach(l => l.forEach(o => (o.t === 'cap' || o.t === 'cyl' ? [o.a, o.b] : o.t === 'ball' ? [o.c] : o.pts).forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); })));
+    return { x0: x0 - 8, x1: x1 + 8, z0: -16, z1: 16 }; }
+  function render(X, i, n, dx, style, fit, flo){
+    const pose = X.f[i], list = scene(X, pose), T = P => { const q = proj(P); return [dx + fit.ox + q[0]*fit.s, fit.oy + q[1]*fit.s]; }; T.s = fit.s;
+    let s = `<g>`;
+    const F = [[flo.x0,0,flo.z0],[flo.x1,0,flo.z0],[flo.x1,0,flo.z1],[flo.x0,0,flo.z1]].map(T);
+    s += `<path d="M${F.map(pt).join('L')}Z" class="i-floor"/>`;
+    if(style === 'grid' || style === 'line'){ for(let x = Math.ceil(flo.x0/8)*8; x <= flo.x1; x += 8) s += `<path d="M${pt(T([x,0,flo.z0]))}L${pt(T([x,0,flo.z1]))}" class="i-grid"/>`;
+      for(let z = flo.z0 + 8; z < flo.z1; z += 8) s += `<path d="M${pt(T([flo.x0,0,z]))}L${pt(T([flo.x1,0,z]))}" class="i-grid"/>`; }
+    // shadow under the figure
+    const fl = list.filter(o => o.role === 'near' || o.role === 'far' || o.role === 'body');
+    list.sort((a, b) => dep(a) - dep(b));
+    // groups: draw each limb/trunk group's gap outline and fill together so joints merge
+    const groups = []; list.forEach(o => { const g = o.grp || ('p' + groups.length); let G = groups.find(x => x.g === g && o.grp); if(!G){ G = { g, items: [], d: dep(o) }; groups.push(G); } G.items.push(o); G.d = Math.max(G.d, dep(o)); });
+    groups.sort((a, b) => a.d - b.d);
+    groups.forEach(G => { const paths = G.items.map(o => ({ o, ...shape(o, T) }));
+      if(style === 'line') s += paths.map(q => `<path d="${q.d}" class="i-o ${q.o.role}"/>`).join('') + paths.map(q => `<path d="${q.d}" class="i-f ${q.o.role}"/>`).join('');
+      else s += paths.map(q => `<path d="${q.d}" class="i-gap"/>`).join('') + paths.map(q => `<path d="${q.d}" class="i-f ${q.o.role}"/>`).join('') + paths.filter(q => q.face && q.o.r > 2).map(q => `<path d="${q.face}" class="i-face"/>`).join(''); });
+    if(fit.big){ (pose.a || []).forEach(a => { const z = 14, P = [T([a[0], 92 - a[1], z]), T([a[2], 92 - a[3], z]), T([a[4], 92 - a[5], z])];
+        const d = [P[2][0]-P[1][0], P[2][1]-P[1][1]], L = Math.hypot(...d) || 1, u = [d[0]/L, d[1]/L], nn = [-u[1], u[0]], E = P[2];
+        s += `<path d="M${pt(P[0])}Q${pt(P[1])} ${pt(P[2])}" class="x-arrow"/><path d="M${pt([E[0]+u[0]*1.5, E[1]+u[1]*1.5])}L${pt([E[0]-u[0]*4+nn[0]*2.8, E[1]-u[1]*4+nn[1]*2.8])}L${pt([E[0]-u[0]*4-nn[0]*2.8, E[1]-u[1]*4-nn[1]*2.8])}Z" class="x-arrowhead"/>`; });
+      if(n) s += `<circle cx="${dx+8}" cy="9" r="5.2" class="x-num"/><text x="${dx+8}" y="11.3" text-anchor="middle" class="x-numt">${n}</text>`; }
+    return s + '</g>';
+  }
+  function svg(k, big, style = 'solid'){
+    const X = EX_ART[k]; if(!X) return ''; camera(X.cam);
+    const idx = big && X.f.length > 1 ? [0, 1] : [X.f.length - 1], lists = idx.map(i => scene(X, X.f[i])), flo = floor(X, lists);
+    const fl = [[flo.x0,0,flo.z0],[flo.x1,0,flo.z0],[flo.x1,0,flo.z1],[flo.x0,0,flo.z1]].map(q => ({ t:'ball', c:q, r:0 }));
+    const b = bounds([...lists.flat(), ...fl]), pad = big ? 12 : 6, s = Math.min((100 - 2*pad) / (b[2]-b[0]), (100 - 2*pad) / (b[3]-b[1]));
+    const fit = { s, ox: 50 - (b[0]+b[2])/2*s, oy: 52 - (b[1]+b[3])/2*s + (big ? 3 : 0), big };
+    let out = `<svg class="ex-art iso s-${style}${idx.length > 1 ? ' two' : ''}" viewBox="0 0 ${idx.length*100} 100" aria-hidden="true">`;
+    out += idx.map((i, j) => render(X, i, idx.length > 1 ? j + 1 : 0, j*100, style, fit, flo)).join(idx.length > 1 ? `<path d="M100 8V92" class="x-div"/>` : '');
+    return out + '</svg>';
+  }
+  return { svg };
+})();
+
+function exArtKey(name){
+  const n = String(name).toLowerCase();
+  if(n.includes('split squat')) return 'split';
+  if(n.includes('squat')) return 'squat';
+  if(n.includes('romanian') || n.includes('deadlift')) return 'rdl';
+  if(n.includes('bench press')) return 'bench';
+  if(n.includes('overhead')) return 'ohp';
+  if(n.includes('row')) return 'row';
+  if(n.includes('step-up') || n.includes('step up')) return 'stepup';
+  if(n.includes('hip thrust') || n.includes('glute bridge')) return 'hipthrust';
+  if(n.includes('calf')) return 'calf';
+  if(n.includes('push-up') || n.includes('push up') || n.includes('pushup')) return 'pushup';
+  if(n.includes('dead bug') || n.includes('plank')) return 'deadbug';
+  return null;
+}
+// Draws an exercise from an isometric angle in the two-tone style: start (1) and finish (2) when big, the finish pose alone as a thumbnail.
+function exArtSvg(k, big){ return ISO.svg(k, big, 'grid'); }
+const exOpen = new Set();
 function exerciseList(p, iso, st){
   const ex = p.exercises || []; const on = new Set(ExChecks.get(iso, p.cat)); const n = ex.filter((_, i) => on.has(i)).length;
-  const rows = ex.map((e, i) => `<li><button class="ex-row" role="checkbox" aria-checked="${on.has(i)}" data-ex="${iso}|${p.cat}|${i}"><span class="ex-box">${ICON_TICK}</span><span style="flex:1;min-width:0"><div class="ex-name">${esc(e[0])}</div><div class="ex-meta num">${esc(e[1])}${e[2] ? ` · rest ${esc(e[2])}` : ''}</div>${e[3] ? `<div class="ex-why">${esc(e[3])}</div>` : ''}</span></button></li>`).join('');
+  const rows = ex.map((e, i) => { const k = exArtKey(e[0]); const open = exOpen.has(`${iso}|${i}`);
+    return `<li class="${open ? 'open' : ''}"><div class="ex-line"><button class="ex-row" role="checkbox" aria-checked="${on.has(i)}" data-ex="${iso}|${p.cat}|${i}"><span class="ex-box">${ICON_TICK}</span><span style="flex:1;min-width:0"><div class="ex-name">${esc(e[0])}</div><div class="ex-meta num">${esc(e[1])}${e[2] ? ` · rest ${esc(e[2])}` : ''}</div>${e[3] ? `<div class="ex-why">${esc(e[3])}</div>` : ''}</span></button>${k ? `<button class="ex-pic" data-exhow="${iso}|${i}" aria-expanded="${open}" aria-label="How to do ${esc(e[0])}">${exArtSvg(k)}<span class="ex-pic-l">${open ? 'Hide' : 'How to'}</span></button>` : ''}</div>
+    ${k && open ? `<div class="ex-how">${exArtSvg(k, true)}<div class="ex-legend"><span><b>1</b> Start</span><span><b>2</b> Finish</span></div><ol>${EX_ART[k].c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}</li>`; }).join('');
   const all = n === ex.length;
   const doneBox = all && st !== 'done' && p.cat !== 'run' ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Didn't record it on your watch?</span><button class="btn" data-manual="${iso}|${p.cat}|${esc(p.title)}">${ICON.check} Mark workout done</button></div>`
     : all ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Nice work.</span></div>` : '';
@@ -2088,6 +2319,7 @@ document.addEventListener('click', e => {
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const mv = e.target.closest('[data-moveto]'); if(mv){ const [from, i, to] = mv.dataset.moveto.split('|'); $('#session-dlg').close(); return Mover.move(from, +i, to); }
+  const exh = e.target.closest('[data-exhow]'); if(exh){ const k = exh.dataset.exhow; exOpen.has(k) ? exOpen.delete(k) : exOpen.add(k); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const exb = e.target.closest('[data-ex]'); if(exb){ const [iso, cat, i] = exb.dataset.ex.split('|'); ExChecks.toggle(iso, cat, +i); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); if(findCard(iso)){ showSession(iso, +i); $('#session-dlg').showModal(); } return; }
   const ci = e.target.closest('[data-ci]'); if(ci){ const [ws, id, sc] = ci.dataset.ci.split('|'); return setCheckin(ws, id, sc, ci); }

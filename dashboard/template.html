@@ -235,26 +235,27 @@ dialog textarea{ min-height:110px; resize:vertical; }
 .save-status.err{ color:var(--bad); }
 
 /* ================================================================ v21 redesign: goal-first, one accent per goal
-   Palette "Coral, Lemon & Plum" (from the user's swatch: Coral #F58E84, Lemon #F8ED43, Plum/Taupe #7A4456 on cream).
-   Stronger = plum, Lighter = lemon, Faster = coral. Status: good = plum (light) / lemon (dark), behind = amber, bad = brick.
-   Plum is lifted in dark mode so it stays visible on near-black. */
+   Theme "Neutral + Coral, Lemon & Plum": quiet warm-gray base (cards, text, status) with the user's swatch
+   (Coral #F58E84, Lemon #F8ED43, Plum #7A4456) used only as accents: goal identity (Stronger plum, Lighter lemon,
+   Faster coral), workout types (run coral, strength plum, walk lemon), plan cards and the Consistency map.
+   Status stays separate: good = slate blue, behind = amber, bad = brick. */
 :root, [data-theme="light"]{
-  --bg:#F6F3EE; --panel:#FFFDFA; --raised:#EFE8E1; --border:#E6DCD4; --text:#2A1D23; --muted:#6B5960; --faint:#9A888F;
-  --strengthc:#7A4456; --endurance:#F4E534; --speed:#F58E84; --endurance-ink:#7D7100;
-  --s-run:#F58E84; --s-strength:#7A4456; --s-walk:#F8ED43; --s-cycle:#C9A227; --s-other:#9A888F;
-  --ink-blue:#7A4456; --ink-violet:#E0766B; --ink-green:#E9DA2E; --ink-slate:#6B5960;
-  --good:#7A4456; --good-bg:#F1E3E8; --warn:#9A5B00; --warn-bg:#FBEFD3; --bad:#A3261B; --bad-bg:#F8DEDA; --neutral-bg:#EFE9E3;
-  --bar-empty:rgba(42,29,35,0.07);
-  --shadow:0 1px 0 rgba(42,29,35,0.03);
+  --bg:#F5F4F2; --panel:#FFFFFF; --raised:#EFEEEB; --border:#E4E2DE; --text:#1D1B1C; --muted:#5E5B5C; --faint:#8F8B8C;
+  --strengthc:#7A4456; --endurance:#F2E33A; --speed:#F58E84; --endurance-ink:#7D7100;
+  --s-run:#F58E84; --s-strength:#7A4456; --s-walk:#F2E33A; --s-cycle:#C9A227; --s-other:#8F8B8C;
+  --ink-blue:#3B5BA9; --ink-violet:#5E6B8C; --ink-green:#4E8C7A; --ink-slate:#5E5B5C;
+  --good:#3B5BA9; --good-bg:#E6EBF6; --warn:#9A5B00; --warn-bg:#FAEFD8; --bad:#A3261B; --bad-bg:#F8E0DC; --neutral-bg:#F0EFEC;
+  --bar-empty:rgba(29,27,28,0.07);
+  --shadow:0 1px 0 rgba(29,27,28,0.03);
   --radius:20px; --radius-sm:14px;
 }
 [data-theme="dark"]{
-  --bg:#110B0E; --panel:#1A1216; --raised:#24191E; --border:#33252C; --text:#F6F3EE; --muted:#C6B5BB; --faint:#8C7A81;
-  --strengthc:#A65C78; --endurance:#F8ED43; --speed:#F58E84; --endurance-ink:#F8ED43;
-  --s-run:#F58E84; --s-strength:#A65C78; --s-walk:#F8ED43; --s-cycle:#E0BE4A; --s-other:#8C7A81;
-  --ink-blue:#A65C78; --ink-violet:#F58E84; --ink-green:#F8ED43; --ink-slate:#C6B5BB;
-  --good:#F8ED43; --good-bg:#2A2712; --warn:#FFB54D; --warn-bg:#2B1E0C; --bad:#FF6F66; --bad-bg:#2E1110; --neutral-bg:#24191E;
-  --bar-empty:rgba(246,243,238,0.08);
+  --bg:#0E0E0F; --panel:#171718; --raised:#202022; --border:#2C2B2D; --text:#F3F2F0; --muted:#BAB7B5; --faint:#827F7E;
+  --strengthc:#B5728B; --endurance:#F8ED43; --speed:#F58E84; --endurance-ink:#F8ED43;
+  --s-run:#F58E84; --s-strength:#B5728B; --s-walk:#F8ED43; --s-cycle:#E0BE4A; --s-other:#827F7E;
+  --ink-blue:#8FB0EE; --ink-violet:#A9B4D0; --ink-green:#7CC4AE; --ink-slate:#BAB7B5;
+  --good:#8FB0EE; --good-bg:#151B27; --warn:#FFB54D; --warn-bg:#2B1F0C; --bad:#FF6F66; --bad-bg:#2E1312; --neutral-bg:#202022;
+  --bar-empty:rgba(243,242,240,0.08);
   --shadow:none;
 }
 body{ font-size:15px; }
@@ -370,7 +371,7 @@ section.first{ margin-top:8px; }
 .hv-kv{ grid-template-columns:1fr; gap:18px; }
 .hv-map{ max-width:380px; width:100%; justify-self:center; }
 .hv-scroll{ max-height:340px; overflow-y:auto; padding:3px; scrollbar-width:none; overscroll-behavior:contain;
-  -webkit-mask-image:linear-gradient(#000 85%, transparent); mask-image:linear-gradient(#000 85%, transparent); }
+  -webkit-mask-image:linear-gradient(transparent, #000 15%); mask-image:linear-gradient(transparent, #000 15%); }
 .hv-scroll::-webkit-scrollbar{ display:none; }
 .hv-days{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; margin-bottom:6px; }
 .hv-days i{ display:block; aspect-ratio:1; border-radius:7px; background:var(--bar-empty); cursor:pointer; outline:none; }
@@ -1906,14 +1907,14 @@ function renderProgress(){
 
   // consistency
   const C = P.consistency;
-  // minimal map: one row per week (newest on top), Monday on the left, no labels.
+  // minimal map: one row per week (oldest on top, newest at the bottom), Monday on the left, no labels.
   // Hover or tap a square for the day, its plan week and that week's totals.
   const PSt = DATA.training.planStatus;
   const pm = PSt ? dt(PSt.start).getTime() - ((dt(PSt.start).getDay() + 6) % 7) * 864e5 : 0;
   const lvl = m => m >= 60 ? 100 : m >= 30 ? 82 : 64;
   const mix = (c, k) => `color-mix(in srgb, ${c} ${k}%, var(--panel))`;
   const weeks = []; for(let i = 0; i < C.heatmap.length; i += 7) weeks.push(C.heatmap.slice(i, i + 7));
-  const heatRows = weeks.reverse().map(w => {
+  const heatRows = weeks.map(w => {
     const ws = w[0].date, done = w.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
     const wn = PSt && dt(ws) <= dt(PSt.end) && dt(w[6].date) >= dt(PSt.start) ? Math.round((dt(ws).getTime() - pm) / (7 * 864e5)) + 1 : null;
     const wk = `Week of ${fmtDay(ws)}${wn ? ` (plan week ${wn})` : ''}: ${done.length ? `${done.length} workout day${done.length === 1 ? '' : 's'}, ${fmtHM(mins * 60)}` : 'no workouts'}`;
@@ -1935,7 +1936,7 @@ function renderProgress(){
     <div class="tiny faint" style="margin-top:10px">Edit <code>goals.json</code> in the repo to change goals or targets.</div>
   </section>
   <section>
-    <div class="sec-head"><h2>Consistency</h2><span class="sec-note">Last 26 weeks, newest on top, Monday on the left. Deeper color means a longer workout.</span></div>
+    <div class="sec-head"><h2>Consistency</h2><span class="sec-note">Last 26 weeks, newest at the bottom, Monday on the left. Scroll up for older weeks. Deeper color means a longer workout.</span></div>
     <div class="card hv-card">
       <div class="kv hv-kv">
         <div><b class="num">${C.active28}</b><span>active days in the last 4 weeks</span></div>
@@ -1943,7 +1944,7 @@ function renderProgress(){
         <div><b class="num">${C.planStreak}</b><span>week${C.planStreak === 1 ? '' : 's'} in a row hitting 80% of the plan</span></div>
       </div>
       <div class="hv-map">
-        <div class="hv" aria-label="Workout calendar, one row per week, newest on top, Monday on the left">${heat}</div>
+        <div class="hv" aria-label="Workout calendar, one row per week, newest at the bottom, Monday on the left">${heat}</div>
         <div class="hv-info tiny muted" id="hv-info">Tap or hover a square for the day and its week.</div>
       </div>
       <div class="hv-legend">
@@ -1972,7 +1973,7 @@ function renderProgress(){
   <section>
     <div class="sec-head"><h2>Fitness &amp; health trends</h2><span class="sec-note">Weekly averages over the last 16 weeks.</span></div>
     <div class="grid g3">
-      ${sm('VO2 max', vo2, 'var(--endurance)', fmt1, '', false, 'Garmin’s estimate of aerobic capacity. Up is better.')}
+      ${sm('VO2 max', vo2, 'var(--ink-blue)', fmt1, '', false, 'Garmin’s estimate of aerobic capacity. Up is better.')}
       ${sm('Resting heart rate', wk(ser.rhr, fmt1, ' bpm'), 'var(--ink-violet)', fmtInt, ' bpm', false, 'Down over time is better.')}
       ${sm('Overnight HRV', wk(ser.hrv, fmtInt, ' ms'), 'var(--ink-violet)', fmtInt, ' ms', false, 'Up over time is better.')}
       ${sm('Sleep', wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, usually within ±${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
@@ -1994,7 +1995,7 @@ function loadBalanceCard(lb, ts){
   return `<div class="card"><h3>Training load balance</h3><div class="tiny muted">Last 4 weeks of training load by intensity. The shaded band is Garmin's target range.${status ? ` Training status: <b>${esc(status)}</b>.` : ''}</div>
     ${rows.map(([n, v, t, hint]) => { const lo = (t||[])[0], hi = (t||[])[1]; const st = !isNum(v) || !isNum(lo) ? '' : v < lo ? 'below target' : v > hi ? 'above target' : 'in range';
       return `<div style="margin-top:10px"><div style="display:flex;justify-content:space-between" class="small"><span>${n} <span class="faint tiny">${hint}</span></span><span class="num">${fmtInt(v)} <span class="faint tiny">${st}</span></span></div>
-      <div style="position:relative;height:10px;border-radius:99px;background:var(--bar-empty);margin-top:4px;overflow:hidden">${isNum(lo) ? `<span style="position:absolute;top:0;bottom:0;left:${lo/max*100}%;width:${(hi-lo)/max*100}%;background:var(--good);opacity:.22"></span>` : ''}<span style="position:absolute;top:2px;bottom:2px;left:0;width:${Math.max(1, (v||0)/max*100)}%;background:var(--endurance);border-radius:99px"></span></div></div>`; }).join('')}
+      <div style="position:relative;height:10px;border-radius:99px;background:var(--bar-empty);margin-top:4px;overflow:hidden">${isNum(lo) ? `<span style="position:absolute;top:0;bottom:0;left:${lo/max*100}%;width:${(hi-lo)/max*100}%;background:var(--good);opacity:.22"></span>` : ''}<span style="position:absolute;top:2px;bottom:2px;left:0;width:${Math.max(1, (v||0)/max*100)}%;background:var(--ink-blue);border-radius:99px"></span></div></div>`; }).join('')}
     ${fb ? `<div class="read" style="text-transform:none">Garmin's read: ${esc(fb)}.</div>` : ''}</div>`;
 }
 /* ------------------------------------------------------------ boot */
@@ -2016,6 +2017,7 @@ function showView(v, push=true){
   if(push) history.replaceState(null, '', '#' + v);
   fillCharts($('#view-' + v)); animateRings($('#view-' + v));
   window.scrollTo({top:0});
+  document.querySelectorAll('.hv-scroll').forEach(h => h.scrollTop = h.scrollHeight);
 }
 document.addEventListener('click', e => {
   const x = e.target.closest('dialog [data-close]'); if(x) return x.closest('dialog').close();

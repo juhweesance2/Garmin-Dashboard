@@ -475,6 +475,12 @@ svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ strok
 .ex-arcs .core{ position:absolute; inset:15%; border-radius:50%; background:var(--bar-empty); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:650; }
 .ex-arcs .hv-days i.now{ box-shadow:none; } .ex-arcs .hv-days i.now .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--text); }
 .ex-arcs .hv-days i.sel .core{ box-shadow:0 0 0 1.5px var(--panel), 0 0 0 3px var(--muted); }
+/* selected day (defaults to today): a small dot under the date instead of an outline */
+.ex-arcs .hv-days i.now .core, .ex-arcs .hv-days i.sel .core, .ex-arcs .hv-days i.sel, .ex-arcs .hv-days i:focus-visible{ box-shadow:none; }
+.ex-arcs .core{ flex-direction:column; gap:2px; }
+.ex-arcs .core::after{ content:''; width:4px; height:4px; border-radius:50%; background:currentColor; display:none; }
+.ex-arcs .hv-days i.sel .core::after{ display:block; } .ex-arcs .hv-days i.sel .core{ font-weight:800; }
+.ex-arcs .hv-days i.now .core{ font-weight:800; } .ex-arcs .hv-days i:is(.now, .sel):not(.c-run):not(.c-str):not(.c-walk):not(.c-both) .core{ color:var(--text); }
 .hv-info{ min-height:34px; margin-top:8px; white-space:pre-line; text-align:center; }
 .hv-legend{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px 16px; padding-top:14px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); align-items:center; }
 .hv-legend span{ display:inline-flex; align-items:center; gap:6px; }
@@ -2447,6 +2453,7 @@ function showView(v, push=true){
   fillCharts($('#view-' + v)); animateRings($('#view-' + v));
   window.scrollTo({top:0});
   document.querySelectorAll('.hv-scroll').forEach(h => h.scrollTop = h.scrollHeight);
+  if(v === 'progress' && !document.querySelector('.hv-days i.sel')) hvShow(document.querySelector('.hv-days i.now'));
 }
 document.addEventListener('click', e => {
   const x = e.target.closest('dialog [data-close]'); if(x) return x.closest('dialog').close();

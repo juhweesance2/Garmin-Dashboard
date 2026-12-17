@@ -298,8 +298,8 @@ section.first{ margin-top:8px; }
 .exl-head .track.thin.met > i{ background:var(--good); }
 .exl-count{ font-size:13px; color:var(--muted); white-space:nowrap; }
 .exl{ list-style:none; margin:0; padding:0; }
-.exl li{ border-top:1px solid var(--border); }
-.exl li:first-child{ border-top:none; }
+.exl > li{ border-top:1px solid var(--border); }
+.exl > li:first-child{ border-top:none; }
 .ex-row{ display:flex; gap:12px; align-items:flex-start; width:100%; padding:12px 2px; background:none; border:none; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .ex-box{ flex:none; width:26px; height:26px; border-radius:8px; border:2px solid var(--faint); display:grid; place-items:center; margin-top:1px; transition:background .15s, border-color .15s; }
 .ex-box svg{ width:16px; height:16px; fill:none; stroke:var(--panel); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
@@ -312,6 +312,21 @@ section.first{ margin-top:8px; }
 .ex-row[aria-checked="true"] .ex-meta, .ex-row[aria-checked="true"] .ex-why{ opacity:.6; }
 .ex-row:focus-visible{ outline:2px solid var(--speed); outline-offset:2px; border-radius:10px; }
 #exl + *{ margin-top:14px; }
+.ex-line{ display:flex; align-items:center; gap:8px; }
+.ex-line .ex-row{ flex:1; min-width:0; }
+.ex-pic{ flex:none; width:64px; padding:4px 4px 3px; border:1px solid var(--border); border-radius:12px; background:var(--raised); color:var(--text); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; font:inherit; }
+.ex-pic .ex-art{ width:52px; height:52px; display:block; }
+.ex-pic-l{ font-size:10px; font-weight:600; color:var(--muted); letter-spacing:.02em; }
+.ex-pic[aria-expanded="true"]{ border-color:var(--strengthc); }
+.ex-art .xa-body{ stroke:var(--text); } .ex-art .xa-head{ fill:var(--text); }
+.ex-art .xa-line{ stroke:var(--faint); opacity:.5; } .ex-art .xa-prop{ fill:var(--faint); opacity:.45; }
+.ex-art .xa-gear{ stroke:var(--strengthc); fill:var(--strengthc); } .ex-art .xa-arrow{ stroke:var(--speed); }
+.ex-how{ display:flex; gap:14px; align-items:center; margin:0 0 12px 38px; padding:12px; border-radius:var(--radius-sm); background:var(--raised); }
+.ex-how .ex-art{ width:110px; height:110px; flex:none; }
+.ex-how ol{ margin:0; padding-left:18px; font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:6px; }
+.exl > li.open{ border-top-color:var(--border); }
+.ex-row[aria-checked="true"] + .ex-pic{ opacity:.55; }
+@media (max-width:420px){ .ex-how{ margin-left:0; } .ex-how .ex-art{ width:92px; height:92px; } }
 .exl-foot{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; min-height:20px; }
 .exl-done{ margin-top:12px; padding:12px 14px; border-radius:var(--radius-sm); background:var(--good-bg); display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
 .exl-done b{ color:var(--good); }
@@ -1664,9 +1679,43 @@ const ExChecks = (() => {
   return { get, toggle, flush };
 })();
 const ICON_TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+// Simple how-to drawings for planned exercises (original line art). Coordinates in a 100x100 box, side view.
+// h = head, b = body lines, g = dumbbells [x, y, vertical], p = bench/box [x, y, w, h], w = wall, a = motion arrows, c = form cues.
+const EX_ART = {"squat":{"h":[56,28],"b":[[52,36,42,60],[42,60,64,62,58,90,68,90],[51,40,62,50,60,42]],"g":[[60,40,0]],"a":[[82,40,82,70]],"c":["Hold one dumbbell against your chest.","Sit down between your heels, chest up.","Drive up through your whole foot."]},"rdl":{"h":[78,36],"b":[[70,42,40,50],[40,50,46,70,44,90,54,90],[69,44,68,68]],"g":[[68,70,0]],"a":[[86,56,86,76]],"c":["Soft knees, push your hips straight back.","Keep the weights close to your legs and your back flat.","Stop at a hamstring stretch, then stand tall."]},"bench":{"p":[[18,62,62,6],[24,68,4,24],[70,68,4,24]],"h":[22,54],"b":[[30,58,60,58],[60,58,74,52,78,90,86,90],[34,57,32,40,34,26]],"g":[[34,24,0]],"a":[[48,46,48,22]],"c":["Feet flat, shoulder blades pinned to the bench.","Lower to chest level, elbows about 45° from your sides.","Press up until your arms are straight."]},"ohp":{"h":[50,24],"b":[[50,32,50,60],[50,60,44,76,44,90],[50,60,56,76,56,90],[50,34,38,26,40,10],[50,34,62,26,60,10]],"g":[[40,8,0],[60,8,0]],"a":[[80,36,80,12]],"c":["Brace your core and squeeze your glutes.","Press from shoulders to overhead, biceps by your ears.","Don't lean back."]},"row":{"p":[[40,62,50,6],[44,68,4,24],[84,68,4,24]],"h":[80,46],"b":[[72,50,46,50],[46,50,50,61,40,61],[46,50,34,70,30,90,38,90],[72,52,74,62],[68,52,58,40,64,56]],"g":[[64,58,0]],"a":[[22,56,22,34]],"c":["One knee and one hand on the bench, back flat.","Pull the dumbbell up to your hip.","Lower slowly to a full stretch."]},"stepup":{"p":[[54,70,30,22]],"h":[48,18],"b":[[48,26,46,52],[46,52,62,58,62,70,70,70],[46,52,42,72,36,90],[48,30,50,52]],"g":[[50,54,0]],"a":[[86,56,86,34]],"c":["Put your whole foot on the box or bench.","Push through the top heel to stand up.","Step down slowly. Do all reps on one leg, then switch."]},"hipthrust":{"p":[[8,56,22,6],[12,62,4,30],[24,62,4,30]],"h":[20,48],"b":[[28,54,58,54],[58,54,76,56,76,90,84,90],[30,56,44,60]],"g":[[58,48,1]],"a":[[44,82,44,62]],"c":["Upper back on the bench edge, feet flat.","Drive your hips up until knees, hips and shoulders line up.","Squeeze your glutes at the top, chin tucked."]},"calf":{"p":[[40,84,26,8]],"h":[50,14],"b":[[50,22,50,52],[50,52,51,68,53,80,62,84],[50,52,46,68,36,72],[50,26,76,34]],"w":[78,10,78,92],"a":[[24,70,24,46]],"c":["Ball of the foot on a step, heel hanging off.","Rise as high as you can and pause.","Lower slowly, about 3 seconds, below the step."]},"pushup":{"h":[84,56],"b":[[76,60,46,68,16,82,12,90],[74,62,74,90]],"a":[[90,74,90,88]],"c":["Hands under shoulders, body in one straight line.","Lower your chest to about a fist off the floor.","Side plank: elbow under shoulder, hips high."]},"deadbug":{"h":[20,76],"b":[[28,80,60,80],[60,80,66,60,82,60],[60,80,92,76],[32,79,36,52],[32,80,10,64]],"a":[[92,62,92,76]],"c":["Lie on your back, lower back pressed to the floor.","Slowly reach one arm back and the opposite leg out.","Return and switch sides. Or hold a plank instead."]},"split":{"p":[[70,60,26,6],[74,66,4,26],[90,66,4,26]],"h":[46,18],"b":[[46,26,46,54],[46,54,58,76,78,60],[46,54,32,68,34,90,44,90],[46,30,44,52]],"g":[[44,54,0]],"a":[[18,40,18,64]],"c":["Back foot on the bench, front foot well forward.","Drop your back knee straight down.","Push through the front heel. Keep the weight light."]}};
+function exArtKey(name){
+  const n = String(name).toLowerCase();
+  if(n.includes('split squat')) return 'split';
+  if(n.includes('squat')) return 'squat';
+  if(n.includes('romanian') || n.includes('deadlift')) return 'rdl';
+  if(n.includes('bench press')) return 'bench';
+  if(n.includes('overhead')) return 'ohp';
+  if(n.includes('row')) return 'row';
+  if(n.includes('step-up') || n.includes('step up')) return 'stepup';
+  if(n.includes('hip thrust') || n.includes('glute bridge')) return 'hipthrust';
+  if(n.includes('calf')) return 'calf';
+  if(n.includes('push-up') || n.includes('push up') || n.includes('pushup')) return 'pushup';
+  if(n.includes('dead bug') || n.includes('plank')) return 'deadbug';
+  return null;
+}
+function exArtSvg(k){
+  const f = EX_ART[k]; if(!f) return '';
+  let s = '<svg class="ex-art" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">';
+  (f.p || []).forEach(r => s += `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="1.5" class="xa-prop"/>`);
+  if(f.w) s += `<line x1="${f.w[0]}" y1="${f.w[1]}" x2="${f.w[2]}" y2="${f.w[3]}" class="xa-line" stroke-width="3"/>`;
+  s += '<line x1="4" y1="92" x2="96" y2="92" class="xa-line" stroke-width="2"/>';
+  (f.b || []).forEach(l => { const pts = []; for(let i = 0; i < l.length; i += 2) pts.push(l[i] + ',' + l[i+1]); s += `<polyline points="${pts.join(' ')}" class="xa-body" stroke-width="6"/>`; });
+  if(f.h) s += `<circle cx="${f.h[0]}" cy="${f.h[1]}" r="7" class="xa-head"/>`;
+  (f.g || []).forEach(g => s += `<g transform="translate(${g[0]} ${g[1]})${g[2] ? ' rotate(90)' : ''}" class="xa-gear"><line x1="-7" y1="0" x2="7" y2="0" stroke-width="3"/><rect x="-10" y="-4.5" width="5" height="9" rx="1.5"/><rect x="5" y="-4.5" width="5" height="9" rx="1.5"/></g>`);
+  (f.a || []).forEach(a => { const dx = a[2]-a[0], dy = a[3]-a[1], L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L;
+    s += `<g class="xa-arrow" stroke-width="2.5"><line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}"/><polyline points="${a[2]-ux*6-uy*5},${a[3]-uy*6+ux*5} ${a[2]},${a[3]} ${a[2]-ux*6+uy*5},${a[3]-uy*6-ux*5}"/></g>`; });
+  return s + '</g></svg>';
+}
+const exOpen = new Set();
 function exerciseList(p, iso, st){
   const ex = p.exercises || []; const on = new Set(ExChecks.get(iso, p.cat)); const n = ex.filter((_, i) => on.has(i)).length;
-  const rows = ex.map((e, i) => `<li><button class="ex-row" role="checkbox" aria-checked="${on.has(i)}" data-ex="${iso}|${p.cat}|${i}"><span class="ex-box">${ICON_TICK}</span><span style="flex:1;min-width:0"><div class="ex-name">${esc(e[0])}</div><div class="ex-meta num">${esc(e[1])}${e[2] ? ` · rest ${esc(e[2])}` : ''}</div>${e[3] ? `<div class="ex-why">${esc(e[3])}</div>` : ''}</span></button></li>`).join('');
+  const rows = ex.map((e, i) => { const k = exArtKey(e[0]); const open = exOpen.has(`${iso}|${i}`);
+    return `<li class="${open ? 'open' : ''}"><div class="ex-line"><button class="ex-row" role="checkbox" aria-checked="${on.has(i)}" data-ex="${iso}|${p.cat}|${i}"><span class="ex-box">${ICON_TICK}</span><span style="flex:1;min-width:0"><div class="ex-name">${esc(e[0])}</div><div class="ex-meta num">${esc(e[1])}${e[2] ? ` · rest ${esc(e[2])}` : ''}</div>${e[3] ? `<div class="ex-why">${esc(e[3])}</div>` : ''}</span></button>${k ? `<button class="ex-pic" data-exhow="${iso}|${i}" aria-expanded="${open}" aria-label="How to do ${esc(e[0])}">${exArtSvg(k)}<span class="ex-pic-l">${open ? 'Hide' : 'How to'}</span></button>` : ''}</div>
+    ${k && open ? `<div class="ex-how">${exArtSvg(k)}<ol>${EX_ART[k].c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}</li>`; }).join('');
   const all = n === ex.length;
   const doneBox = all && st !== 'done' && p.cat !== 'run' ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Didn't record it on your watch?</span><button class="btn" data-manual="${iso}|${p.cat}|${esc(p.title)}">${ICON.check} Mark workout done</button></div>`
     : all ? `<div class="exl-done"><span class="small"><b>All ${ex.length} exercises done.</b> Nice work.</span></div>` : '';
@@ -2088,6 +2137,7 @@ document.addEventListener('click', e => {
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const mv = e.target.closest('[data-moveto]'); if(mv){ const [from, i, to] = mv.dataset.moveto.split('|'); $('#session-dlg').close(); return Mover.move(from, +i, to); }
+  const exh = e.target.closest('[data-exhow]'); if(exh){ const k = exh.dataset.exhow; exOpen.has(k) ? exOpen.delete(k) : exOpen.add(k); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const exb = e.target.closest('[data-ex]'); if(exb){ const [iso, cat, i] = exb.dataset.ex.split('|'); ExChecks.toggle(iso, cat, +i); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const ss = e.target.closest('[data-session]'); if(ss){ const [iso, i] = ss.dataset.session.split('|'); if(findCard(iso)){ showSession(iso, +i); $('#session-dlg').showModal(); } return; }
   const ci = e.target.closest('[data-ci]'); if(ci){ const [ws, id, sc] = ci.dataset.ci.split('|'); return setCheckin(ws, id, sc, ci); }

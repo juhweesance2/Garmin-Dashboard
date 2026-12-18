@@ -53,10 +53,19 @@
 "netCarbs": 57.4,
 "protein": 97.3,
 "sugar": 45.3
+},
+"2026-12-17": {
+"carbs": 93.9,
+"fat": 29.2,
+"fiber": 7.0,
+"kcal": 772.1,
+"netCarbs": 86.9,
+"protein": 35.1,
+"sugar": 11.3
 }
 },
-"lastError": "HTTPError: 429 Client Error:  for url: https://cronometer.com/export?nonce=c36c6ffdf0e1e77007ffa1ab5f3a8bf0&generate=dailySummary&start=2026-11-02&end=2026-12-17",
-"lastSync": "2026-12-16",
+"lastError": null,
+"lastSync": "2026-12-17",
 "source": "cronometer",
 "weight": {}
 }

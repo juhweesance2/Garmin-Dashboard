@@ -1590,7 +1590,7 @@ function checkinCard(W, {title='Sunday check-in', editable=true} = {}){
   const reds = W.reds;
   return `<div class="card"><div class="sec-head" style="margin:0 0 6px"><h3>${esc(title)}${W.week ? ` · week ${W.week}` : ''}</h3><span class="small muted">${W.done ? 'Week complete' : 'Week so far'}</span></div>
     ${checkinItems(W, editable)}
-    <div class="small ${reds >= 2 ? '' : 'muted'}" style="margin-top:10px${reds >= 2 ? ';color:var(--bad);font-weight:600' : ''}">${reds >= 2 ? (W.done ? `${reds} reds: cut next week's volume by about 20% and drop the tempo finish.` : `${reds} reds so far. Two or more on Sunday means cutting next week's volume by about 20%.`) : W.minimumWeek ? 'Minimum week hit (Mon lift, Fri run, Sat run). That counts as a win.' : 'Minimum week: Mon lift, Fri run, Sat run.'}</div></div>`;
+    <div class="small ${reds >= 2 ? '' : 'muted'}" style="margin-top:10px${reds >= 2 ? ';color:var(--bad);font-weight:600' : ''}">${reds >= 2 ? (W.done ? `${reds} reds: cut next week's volume by about 20% and make the quality run easy.` : `${reds} reds so far. Two or more on Sunday means cutting next week's volume by about 20%.`) : W.minimumWeek ? 'Minimum week hit (Tue run, Wed lift, Sat run). That counts as a win.' : 'Minimum week: Tue run, Wed lift, Sat run.'}</div></div>`;
 }
 function checkinHistory(H){
   if(!H || !H.length) return '';

@@ -509,10 +509,13 @@ def _plan_base(ctx, d):
         return []  # don't grade weeks outside the plan
     dow = DOW[d.weekday()]
     wk = plan_week(ctx, d)
-    over = ((ctx.plan.get("weeks") or {}).get(str(wk)) or {}).get(dow) if wk else None
+    week = ((ctx.plan.get("weeks") or {}).get(str(wk)) or {}) if wk else {}
+    over = week.get(dow)
     base = (ctx.plan.get("days") or {}).get(dow, []) or []
     if over is None:
         return base
+    if week.get("exact"):
+        return over  # the week spells out its own sessions; nothing is merged in from "days"
     # an override replaces the base session of the same category, keeping its fields as defaults
     out = []
     for o in over:

@@ -9,7 +9,7 @@
     {
       "id": "stronger",
       "label": "Stronger",
-      "habits": "Monday Lift A · Thursday Lift B · Saturday long run"
+      "habits": "Wednesday heavy legs · Friday lighter legs · Saturday long run"
     },
     {
       "id": "lighter",
@@ -19,7 +19,7 @@
     {
       "id": "faster",
       "label": "Faster",
-      "habits": "Tuesday and Friday runs truly easy · strides and tempo finishes from week 5"
+      "habits": "Easy runs in Zone 2 · hills or threshold every Thursday · 30-min time trial in weeks 3 and 12"
     }
   ],
   "checkpoints": [
@@ -32,21 +32,21 @@
       "id": "strength",
       "group": "stronger",
       "metric": "strength_week",
-      "name": "Lift A + B every week",
+      "name": "Two leg days every week",
       "target": 2,
       "start": "2026-12-07",
-      "note": "Monday Lift A and Thursday Lift B. Record them as Strength activities on the watch."
+      "note": "Wednesday heavy legs and Friday lighter legs (Friday can be rest in a rough week). Record them as Strength activities on the watch."
     },
     {
       "id": "long-run",
       "group": "stronger",
-      "metric": "long_run_min",
-      "name": "90-minute long run",
+      "metric": "long_run_mi",
+      "name": "9-mile long run",
       "baseline": null,
-      "target": 90,
+      "target": 9,
       "start": "2026-12-07",
       "by": "2027-02-20",
-      "note": "Longest run in the last 3 weeks, in minutes. Builds from 40 min; week 11 (Sat Feb 20) is the 90-minute run. Goal is no cramping."
+      "note": "Longest run in the last 3 weeks, in miles. Builds from 4 mi in week 3; week 11 (Sat Feb 20) is the 9-mile run, all easy."
     },
     {
       "id": "drift",
@@ -96,14 +96,14 @@
       "id": "5k",
       "group": "faster",
       "metric": "race_5k",
-      "name": "5K time trial (week 12)",
+      "name": "5K prediction 29:00",
       "baseline": 1823,
       "target": 1740,
       "start": "2026-12-07",
-      "by": "2027-02-27",
+      "by": "2027-02-28",
       "scoreboard": true,
       "suggested": true,
-      "note": "Tracks Garmin's 5K prediction (30:23 at the start) until the Feb 27 time trial. The plan doesn't set a time; 29:00 is a suggested target, so change it if you like."
+      "note": "Tracks Garmin's 5K prediction (30:23 at the start). The plan's real test is the 30-minute time trial: week 3 (Tue Dec 22) and the retest in week 12 (Tue Feb 23). 29:00 is a suggested target, so change it if you like."
     },
     {
       "id": "vo2",
@@ -146,7 +146,18 @@
       "name": "Easy runs truly easy",
       "target": 0.8,
       "start": "2026-12-07",
-      "note": "Share of run miles over the last 2 weeks from runs averaging HR 152 or lower. Everything except tempo finishes should be easy."
+      "note": "Share of run miles over the last 2 weeks from runs averaging HR 152 or lower. Easy runs should sit in Zone 2 (125–145 bpm until the time trial resets it)."
+    },
+    {
+      "id": "miles",
+      "group": "faster",
+      "metric": "run_mi_week",
+      "name": "15+ miles a week",
+      "baseline": null,
+      "target": 15,
+      "start": "2026-12-07",
+      "by": "2027-02-14",
+      "note": "Average running miles per week over the last 4 weeks. Build from about 6 by no more than 10–15% a week."
     }
   ]
 }

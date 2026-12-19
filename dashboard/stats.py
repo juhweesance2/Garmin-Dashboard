@@ -32,6 +32,7 @@ class Ctx:
             for l in logs or []:
                 if isinstance(l, dict) and l.get("cat"):
                     self.manual_sessions.append({"date": d, "cat": l["cat"], "title": l.get("title") or l["cat"].title(), "manual": True})
+        name_sets(self.details, self.manual.get("setNames") or {})
 
     def day(self, d):
         return self.days.get(d.isoformat() if isinstance(d, date) else d)
@@ -61,6 +62,28 @@ class Ctx:
         return len(garmin) + len(manual_dates - garmin_dates)
 
 # ------------------------------------------------------------------ helpers
+
+UNKNOWN_EX = {"Unknown", "Exercise", ""}
+
+
+def name_sets(details, overrides):
+    """Garmin labels sets it couldn't recognise "Unknown". Your own names (manual_data.json
+    setNames = {"<activity id>": {"<set index>": "Squat"}}) win; otherwise the set takes the
+    name of the next named set in the session (else the previous one) and is marked as a guess,
+    so it counts toward volume but never toward the 1-rep-max progression."""
+    for aid, det in details.items():
+        sets = det.get("sets") or []
+        ov = overrides.get(str(aid)) or {}
+        for i, st in enumerate(sets):
+            st.pop("guessed", None)
+            st["raw"] = st.get("raw") or st.get("exercise")
+            if ov.get(str(i)):
+                st["exercise"], st["named"] = ov[str(i)], True
+            elif st["raw"] in UNKNOWN_EX:
+                nxt = next((x.get("raw") or x.get("exercise") for x in sets[i + 1:] if (x.get("raw") or x.get("exercise")) not in UNKNOWN_EX), None)
+                prv = next((x["exercise"] for x in reversed(sets[:i]) if x.get("raw") not in UNKNOWN_EX), None)
+                st["exercise"] = nxt or prv or "Unnamed set"
+                st["guessed"] = True
 
 
 def run_pace(a):
@@ -92,6 +115,8 @@ def strength_sessions(ctx):
             x["reps"] += r
             x["volume"] += w * r
             vol += w * r
+            if s.get("guessed"):
+                continue  # counts toward volume, but a guess never sets a lift's 1RM
             if w:
                 x["topKg"] = max(x["topKg"] or 0, w)
             est = e1rm(w, r)
@@ -583,7 +608,7 @@ def week_adherence(ctx, ws):
         done[c] = ctx.sessions_in(ws, we, c)
     tot = sum(planned.values())
     hit = sum(min(done[c], planned[c]) for c in planned)
-    return {"weekStart": ws.isoformat(), "planned": tot, "hit": hit, "upcoming": upcoming,
+    return {"weekStart": ws.isoformat(), "planned": tot, "hit": hit, "upcoming": upcoming, "total": tot + upcoming,
             "pct": rnd(hit / tot, 3) if tot else None, "byCat": {c: [min(done[c], planned[c]), planned[c]] for c in planned}}
 
 # ------------------------------------------------------------------ builders
@@ -613,8 +638,9 @@ def act_full(ctx, a):
         b["splits"] = [dict(x, elevGainFt=rnd((s.get("elevGainM") or 0) * 3.28084, 0)) for x, s in zip(b["splits"], det["splits"])]
     if det.get("sets"):
         grouped = {}
-        for s in det["sets"]:
-            grouped.setdefault(s["exercise"], []).append({"reps": s.get("reps"), "lb": rnd((s.get("weightKg") or 0) * KG_TO_LB, 0) or None})
+        for i, s in enumerate(det["sets"]):
+            grouped.setdefault(s["exercise"], []).append({"reps": s.get("reps"), "lb": rnd((s.get("weightKg") or 0) * KG_TO_LB, 0) or None,
+                                                          "i": i, "guessed": bool(s.get("guessed")), "named": bool(s.get("named"))})
         b["exercises"] = [{"name": k, "sets": v} for k, v in grouped.items()]
     return b
 
@@ -979,12 +1005,29 @@ def _score(v, green, yellow, higher=True):
 
 
 def minimum_week_hit(ctx, ws):
-    for dow, cat in ctx.plan.get("minimumWeek") or []:
-        d = (ws + timedelta(days=DOW.index(dow))).isoformat()
-        # any session of that kind in the same week counts: swapping a day is fine
-        if not ctx.sessions_in(ws, ws + timedelta(days=6), cat):
-            return False
-    return True
+    """Each required session (e.g. Mon lift, Fri run, Sat run) needs its own finished workout of
+    that kind on that day or later in the week (a make-up counts, an earlier run doesn't stand in
+    for Saturday's long run). status: hit | on_track (nothing missed yet) | missed."""
+    req = ctx.plan.get("minimumWeek") or []
+    used, items = set(), []
+    last = min(ws + timedelta(days=6), ctx.today)
+    for dow, cat in req:
+        d = ws + timedelta(days=DOW.index(dow))
+        dates = sorted({a["date"] for a in ctx.acts_in(d, last, cat)} | {m["date"] for m in ctx.manual_sessions
+                       if m["cat"] == cat and d.isoformat() <= m["date"] <= last.isoformat()})
+        got = next((x for x in dates if (x, cat) not in used), None)
+        if got:
+            used.add((got, cat))
+        items.append({"dow": dow, "cat": cat, "done": bool(got), "future": d >= ctx.today and not got})
+    if not req:
+        status = None
+    elif all(i["done"] for i in items):
+        status = "hit"
+    elif ws + timedelta(days=6) < ctx.today:
+        status = "missed"
+    else:
+        status = "on_track"
+    return {"status": status, "items": items}
 
 
 def checkin_week(ctx, ws):
@@ -1004,9 +1047,10 @@ def checkin_week(ctx, ws):
             adh = week_adherence(ctx, ws)
             if adh["planned"]:
                 val = adh["pct"]
-                mw = minimum_week_hit(ctx, ws)
+                mw = minimum_week_hit(ctx, ws)["status"] == "hit"
                 score = "green" if val >= 0.8 else "yellow" if mw or val >= 0.5 else "red"
-                detail = f"{adh['hit']} of {adh['planned']} sessions" + (" · minimum week hit" if mw and val < 0.8 else "")
+                # same words as Week by week: optional sessions (Wed walk) never count, upcoming ones do
+                detail = f"{adh['hit']} of {adh['total']} planned done" + (f" · {adh['upcoming']} still to come" if adh["upcoming"] else "") + (" · minimum week hit" if mw and val < 0.8 else "")
             else:
                 detail = "Nothing planned yet"
         elif a == "protein":

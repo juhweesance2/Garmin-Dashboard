@@ -816,8 +816,6 @@ def build_training(ctx):
             "efficiency": weekly_spark(ctx, "efficiency", 16, 28),
             "cadence": weekly_spark(ctx, "cadence", 16, 28),
         },
-        "shoes": [dict(g, mi=rnd((g.get("km") or 0) / 1.609344, 0), maxMi=rnd((g.get("maxKm") or 0) / 1.609344, 0) or None)
-                  for g in (ctx.fit.get("gear") or [])],
     }
 
 

@@ -731,9 +731,6 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
   .hv-card .hv-legend{ grid-column:3; grid-row:3; border-top:none; padding-top:0; }
 }
 
-.shoes{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px 24px; }
-.shoe{ display:grid; gap:6px; }
-.shoe-h{ display:flex; align-items:baseline; gap:8px; justify-content:space-between; } .shoe-h .lv{ white-space:nowrap; }
 
 .show-sm{ display:none; } @media (max-width:620px){ .show-sm{ display:block; } }
 
@@ -1821,19 +1818,9 @@ function renderTraining(){
       <div class="card"><h3>Cadence</h3><div class="small muted">Average steps per minute on runs, 4-week rolling. Easy-run target 165–170 spm.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:165, refLabel:'165 target', xLabels: xl(TR.running.cadence)})}</div>
     </div>
     ${zonesHtml((TR.planStatus || {}).zones, TR.z2Weekly)}
-    ${shoesHtml(TR.shoes)}
   </section>`;
   renderLog();
   fillCharts(el);
-}
-function shoesHtml(shoes){
-  if(!shoes || !shoes.length) return '';
-  const rows = shoes.map(g => { const max = g.maxMi || 400, f = Math.min(1, (g.mi || 0) / max), left = Math.max(0, max - (g.mi || 0));
-    const st = f >= 1 ? ['bad', 'Past its mileage'] : f >= .8 ? ['warn', `${fmtInt(left)} mi left`] : ['good', `${fmtInt(left)} mi left`];
-    return `<div class="shoe"><div class="shoe-h"><b>${esc(g.name)}</b><span class="lv ${st[0] === 'good' ? 'good' : 'warn'}"${st[0] === 'bad' ? ' style="color:var(--bad)"' : ''}>${st[1]}</span></div>
-      <div class="track thin"><i style="width:${f * 100}%;background:${f >= .8 ? 'var(--warn)' : 'var(--s-run)'}"></i></div>
-      ${g.model && g.model !== g.name ? `<div class="tiny muted" style="margin-top:-4px">${esc(g.model)}</div>` : ''}<div class="tiny muted num">${fmtInt(g.mi)} of ~${fmtInt(max)} mi · ${g.runs ?? 0} run${g.runs === 1 ? '' : 's'}${g.since ? ` · since ${fmtDay(g.since)}, ${dt(g.since).getFullYear()}` : ''}</div></div>`; }).join('');
-  return `<div class="card" style="margin-top:16px"><h3>Running shoes</h3><div class="small muted" style="margin-bottom:8px">Mileage per shoe from Garmin Connect Gear. Most shoes are worth replacing around 300–500 mi; the limit is the one you set in Garmin (400 mi by default).</div><div class="shoes">${rows}</div></div>`;
 }
 function zonesHtml(zones, z2){
   if(!zones || !zones.length) return '';

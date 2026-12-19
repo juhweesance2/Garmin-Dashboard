@@ -56,6 +56,11 @@ h1{ font-size:clamp(28px, 5vw, 44px); font-weight:700; letter-spacing:-0.03em; l
 .head-actions{ display:flex; gap:10px; align-items:center; }
 .chip{ display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px; background:var(--panel); border:1px solid var(--border); font-size:13px; color:var(--muted); white-space:nowrap; }
 .icon-btn{ width:42px; height:42px; border-radius:50%; background:var(--panel); border:1px solid var(--border); display:grid; place-items:center; }
+.set-fix{ margin-top:12px; padding:12px 14px; border-radius:var(--radius-sm); background:var(--raised); display:grid; gap:8px; }
+.set-fix-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size:14px; }
+.set-fix-row select{ min-height:44px; padding:0 10px; border-radius:10px; border:1px solid var(--border); background:var(--panel); color:var(--text); font:inherit; }
+sup.guess{ color:var(--warn); font-weight:700; margin-left:1px; }
+#theme-toggle .ic-sun, [data-theme="dark"] #theme-toggle .ic-moon{ display:none; } [data-theme="dark"] #theme-toggle .ic-sun{ display:block; }
 .icon-btn svg{ width:19px; height:19px; stroke:var(--text); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .dot{ width:8px; height:8px; border-radius:50%; background:var(--good); }
 button.chip{ cursor:pointer; font:inherit; font-size:13px; }
@@ -627,11 +632,11 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .ci .tiny{ grid-column:1 / -1; margin-top:-2px; }
 .ci-pick{ display:inline-flex; gap:6px; }
 .ci-pick button{ font-size:12px; font-weight:650; padding:4px 10px; border-radius:99px; border:1px solid var(--border); color:var(--muted); }
-.ci-pick button[aria-pressed="true"].green{ background:var(--good-bg); color:var(--good); border-color:var(--good); }
+.ci-pick button[aria-pressed="true"].green{ background:var(--ci-g-bg); color:var(--ci-g); border-color:var(--ci-g); }
 .ci-pick button[aria-pressed="true"].yellow{ background:var(--warn-bg); color:var(--warn); border-color:var(--warn); }
 .ci-pick button[aria-pressed="true"].red{ background:var(--bad-bg); color:var(--bad); border-color:var(--bad); }
 .ci-hist{ display:flex; gap:5px; } .ci-hist i{ width:12px; height:12px; border-radius:4px; background:var(--bar-empty); display:inline-block; }
-.ci-hist i.green{ background:var(--good); } .ci-hist i.yellow{ background:var(--warn); } .ci-hist i.red{ background:var(--bad); }
+.ci-hist i.green{ background:var(--ci-g); } .ci-hist i.yellow{ background:var(--warn); } .ci-hist i.red{ background:var(--bad); }
 .fuel svg.mini{ width:100%; height:84px; margin-top:8px; overflow:visible; }
 .meal-t td:first-child{ font-weight:650; white-space:nowrap; }
 .sample-note{ font-size:12px; font-weight:650; color:var(--warn); background:var(--warn-bg); padding:3px 8px; border-radius:6px; }
@@ -701,6 +706,29 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .hist-chart{ margin-bottom:8px; }
 .log-month{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:16px 4px 6px; border-bottom:1px solid var(--border); position:sticky; top:64px; background:var(--panel); z-index:1; }
 @media (max-width:720px){ .log-month{ top:0; } }
+/* check-in "Green" reads as true green (user's choice 2026-12-19); the rest of the site keeps blue = good */
+:root{ --ci-g:#1E7B45; --ci-g-bg:#DDF1E4; } [data-theme="dark"]{ --ci-g:#5BD48F; --ci-g-bg:#0F2A1B; }
+.pill.ci-green{ background:var(--ci-g-bg); color:var(--ci-g); }
+
+/* ---- touch targets: 44 px minimum on phones and touch screens (audit section 2) */
+.dlg-x{ position:absolute; top:10px; right:10px; width:44px; height:44px; z-index:6; }
+#sync-dlg h3, #token-dlg h3{ padding-right:48px; }
+#session-dlg .m-head{ padding-right:64px; }
+td.nw, .nw{ white-space:nowrap; }
+@media (max-width:760px), (pointer:coarse){
+  .btn, .day-actions .btn{ min-height:44px; padding-top:0; padding-bottom:0; }
+  .day-actions .btn{ padding-left:14px; padding-right:14px; font-size:13px; }
+  .ci-pick{ gap:8px; flex-wrap:wrap; }
+  .ci-pick button{ min-height:44px; min-width:64px; padding:0 14px; font-size:13px; }
+  .icon-btn{ width:44px; height:44px; }
+  .chip{ min-height:44px; padding:0 14px; }
+  .tab{ min-height:48px; justify-content:center; }
+  .up-next .link{ min-height:44px; display:flex; align-items:center; }
+  .hist-sel, .hist-q{ min-height:44px; }
+  .seg button{ min-height:44px; }
+}
+/* narrow phones: shorter sync chip so the greeting has room */
+@media (max-width:480px){ .head-actions{ gap:8px; } }
 </style>
 </head>
 <body>
@@ -715,7 +743,7 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
     <div class="head-actions">
       <button class="chip" id="sync-chip" title="Sync status"><span class="dot"></span><span id="sync-text">Synced</span></button>
       <button class="icon-btn" id="edit-setup" aria-label="Set up saving notes" title="Set up saving notes"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-      <button class="icon-btn" id="theme-toggle" aria-label="Switch light/dark theme" title="Switch light/dark theme"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      <button class="icon-btn" id="theme-toggle" aria-label="Switch light/dark theme" title="Switch light/dark theme"><svg class="ic-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     </div>
   </div>
   <div id="mock-banner"></div>
@@ -748,11 +776,13 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 <dialog id="act-dlg" aria-label="Workout details"><div id="act-body"></div></dialog>
 
 <dialog id="session-dlg">
+  <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="session-body"></div>
   <div class="dlg-actions" style="margin-top:14px"><button class="btn" data-close>Close</button></div>
 </dialog>
 
 <dialog id="sync-dlg">
+  <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h3>Garmin sync</h3>
   <dl class="sync-facts"><dt>Last sync</dt><dd id="sync-last"></dd><dt>Next sync</dt><dd id="sync-next"></dd></dl>
   <p class="small muted" style="margin-top:10px">Syncs run about 8:30 AM, 2:00 PM and 8:00 PM Pacific, with a backup slot for each. GitHub can start them up to a few hours late. After a sync, the page takes about a minute to update.</p>
@@ -761,6 +791,7 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 </dialog>
 
 <dialog id="token-dlg">
+  <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h3>Save notes and check-offs</h3>
   <p class="small muted" style="margin-top:8px">Notes and manual check-offs are saved to <code>manual_data.json</code> in your repo. Paste a fine-grained GitHub token for this repo only, with Contents: read &amp; write (and Actions: read &amp; write if you want the Sync now button). It's stored only in this browser on this device, never in the page, so it can't leak through the public site.</p>
   <input id="token-input" type="password" autocomplete="off" placeholder="github_pat_…">
@@ -821,7 +852,7 @@ const TILE_ICONS = {
 
 /* ------------------------------------------------------------ tooltip */
 const tip = $('#tip');
-document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if(!t) return; tip.textContent = t.dataset.tip; tip.style.opacity = 1; });
+document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if(!t) return; if(e.pointerType !== 'mouse' && t.closest('[data-hv]')) return; /* on touch, the info line under the calendar shows it */ tip.textContent = t.dataset.tip; tip.style.opacity = 1; });
 document.addEventListener('pointermove', e => { if(tip.style.opacity !== '1') return; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); const y = e.clientY - tip.offsetHeight - 12; tip.style.left = x + 'px'; tip.style.top = (y < 8 ? e.clientY + 18 : y) + 'px'; });
 document.addEventListener('pointerout', e => { if(e.target.closest('[data-tip]')) tip.style.opacity = 0; });
 function hvShow(c){ const box = $('#hv-info'); if(!c || !box) return; box.textContent = c.dataset.hv; document.querySelectorAll('.hv-days i.sel').forEach(x => x.classList.remove('sel')); c.classList.add('sel'); }
@@ -1032,7 +1063,7 @@ const Sync = (() => {
   const built = () => DATA.meta.generatedAtISO ? new Date(DATA.meta.generatedAtISO) : null;
   const api = p => `https://api.github.com/repos/${DATA.meta.repo}/actions/workflows/update.yml${p}`;
   const hdr = () => ({ 'Authorization': `Bearer ${Store.token()}`, 'Accept': 'application/vnd.github+json' });
-  function ago(d){ const m = Math.round((Date.now() - d) / 60000); if(m < 1) return 'just now'; if(m < 60) return `${m} min ago`; const h = Math.floor(m / 60); return h < 24 ? `${h}h ${m % 60 ? (m % 60) + 'm ' : ''}ago` : `${Math.floor(h / 24)}d ago`; }
+  function ago(d){ const m = Math.floor((Date.now() - d) / 60000); if(m < 1) return 'just now'; if(m < 60) return `${m} min ago`; const h = Math.floor(m / 60); return h < 24 ? `${h}h ${m % 60 ? (m % 60) + 'm ' : ''}ago` : `${Math.floor(h / 24)}d ago`; }
   function pacificParts(d){ const p = new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', hour:'numeric', minute:'numeric', hourCycle:'h23'}).formatToParts(d); return { h: +p.find(x => x.type === 'hour').value, m: +p.find(x => x.type === 'minute').value }; }
   function nextSlot(){ const {h, m} = pacificParts(new Date()); const now = h * 60 + m; const s = SLOTS.find(([sh, sm]) => sh * 60 + sm > now) || SLOTS[0]; const t = new Date(2000, 0, 1, s[0], s[1]); return t.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) + ' Pacific' + (s === SLOTS[0] && now >= SLOTS[0][0] * 60 + SLOTS[0][1] ? ', tomorrow' : ''); }
   function isStale(){
@@ -1078,16 +1109,19 @@ const Sync = (() => {
   function quiet(){ if(Store.token()) dispatch().catch(() => {}); }
   return { built, ago, nextSlot, isStale, syncNow, explain, reload, quiet };
 })();
+let syncAgo = '';   // the one "X ago" string the header chip and the sync popup both show
 function renderSyncChip(){
   const b = Sync.built(); const chip = $('#sync-chip');
-  $('#sync-text').textContent = b ? `Synced ${Sync.ago(b)}` : `Synced ${DATA.meta.generatedAt}`;
+  syncAgo = b ? Sync.ago(b) : '';
+  $('#sync-text').innerHTML = b ? `<span class="sync-word">Synced </span>${syncAgo}` : `Synced ${esc(DATA.meta.generatedAt)}`;
+  if($('#sync-dlg').open) $('#sync-last').textContent = DATA.meta.generatedAt + (syncAgo ? ` (${syncAgo})` : '');
   chip.classList.toggle('stale', Sync.isStale());
   chip.title = `Last sync ${DATA.meta.generatedAt}. Tap for sync options.`;
 }
-setInterval(renderSyncChip, 60000);
+(function tick(){ const b = Sync.built(); const ms = b ? 60000 - ((Date.now() - b) % 60000) + 50 : 60000; setTimeout(() => { renderSyncChip(); tick(); }, ms); })();
 $('#sync-chip').addEventListener('click', () => {
-  const b = Sync.built();
-  $('#sync-last').textContent = DATA.meta.generatedAt + (b ? ` (${Sync.ago(b)})` : '');
+  renderSyncChip();
+  $('#sync-last').textContent = DATA.meta.generatedAt + (syncAgo ? ` (${syncAgo})` : '');
   $('#sync-next').textContent = 'About ' + Sync.nextSlot();
   const st = $('#sync-status'); st.className = 'save-status'; st.textContent = Sync.isStale() ? 'This is older than expected. A scheduled sync was probably late or skipped. Tap Sync now.' : '';
   $('#sync-dlg').showModal();
@@ -1300,7 +1334,7 @@ function readinessPanel(R){
   if(h && isNum(h.lastNight)){ const inR = isNum(h.low) ? (h.lastNight < h.low ? 'below' : h.lastNight > h.high ? 'above' : 'within') : null;
     rows.push(['HRV', `${fmtInt(h.lastNight)}<span class="u">ms</span>`, isNum(h.low) ? `normal ${h.low}–${h.high}` : 'range still being learned', inR === 'below' ? lv('warn','Low') : inR ? lv('good','Normal') : '']); }
   else rows.push(['HRV', '—', 'No reading last night', '']);
-  if(isNum(R.rhr)){ const d = isNum(R.rhrAvg28) ? R.rhr - R.rhrAvg28 : 0; rows.push(['Resting HR', `${R.rhr}<span class="u">bpm</span>`, isNum(R.rhrAvg28) ? `4-wk avg ${fmtInt(R.rhrAvg28)}` : '', d >= 5 ? lv('warn','High') : lv('good','Normal')]); }
+  if(isNum(R.rhr)){ const d = isNum(R.rhrAvg28) ? R.rhr - R.rhrAvg28 : 0; rows.push(['Resting HR', `${R.rhr}<span class="u">bpm</span>`, isNum(R.rhrAvg28) ? `this morning · 4-wk avg ${fmtInt(R.rhrAvg28)}` : 'this morning', d >= 5 ? lv('warn','High') : lv('good','Normal')]); }
   const bb = R.bb || {};
   if(isNum(bb.bbNow) || isNum(bb.bbWake)) rows.push(['Body Battery', `${bb.bbNow ?? '—'}`, isNum(bb.bbWake) ? `woke at ${bb.bbWake}` : '', (bb.bbWake ?? bb.bbHigh ?? 0) >= 70 ? lv('good','Charged') : lv('ok','Low')]);
   const st = R.stress || {};
@@ -1497,7 +1531,7 @@ function recoveryCards(R){
   // resting HR
   out.push(isNum(R.rhr) ? `<div class="card"><div class="eyebrow">Resting heart rate</div>
     <div class="rec-big num">${R.rhr}<span class="unit">bpm</span></div>
-    <div class="cmp">${cmpText(R.rhr, R.rhrAvg28, '4-week avg', ' bpm', fmtInt, 'lower')}</div>
+    <div class="cmp">This morning. ${cmpText(R.rhr, R.rhrAvg28, '4-week avg', ' bpm', fmtInt, 'lower')}</div>
     <div class="read">${isNum(R.rhrAvg28) && R.rhr - R.rhrAvg28 >= 5 ? 'Noticeably above normal: possible fatigue, stress or illness.' : 'Lower over the months generally means better aerobic fitness.'}</div></div>`
     : `<div class="card"><div class="eyebrow">Resting heart rate</div>${empty('No resting HR yet today', '')}</div>`);
 
@@ -1538,7 +1572,7 @@ function renderTodayWorkout(){
 
 /* ------------------------------------------------------------ NUTRITION (Cronometer) + WEEKLY CHECK-IN */
 const SCORE_TXT = { green:'Green', yellow:'Yellow', red:'Red' };
-const SCORE_PILL = { green:'good', yellow:'warn', red:'bad' };
+const SCORE_PILL = { green:'ci-green', yellow:'warn', red:'bad' };
 const CARB_TXT = { high:'Higher-carb day', normal:'Normal carbs', low:'Lower-carb day' };
 function sampleTag(){ return DATA.nutrition && DATA.nutrition.sample ? ' <span class="sample-note">Sample food numbers</span>' : ''; }
 function carbPill(c){ return c ? `<span class="carb ${esc(c)}"><i></i>${esc(CARB_TXT[c] || c)}</span>` : ''; }
@@ -1590,7 +1624,16 @@ function checkinCard(W, {title='Sunday check-in', editable=true} = {}){
   const reds = W.reds;
   return `<div class="card"><div class="sec-head" style="margin:0 0 6px"><h3>${esc(title)}${W.week ? ` · week ${W.week}` : ''}</h3><span class="small muted">${W.done ? 'Week complete' : 'Week so far'}</span></div>
     ${checkinItems(W, editable)}
-    <div class="small ${reds >= 2 ? '' : 'muted'}" style="margin-top:10px${reds >= 2 ? ';color:var(--bad);font-weight:600' : ''}">${reds >= 2 ? (W.done ? `${reds} reds: cut next week's volume by about 20% and drop the tempo finish.` : `${reds} reds so far. Two or more on Sunday means cutting next week's volume by about 20%.`) : W.minimumWeek ? 'Minimum week hit (Mon lift, Fri run, Sat run). That counts as a win.' : 'Minimum week: Mon lift, Fri run, Sat run.'}</div></div>`;
+    <div class="small ${reds >= 2 ? '' : 'muted'}" style="margin-top:10px${reds >= 2 ? ';color:var(--bad);font-weight:600' : ''}">${reds >= 2 ? (W.done ? `${reds} reds: cut next week's volume by about 20% and drop the tempo finish.` : `${reds} reds so far. Two or more on Sunday means cutting next week's volume by about 20%.`) : minWeekText(W.minimumWeek)}</div></div>`;
+}
+const DOW_NAME = {mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun'};
+function minWeekText(M){
+  if(!M || !M.status) return '';
+  const it = M.items.map(i => `${DOW_NAME[i.dow]} ${i.cat === 'strength' ? 'lift' : i.cat}${i.done ? ' ✓' : ''}`).join(', ');
+  if(M.status === 'hit') return `Minimum week hit (${it}). That counts as a win.`;
+  if(M.status === 'missed') return `Minimum week missed (${it}). Never miss twice: next week, at least hit the minimum.`;
+  const left = M.items.filter(i => !i.done).map(i => `${DOW_NAME[i.dow]} ${i.cat === 'strength' ? 'lift' : i.cat}`);
+  return `On track for the minimum week (${it}). Still to do: ${left.join(', ')}.`;
 }
 function checkinHistory(H){
   if(!H || !H.length) return '';
@@ -1713,7 +1756,7 @@ function renderTraining(){
     <div class="sec-head"><h2>Running detail</h2><span class="sec-note">Is running getting faster at the same effort?</span></div>
     <div class="grid g2">
       <div class="card"><h3>Weekly running distance</h3>${runMi}</div>
-      <div class="card"><h3>Pace of every run</h3><div class="small muted">Each dot is one run (lower is faster). Races are marked in orange.</div>${paceChart(TR.running.pace)}</div>
+      <div class="card"><h3>Pace of every run</h3><div class="small muted">Each dot is one run. Higher on the chart is faster. Races are the gold dots.</div>${paceChart(TR.running.pace)}</div>
       <div class="card"><h3>Aerobic efficiency</h3><div class="small muted">Distance covered per heartbeat on steady runs, 4-week rolling. Up means you're faster at the same heart rate.</div>${lineChart(TR.running.efficiency.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : p.v.toFixed(2) + ' m/beat'}`})), {height:150, color:'var(--s-run)', fmt: v => v.toFixed(2), xLabels: xl(TR.running.efficiency)})}</div>
       <div class="card"><h3>Cadence</h3><div class="small muted">Average steps per minute on runs, 4-week rolling. Easy-run target 165–170 spm.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:165, refLabel:'165 target', xLabels: xl(TR.running.cadence)})}</div>
     </div>
@@ -1725,7 +1768,7 @@ function renderTraining(){
 function zonesHtml(zones, z2){
   if(!zones || !zones.length) return '';
   const cols = ['var(--ink-green)', 'var(--s-cycle)', 'var(--s-strength)', 'var(--bad)'];
-  const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b></td><td class="r num">${z.hr[0]}–${z.hr[1]}</td><td class="r num hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
+  const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b></td><td class="r num nw">${z.hr[0]}–${z.hr[1]}</td><td class="r num nw hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
   const bars = (z2 || []).map(w => ({label: weekLabel(w.weekStart), v: isNum(w.share) ? w.share * 100 : null, color: isNum(w.share) && w.share >= .8 ? 'var(--good)' : 'var(--ink-green)', tip: `Week of ${weekLabel(w.weekStart)}: ${isNum(w.share) ? Math.round(w.share*100) + '% of ' + fmt1(w.runMi) + ' mi' : 'no runs'} in Zone 2 (avg HR ≤ 152)`}));
   return `<div class="grid g2" style="margin-top:16px">
     <div class="card"><h3>Your heart-rate zones</h3><div class="small muted">From your plan. Working threshold is about 172 bpm.</div><div class="table-wrap"><table><thead><tr><th>Zone</th><th class="r">HR</th><th class="r hide-sm">Pace</th><th>Use</th></tr></thead><tbody>${rows}</tbody></table></div></div>
@@ -2037,8 +2080,8 @@ function weekList(weeks){
     const ws = w.weekStart, we = (() => { const d = dt(ws); d.setDate(d.getDate() + 6); return d; })();
     const inWk = acts.filter(a => dt(a.date) >= dt(ws) && dt(a.date) <= we).sort((a, b) => a.date < b.date ? -1 : 1);
     const mins = Object.values(w.minutes).reduce((x, y) => x + y, 0);
-    const a = w.adherence, tot = (a.planned || 0) + (a.upcoming || 0);
-    const plan = tot ? `<div class="wk-plan"><div class="track thin ${a.planned && a.pct >= .8 ? 'met' : ''}"><i style="width:${a.hit / tot * 100}%"></i></div><span style="white-space:nowrap">${a.hit} of ${tot} planned done</span></div>` : '';
+    const a = w.adherence, tot = a.total ?? ((a.planned || 0) + (a.upcoming || 0));
+    const plan = tot ? `<div class="wk-plan"><div class="track thin ${a.planned && a.pct >= .8 ? 'met' : ''}"><i style="width:${a.hit / tot * 100}%"></i></div><span style="white-space:nowrap">${a.hit} of ${tot} planned done${a.upcoming ? ` · ${a.upcoming} to come` : ''}</span></div>` : '';
     const rng = `${fmtDay(ws)}–${we.getMonth() === dt(ws).getMonth() ? we.getDate() : MON_SHORT[we.getMonth()] + ' ' + we.getDate()}`;
     const lbl = idx === 0 ? 'This week' : idx === 1 ? 'Last week' : rng;
     return `<button class="wk-r ${logPeriod === 'wk:' + ws ? 'sel' : ''}" data-week="${ws}"><div class="wk-d">${lbl}${idx < 2 ? `<small>${rng}</small>` : ''}</div>
@@ -2102,11 +2145,28 @@ function actDetail(a){
     return `<div class="table-wrap"><table><thead><tr><th>Lap</th><th class="r">Dist</th><th class="r">Pace /mi</th><th class="r">Avg HR</th><th class="r">Cadence</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   if(a.exercises && a.exercises.length){
-    return `<div class="table-wrap"><table><thead><tr><th>Exercise</th><th>Sets</th></tr></thead><tbody>${a.exercises.map(e => `<tr><td><b>${esc(e.name)}</b></td><td class="num">${e.sets.map(s => `${s.lb ? s.lb + ' lb × ' : ''}${s.reps ?? '?'}`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
+    const guessed = a.exercises.flatMap(e => e.sets.filter(s => s.guessed).map(s => ({...s, name: e.name})));
+    const names = [...new Set([...(DATA.progress.strength.exercises || []).map(e => e.name), ...a.exercises.map(e => e.name)])].sort();
+    const fix = guessed.length ? `<div class="set-fix"><div class="small"><b>${guessed.length} set${guessed.length === 1 ? '' : 's'} Garmin couldn't name.</b> <span class="muted">Marked with ?, filed under the next exercise in the workout. Guesses count toward volume, not toward 1-rep max. Pick the right name:</span></div>
+      ${guessed.map(g => `<label class="set-fix-row"><span class="num">Set ${g.i + 1} · ${g.lb ? g.lb + ' lb × ' : ''}${g.reps ?? '?'}</span><select data-setname="${a.id}|${g.i}">${names.map(n => `<option${n === g.name ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`).join('')}
+      <div class="save-status" id="set-fix-st-${a.id}"></div></div>` : '';
+    return `<div class="table-wrap"><table><thead><tr><th>Exercise</th><th>Sets</th></tr></thead><tbody>${a.exercises.map(e => `<tr><td><b>${esc(e.name)}</b></td><td class="num">${e.sets.map(s => `${s.lb ? s.lb + ' lb × ' : ''}${s.reps ?? '?'}${s.guessed ? '<sup class="guess" title="Garmin didn\'t name this set; guessed">?</sup>' : ''}`).join(', ')}</td></tr>`).join('')}</tbody></table></div>${fix}`;
   }
   if(a.cat === 'strength') return '<div class="small muted">No set details recorded for this session. Add weights and reps in Garmin Connect to track progression.</div>';
   return '<div class="small muted">No lap detail for this activity (only the most recent 30 runs keep splits).</div>';
 }
+
+async function saveSetName(sel){
+  const [id, i] = sel.dataset.setname.split('|'); const st = document.getElementById('set-fix-st-' + id);
+  if(!Store.token()){ st.className = 'save-status err'; st.textContent = 'Saving needs your GitHub token on this device. Tap the pencil at the top to add it.'; return; }
+  sel.disabled = true; st.className = 'save-status'; st.textContent = 'Saving…';
+  try{
+    DATA.manual = await Store.enqueue(m => { m.setNames = m.setNames || {}; (m.setNames[id] = m.setNames[id] || {})[i] = sel.value; return m; }, `Name set ${+i + 1} of activity ${id}: ${sel.value}`);
+    st.className = 'save-status ok'; st.textContent = `Saved as ${sel.value}. Lift progression updates after the next sync.`;
+  }catch(e){ st.className = 'save-status err'; st.textContent = Store.explain(e); }
+  sel.disabled = false;
+}
+document.addEventListener('change', e => { const s = e.target.closest('[data-setname]'); if(s) saveSetName(s); });
 
 /* ------------------------------------------------------------ activity detail popup */
 function openAct(id){
@@ -2325,7 +2385,7 @@ function renderProgress(){
         bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
       const d1 = dt(h.date).getDate() === 1;
       const x = CONS_EXTRA !== 'none' ? habitsOf(h) : null;
-      const tt = x ? `${t}\n${['s', 'p', 'z'].map(k => x[k] && x[k].txt).filter(Boolean).join(' · ')}` : t;
+      const tt = x && !h.future ? `${t}\n${['s', 'p', 'z'].map(k => x[k] && x[k].txt || {s:'no steps synced', p:'protein not logged', z:'no sleep synced'}[k]).join(' · ')}` : t;
       let st = bg ? `background:${bg};` : '', hx = '';
       if(CONS_EXTRA === 'layers') st = `--wb:${bg || 'var(--bar-empty)'};` + (x ? `--sb:${layerBg(x.s)};--pb:${layerBg(x.p)};--zb:${layerBg(x.z)};` : '');
       if(CONS_EXTRA === 'rings' && x) st += `--r1:${ringC(x.s)};--r2:${ringC(x.p)};--r3:${ringC(x.z)};`;
@@ -2411,10 +2471,10 @@ function renderProgress(){
     </div>
   </section>
   <section>
-    <div class="sec-head"><h2>Speed</h2><span class="sec-note">Garmin's race predictions move as your running fitness changes. Lower is faster.</span></div>
+    <div class="sec-head"><h2>Speed</h2><span class="sec-note">Garmin's race predictions move as your running fitness changes. On these charts, higher is faster.</span></div>
     <div class="grid g2">
       <div class="card"><h3>5K prediction</h3>${lastPred ? `<div class="small muted">Now: 5K ${fmtTime(lastPred['5K'])} · 10K ${fmtTime(lastPred['10K'])} · Half ${fmtTime(lastPred.Half)}</div>` : ''}${predChart}</div>
-      <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">4-week rolling average. Lower is faster.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
+      <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">4-week rolling average. Higher is faster.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
     </div>
     <h3 style="margin:18px 0 10px">Personal records</h3>
     ${prCards ? `<div class="grid g4">${prCards}</div>` : empty('No personal records from Garmin yet', '')}
@@ -2475,7 +2535,7 @@ function showView(v, push=true){
 }
 document.addEventListener('click', e => {
   const x = e.target.closest('dialog [data-close]'); if(x) return x.closest('dialog').close();
-  if(e.target.tagName === 'DIALOG') return e.target.close(); // tap on the backdrop
+  if(e.target.tagName === 'DIALOG'){ const r = e.target.getBoundingClientRect(); if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return e.target.close(); } // tap on the backdrop
   const t = e.target.closest('[data-view]'); if(t) return showView(t.dataset.view);
   const f = e.target.closest('[data-filter]'); if(f){ logFilter = f.dataset.filter; logLimit = 15; document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b === f)); return renderLog(); }
   const wk = e.target.closest('[data-week]'); if(wk){ const k = 'wk:' + wk.dataset.week; logPeriod = logPeriod === k ? (DATA.training.planStatus ? 'plan' : '3m') : k; logLimit = 15; document.querySelectorAll('[data-week]').forEach(b => b.classList.toggle('sel', 'wk:' + b.dataset.week === logPeriod)); $('#log-period').innerHTML = logPeriodOptions(); renderLog(); if(logPeriod === k) $('#hist-head').scrollIntoView({behavior:'smooth', block:'start'}); return; }
@@ -2492,7 +2552,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { if(e.target.id === 'log-period'){ logPeriod = e.target.value; logLimit = 15; document.querySelectorAll('[data-week]').forEach(b => b.classList.toggle('sel', 'wk:' + b.dataset.week === logPeriod)); e.target.innerHTML = logPeriodOptions(); renderLog(); } });
 document.addEventListener('input', e => { if(e.target.id === 'log-q'){ logQuery = e.target.value; logLimit = 15; renderLog(); } });
-$('#theme-toggle').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try{ localStorage.setItem('dash.theme', t); }catch(e){} });
+$('#theme-toggle').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try{ localStorage.setItem('dash.theme', t); }catch(e){} $('#theme-toggle').setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); });
 
 function safe(name, fn){ try{ fn(); }catch(e){ errors.push(name + ': ' + e.message); console.error(name, e); const el = $('#view-' + name); if(el) el.innerHTML = `<div class="empty"><b>This view hit an error</b>${esc(e.message)}</div>`; } }
 safe('header', renderHeader);

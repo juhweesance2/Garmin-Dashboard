@@ -125,7 +125,8 @@
       "target": 58,
       "start": "2026-12-07",
       "by": "2027-02-28",
-      "scoreboard": true
+      "scoreboard": true,
+      "note": "7-day average of your morning resting HR from Garmin. Today shows just this morning's reading, so the two can differ by a few beats."
     },
     {
       "id": "pace150",

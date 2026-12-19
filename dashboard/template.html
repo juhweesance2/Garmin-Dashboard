@@ -710,6 +710,27 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 :root{ --ci-g:#1E7B45; --ci-g-bg:#DDF1E4; } [data-theme="dark"]{ --ci-g:#5BD48F; --ci-g-bg:#0F2A1B; }
 .pill.ci-green{ background:var(--ci-g-bg); color:var(--ci-g); }
 
+/* ---- charts and layout (audit section 3) */
+.mini-wrap{ display:flex; flex-direction:column; margin-top:auto; }
+.mini-days{ display:flex; gap:var(--gap); margin-top:4px; }
+.mini-days span{ flex:1; text-align:center; font-size:10px; line-height:1; color:var(--faint); }
+.mini-days span.now{ color:var(--text); font-weight:700; }
+.h-unit{ font-size:12px; font-weight:550; color:var(--faint); margin-left:4px; letter-spacing:0; }
+.g-pr{ grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); }
+@media (max-width:420px){ .g-pr{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; } }
+.rl-off{ margin:2px -10px; padding:9px 10px; border-radius:10px; border-bottom-color:transparent; box-shadow:inset 3px 0 0 var(--c); background:color-mix(in srgb, var(--c) 9%, transparent); }
+.rl-off.warn{ --c:var(--warn); } .rl-off.good{ --c:var(--good); }
+.rl-why{ font-style:normal; font-size:11.5px; font-weight:650; color:var(--c); margin-left:6px; }
+@media (min-width:1100px){
+  .hv-card{ width:auto; grid-template-columns:200px 400px minmax(0,1fr); grid-template-rows:auto auto auto 1fr; gap:18px 40px; }
+  .hv-card .hv-map, .hv-card .hv{ display:contents; }
+  .hv-card .hv-kv{ grid-column:1; grid-row:1 / span 4; }
+  .hv-card .hv-cal, .hv-card .hv-layers{ grid-column:2; grid-row:1 / span 4; }
+  .hv-card .hv-akey, .hv-card .hv-lnote{ grid-column:3; grid-row:1; }
+  .hv-card .hv-info{ grid-column:3; grid-row:2; text-align:left; margin-top:0; }
+  .hv-card .hv-legend{ grid-column:3; grid-row:3; border-top:none; padding-top:0; }
+}
+
 /* ---- touch targets: 44 px minimum on phones and touch screens (audit section 2) */
 .dlg-x{ position:absolute; top:10px; right:10px; width:44px; height:44px; z-index:6; }
 #sync-dlg h3, #token-dlg h3{ padding-right:48px; }
@@ -880,33 +901,37 @@ function labelEvery(slotW){ return Math.max(1, Math.ceil(44 / slotW)); }
 function miniBars(points, color, fmt){
   const W = 210, H = 64, n = points.length, gap = 8, bw = (W - gap*(n-1)) / n;
   const max = Math.max(1, ...points.map(p => isNum(p.v) ? p.v : 0));
-  let s = `<svg class="mini" viewBox="0 0 ${W} ${H+16}" preserveAspectRatio="none" role="img" aria-label="Last 7 days">`;
+  let s = `<div class="mini-wrap"><svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Last 7 days">`;
   points.forEach((p, i) => {
     const x = i * (bw + gap); const last = i === n - 1;
     const h = isNum(p.v) ? Math.max(3, p.v / max * H) : 3;
     s += `<rect x="${x}" y="0" width="${bw}" height="${H}" rx="4" fill="var(--panel)" opacity=".55"/>`;
     s += `<rect class="bar" style="animation-delay:${i*40}ms" x="${x}" y="${H-h}" width="${bw}" height="${h}" rx="4" fill="${isNum(p.v) ? color : 'var(--bar-empty)'}" opacity="${last || !isNum(p.v) ? 1 : .55}"/>`;
-    s += `<rect class="hit" x="${x-2}" y="0" width="${bw+4}" height="${H+16}" data-tip="${fmtDow(p.date)} ${fmtDay(p.date)}: ${isNum(p.v) ? fmt(p.v) : 'no data'}"/>`;
-    s += `<text class="lbl" x="${x + bw/2}" y="${H+13}" text-anchor="middle" style="font-size:10px">${fmtDow(p.date)[0]}</text>`;
+    s += `<rect class="hit" x="${x-2}" y="0" width="${bw+4}" height="${H}" data-tip="${fmtDow(p.date)} ${fmtDay(p.date)}: ${isNum(p.v) ? fmt(p.v) : 'no data'}"/>`;
   });
-  return s + '</svg>';
+  return s + `</svg><div class="mini-days" style="--gap:${(gap / W * 100).toFixed(2)}%">${points.map((p, i) => `<span${i === n - 1 ? ' class="now"' : ''}>${fmtDow(p.date)[0]}</span>`).join('')}</div></div>`;
 }
 
 /* bar chart with axis; bars: [{label, v, tip, color, dashed}] ; ref: optional target line */
-function _barChart(bars, {height=170, color='var(--ink-blue)', fmt=fmtInt, ref=null, refLabel='', W=640} = {}){
+function _barChart(bars, {height=170, color='var(--ink-blue)', fmt=fmtInt, ref=null, refLabel='', W=640, capOutliers=false} = {}){
   const H = height, L = 36, B = 22, T = 10;
-  const vmax = niceMax(Math.max(ref || 0, ...bars.map(b => isNum(b.v) ? b.v : 0)));
-  const y = scale(0, vmax, H - B, T); const n = bars.length; const slot = (W - L) / n; const bw = Math.min(28, slot * 0.62);
+  const RG = ref && refLabel ? Math.ceil(refLabel.length * 6.2) + 10 : 0;   // right gutter for the target label
+  const vals = bars.map(b => isNum(b.v) ? b.v : 0).sort((a, b) => b - a);
+  // a single day more than double the next one gets clipped (with its value shown) instead of squashing every other bar
+  const capped = capOutliers && vals[1] > 0 && vals[0] > vals[1] * 2;
+  const vmax = niceMax(Math.max(ref || 0, capped ? vals[1] * 1.15 : vals[0]));
+  const y = scale(0, vmax, H - B, T); const n = bars.length; const slot = (W - L - RG) / n; const bw = Math.min(28, slot * 0.62);
   let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">`;
-  for(let i = 0; i <= 2; i++){ const v = vmax * i / 2; s += `<line class="grid-line" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`; }
+  for(let i = 0; i <= 2; i++){ const v = vmax * i / 2; s += `<line class="grid-line" x1="${L}" x2="${W - RG}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`; }
   bars.forEach((b, i) => {
     const cx = L + slot * i + slot / 2; const x = cx - bw / 2;
-    if(b.dashed){ const hh = Math.max(4, (isNum(b.v) ? b.v : vmax*0.15)); s += `<rect x="${x}" y="${y(hh)}" width="${bw}" height="${H-B-y(hh)}" rx="4" fill="none" stroke="var(--faint)" stroke-dasharray="4 3"/>`; }
+    if(isNum(b.v) && b.v > vmax){ s += `<rect class="bar" x="${x}" y="${T + 6}" width="${bw}" height="${H-B-T-6}" rx="4" fill="${b.color || color}"/><path d="M${x} ${T+10} l${bw/2} -5 l${bw/2} 5" fill="none" stroke="var(--panel)" stroke-width="2"/><text class="lbl" x="${cx}" y="${T + 2}" text-anchor="middle" style="font-weight:650">${fmt(b.v)}</text>`; }
+    else if(b.dashed){ const hh = Math.max(4, (isNum(b.v) ? b.v : vmax*0.15)); s += `<rect x="${x}" y="${y(hh)}" width="${bw}" height="${H-B-y(hh)}" rx="4" fill="none" stroke="var(--faint)" stroke-dasharray="4 3"/>`; }
     else if(isNum(b.v) && b.v > 0){ s += `<rect class="bar" style="animation-delay:${i*25}ms" x="${x}" y="${y(b.v)}" width="${bw}" height="${H-B-y(b.v)}" rx="4" fill="${b.color || color}"/>`; }
     if(b.label && (n-1-i) % labelEvery(slot) === 0) s += `<text class="lbl" x="${cx}" y="${H-6}" text-anchor="middle">${esc(b.label)}</text>`;
     s += `<rect class="hit" x="${cx - slot/2}" y="${T}" width="${slot}" height="${H-B-T}" data-tip="${esc(b.tip || '')}"/>`;
   });
-  if(ref){ s += `<line x1="${L}" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".55"/><text class="lbl" x="${W}" y="${y(ref)-5}" text-anchor="end">${esc(refLabel)}</text>`; }
+  if(ref){ s += `<line x1="${L}" x2="${W - RG + 4}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".55"/>${refLabel ? `<text class="lbl" x="${W}" y="${y(ref)+4}" text-anchor="end" style="font-weight:650">${esc(refLabel)}</text>` : ''}`; }
   return s + '</svg>';
 }
 
@@ -1339,11 +1364,20 @@ function readinessPanel(R){
   if(isNum(bb.bbNow) || isNum(bb.bbWake)) rows.push(['Body Battery', `${bb.bbNow ?? '—'}`, isNum(bb.bbWake) ? `woke at ${bb.bbWake}` : '', (bb.bbWake ?? bb.bbHigh ?? 0) >= 70 ? lv('good','Charged') : lv('ok','Low')]);
   const st = R.stress || {};
   if(isNum(st.avg)) rows.push(['Stress', `${st.avg}`, isNum(st.avg7) ? `7-day avg ${fmtInt(st.avg7)}` : '', st.avg <= 25 ? lv('good','Calm') : st.avg <= 50 ? lv('ok','Moderate') : lv('warn','High')]);
+  // flag at most two rows that moved meaningfully from your baseline, warnings first
+  const flags = [];
+  if(s && isNum(R.sleepAvg7)){ const d = s.totalSec / 3600 - R.sleepAvg7; if(Math.abs(d) >= 1) flags.push(['Sleep', d < 0 ? 'warn' : 'good', `${d > 0 ? '+' : '−'}${fmt1(Math.abs(d))}h vs avg`]); }
+  if(h && isNum(h.lastNight) && isNum(h.low) && (h.lastNight < h.low || h.lastNight > h.high)) flags.push(['HRV', h.lastNight < h.low ? 'warn' : 'good', h.lastNight < h.low ? 'below normal' : 'above normal']);
+  if(isNum(R.rhr) && isNum(R.rhrAvg28)){ const d = R.rhr - R.rhrAvg28; if(d >= 5 || d <= -3) flags.push(['Resting HR', d >= 5 ? 'warn' : 'good', `${d > 0 ? '+' : '−'}${fmtInt(Math.abs(d))} vs avg`]); }
+  if(isNum(st.avg) && isNum(st.avg7) && st.avg - st.avg7 >= 10) flags.push(['Stress', 'warn', `+${fmtInt(st.avg - st.avg7)} vs avg`]);
+  if(isNum(bb.bbWake) && bb.bbWake < 40) flags.push(['Body Battery', 'warn', 'low on waking']);
+  const top = flags.sort((a, b) => (a[1] === 'warn' ? 0 : 1) - (b[1] === 'warn' ? 0 : 1)).slice(0, 2);
+  const flagOf = k => top.find(f => f[0] === k);
   return `<div class="ready-top">
       ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc[0] === 'good' ? 'var(--good)' : sc[0] === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
       <div><div class="eyebrow">Readiness</div><div class="ready-word">${score == null ? 'No score yet' : sc[1]}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · now ${R.readinessLatest.score}` : ''}`}</div></div>
     </div>
-    <div class="ready-list">${rows.map(([k, v, sub, badge]) => `<div class="rl"><span class="rl-k">${k}<span class="tiny faint">${esc(sub)}</span></span><span class="rl-v num">${v}</span><span class="rl-b">${badge}</span></div>`).join('')}</div>`;
+    <div class="ready-list">${rows.map(([k, v, sub, badge]) => { const f = flagOf(k); return `<div class="rl${f ? ' rl-off ' + f[1] : ''}"><span class="rl-k">${k}${f ? `<em class="rl-why">${esc(f[2])}</em>` : ''}<span class="tiny faint">${esc(sub)}</span></span><span class="rl-v num">${v}</span><span class="rl-b">${badge}</span></div>`; }).join('')}</div>`;
 }
 
 /* goal pillars: one column per thing you're training for */
@@ -1681,8 +1715,8 @@ function _weightChart(N, W){
 function nutritionSection(){
   const N = DATA.nutrition; if(!N) return '';
   const tgt = N.proteinTarget, P = N.plan || {}, lighter = GROUP_COLORS.lighter;
-  const prot = N.last14.map(r => ({label: fmtDow(r.date)[0], v: isNum(r.protein) ? r.protein : null, color: isNum(r.protein) && r.protein >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 45%, transparent)`, tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.protein) ? fmtInt(r.protein) + ' g protein' : 'not logged'}`}));
-  const kcal = N.last14.map(r => ({label: fmtDow(r.date)[0], v: isNum(r.kcal) ? r.kcal : null, color:'var(--muted)', tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.kcal) ? fmtInt(r.kcal) + ' kcal · ' + fmtInt(r.carbs) + ' g carbs · ' + fmtInt(r.fat) + ' g fat' : 'not logged'}${P.carbDays ? '\n' + (CARB_TXT[P.carbDays[['sun','mon','tue','wed','thu','fri','sat'][dt(r.date).getDay()]]] || '') : ''}`}));
+  const prot = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.protein) ? r.protein : null, color: isNum(r.protein) && r.protein >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 45%, transparent)`, tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.protein) ? fmtInt(r.protein) + ' g protein' : 'not logged'}`}));
+  const kcal = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.kcal) ? r.kcal : null, color:'var(--muted)', tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.kcal) ? fmtInt(r.kcal) + ' kcal · ' + fmtInt(r.carbs) + ' g carbs · ' + fmtInt(r.fat) + ' g fat' : 'not logged'}${P.carbDays ? '\n' + (CARB_TXT[P.carbDays[['sun','mon','tue','wed','thu','fri','sat'][dt(r.date).getDay()]]] || '') : ''}`}));
   const meals = (P.meals || []).map(m => `<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td class="hide-sm muted">${esc(m[2])}</td></tr>`).join('');
   const Wt = N.weight;
   return `<section>
@@ -1694,7 +1728,7 @@ function nutritionSection(){
       <div class="card"><h3>Protein, last 14 days</h3><div class="small muted">Target ${tgt} g a day. Full bars hit about ${tgt} g.${isNum(N.avgProtein7) ? ` Logged-day average this past week: <b class="num">${N.avgProtein7} g</b> over ${N.logged7} day${N.logged7 === 1 ? '' : 's'}.` : ''}</div>
         ${N.connected ? barChart(prot, {height:170, ref: tgt, refLabel: tgt + ' g', fmt: fmtInt}) : empty('No food logged yet', '')}</div>
       <div class="card"><h3>Calories, last 14 days</h3><div class="small muted">More carbs on Mon, Fri and Sat; fewer on Wed and Sun. Never cut carbs before a long run.${isNum(N.avgKcal7) ? ` Logged-day average: <b class="num">${fmtInt(N.avgKcal7)} kcal</b>.` : ''}</div>
-        ${N.connected ? barChart(kcal, {height:150, fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No food logged yet', '')}</div>
+        ${N.connected ? barChart(kcal, {height:150, capOutliers:true, ref: P.kcalTarget || null, refLabel: P.kcalTarget ? fmtInt(P.kcalTarget) + ' kcal' : '', fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No food logged yet', '')}</div>
       <div class="card"><h3>Meal defaults</h3>${P.cook ? `<div class="small muted">${esc(P.cook)}</div>` : ''}
         ${meals ? `<div class="table-wrap" style="margin-top:8px"><table class="meal-t"><thead><tr><th>Meal</th><th>Default</th><th class="hide-sm">Easy swap</th></tr></thead><tbody>${meals}</tbody></table></div>` : ''}
         ${(P.tips || []).length ? `<ul class="call-notes" style="margin-top:10px">${P.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>
@@ -1714,7 +1748,7 @@ function renderTraining(){
 
   const cats = ['run','strength','walk','cycle','other'];
   const usedCats = cats.filter(c => weeks.some(w => w.minutes[c] > 0));
-  const runMi = barChart(weeks.map(w => ({label: weekLabel(w.weekStart), v: w.runMi, color:'var(--s-run)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmt1(w.runMi)} mi in ${w.runs} run${w.runs === 1 ? '' : 's'}${w.partial ? ' (so far)' : ''}`})), {height:150, fmt: v => fmtInt(v)});
+  const runMi = barChart(weeks.map(w => ({label: weekLabel(w.weekStart), v: w.runMi, color:'var(--s-run)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmt1(w.runMi)} mi in ${w.runs} run${w.runs === 1 ? '' : 's'}${w.partial ? ' (so far)' : ''}`})), {height:150, fmt: v => fmtInt(v) + ' mi'});
   const thisWk = weeks[weeks.length-1], prev4 = weeks.slice(-5, -1);
   const avgMin = prev4.reduce((s, w) => s + Object.values(w.minutes).reduce((a, b) => a + b, 0), 0) / 4;
   const curMin = Object.values(thisWk.minutes).reduce((a, b) => a + b, 0);
@@ -1755,9 +1789,9 @@ function renderTraining(){
   <section>
     <div class="sec-head"><h2>Running detail</h2><span class="sec-note">Is running getting faster at the same effort?</span></div>
     <div class="grid g2">
-      <div class="card"><h3>Weekly running distance</h3>${runMi}</div>
+      <div class="card"><h3>Weekly running distance <span class="h-unit">miles</span></h3>${runMi}</div>
       <div class="card"><h3>Pace of every run</h3><div class="small muted">Each dot is one run. Higher on the chart is faster. Races are the gold dots.</div>${paceChart(TR.running.pace)}</div>
-      <div class="card"><h3>Aerobic efficiency</h3><div class="small muted">Distance covered per heartbeat on steady runs, 4-week rolling. Up means you're faster at the same heart rate.</div>${lineChart(TR.running.efficiency.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : p.v.toFixed(2) + ' m/beat'}`})), {height:150, color:'var(--s-run)', fmt: v => v.toFixed(2), xLabels: xl(TR.running.efficiency)})}</div>
+      <div class="card"><h3>Aerobic efficiency <span class="h-unit">meters per heartbeat</span></h3><div class="small muted">Distance covered per heartbeat on steady runs, 4-week rolling. Up means you're faster at the same heart rate.</div>${lineChart(TR.running.efficiency.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : p.v.toFixed(2) + ' m/beat'}`})), {height:150, color:'var(--s-run)', fmt: v => v.toFixed(2), xLabels: xl(TR.running.efficiency)})}</div>
       <div class="card"><h3>Cadence</h3><div class="small muted">Average steps per minute on runs, 4-week rolling. Easy-run target 165–170 spm.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:165, refLabel:'165 target', xLabels: xl(TR.running.cadence)})}</div>
     </div>
     ${zonesHtml((TR.planStatus || {}).zones, TR.z2Weekly)}
@@ -2335,7 +2369,7 @@ function renderProgress(){
         <td class="hide-sm" style="width:160px">${sparkline(pts, 'var(--strengthc)')}</td></tr>`; }).join('');
     strengthHtml = `<div class="grid g2">
       <div class="card"><h3>Strength sessions per week</h3>${barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.sessions, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${w.sessions} session${w.sessions === 1 ? '' : 's'}`})), {height:150, ref:2, refLabel:'2/wk'})}</div>
-      <div class="card"><h3>Lifting volume</h3><div class="small muted">Weight × reps across all sets, per week.</div>${S.hasWeights ? barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.volumeLb, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmtInt(w.volumeLb)} lb lifted`})), {height:150, fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No weights logged yet', 'Add weights to your sets in Garmin Connect to see volume.')}</div>
+      <div class="card"><h3>Lifting volume <span class="h-unit">lb</span></h3><div class="small muted">Weight × reps across all sets, per week.</div>${S.hasWeights ? barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.volumeLb, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmtInt(w.volumeLb)} lb lifted`})), {height:150, fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No weights logged yet', 'Add weights to your sets in Garmin Connect to see volume.')}</div>
     </div>
     <div class="card" style="margin-top:16px"><h3>Lift progression</h3><div class="small muted" style="margin-bottom:8px">Estimated 1-rep max from your best set each session (Epley formula, sets of 12 reps or fewer). Change is since your first logged session.</div>
       <div class="table-wrap"><table><thead><tr><th>Exercise</th><th class="r">Latest</th><th class="r">Change</th><th class="hide-sm">Trend</th></tr></thead><tbody>${exRows}</tbody></table></div></div>`;
@@ -2477,7 +2511,7 @@ function renderProgress(){
       <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">4-week rolling average. Higher is faster.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
     </div>
     <h3 style="margin:18px 0 10px">Personal records</h3>
-    ${prCards ? `<div class="grid g4">${prCards}</div>` : empty('No personal records from Garmin yet', '')}
+    ${prCards ? `<div class="grid g-pr">${prCards}</div>` : empty('No personal records from Garmin yet', '')}
   </section>
   <section>
     <div class="sec-head"><h2>Strength</h2><span class="sec-note">From Garmin Strength activities: how often you lift, how much, and whether each lift is going up.</span></div>
@@ -2492,7 +2526,7 @@ function renderProgress(){
       ${sm('Sleep', wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, usually within ±${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
       ${sm('Daily steps', wk(ser.steps, fmtInt, ' steps'), 'var(--ink-slate)', v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v), '')}
       ${loadBalanceCard(P.loadBalance, DATA.today.recovery.trainingStatus)}
-      ${weight.length ? sm('Weight', weight, 'var(--ink-slate)', fmt1, ' lb') : `<div class="card"><h3>Weight</h3>${empty('No weigh-ins', 'Log weight in Garmin Connect (or use a Garmin scale) to see this trend.')}</div>`}
+
     </div>
   </section>
   ${nutritionSection()}

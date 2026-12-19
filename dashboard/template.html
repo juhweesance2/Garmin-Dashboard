@@ -706,6 +706,25 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .hist-chart{ margin-bottom:8px; }
 .log-month{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:16px 4px 6px; border-bottom:1px solid var(--border); position:sticky; top:64px; background:var(--panel); z-index:1; }
 @media (max-width:720px){ .log-month{ top:0; } }
+/* ---- touch targets: 44 px minimum on phones and touch screens (audit section 2) */
+.dlg-x{ position:absolute; top:10px; right:10px; width:44px; height:44px; z-index:6; }
+#sync-dlg h3, #token-dlg h3{ padding-right:48px; }
+#session-dlg .m-head{ padding-right:64px; }
+td.nw, .nw{ white-space:nowrap; }
+@media (max-width:760px), (pointer:coarse){
+  .btn, .day-actions .btn{ min-height:44px; padding-top:0; padding-bottom:0; }
+  .day-actions .btn{ padding-left:14px; padding-right:14px; font-size:13px; }
+  .ci-pick{ gap:8px; flex-wrap:wrap; }
+  .ci-pick button{ min-height:44px; min-width:64px; padding:0 14px; font-size:13px; }
+  .icon-btn{ width:44px; height:44px; }
+  .chip{ min-height:44px; padding:0 14px; }
+  .tab{ min-height:48px; justify-content:center; }
+  .up-next .link{ min-height:44px; display:flex; align-items:center; }
+  .hist-sel, .hist-q{ min-height:44px; }
+  .seg button{ min-height:44px; }
+}
+/* narrow phones: shorter sync chip so the greeting has room */
+@media (max-width:480px){ .head-actions{ gap:8px; } }
 </style>
 </head>
 <body>
@@ -753,11 +772,13 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 <dialog id="act-dlg" aria-label="Workout details"><div id="act-body"></div></dialog>
 
 <dialog id="session-dlg">
+  <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="session-body"></div>
   <div class="dlg-actions" style="margin-top:14px"><button class="btn" data-close>Close</button></div>
 </dialog>
 
 <dialog id="sync-dlg">
+  <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h3>Garmin sync</h3>
   <dl class="sync-facts"><dt>Last sync</dt><dd id="sync-last"></dd><dt>Next sync</dt><dd id="sync-next"></dd></dl>
   <p class="small muted" style="margin-top:10px">Syncs run about 8:30 AM, 2:00 PM and 8:00 PM Pacific, with a backup slot for each. GitHub can start them up to a few hours late. After a sync, the page takes about a minute to update.</p>
@@ -766,6 +787,7 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 </dialog>
 
 <dialog id="token-dlg">
+  <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h3>Save notes and check-offs</h3>
   <p class="small muted" style="margin-top:8px">Notes and manual check-offs are saved to <code>manual_data.json</code> in your repo. Paste a fine-grained GitHub token for this repo only, with Contents: read &amp; write (and Actions: read &amp; write if you want the Sync now button). It's stored only in this browser on this device, never in the page, so it can't leak through the public site.</p>
   <input id="token-input" type="password" autocomplete="off" placeholder="github_pat_…">
@@ -826,7 +848,7 @@ const TILE_ICONS = {
 
 /* ------------------------------------------------------------ tooltip */
 const tip = $('#tip');
-document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if(!t) return; tip.textContent = t.dataset.tip; tip.style.opacity = 1; });
+document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if(!t) return; if(e.pointerType !== 'mouse' && t.closest('[data-hv]')) return; /* on touch, the info line under the calendar shows it */ tip.textContent = t.dataset.tip; tip.style.opacity = 1; });
 document.addEventListener('pointermove', e => { if(tip.style.opacity !== '1') return; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); const y = e.clientY - tip.offsetHeight - 12; tip.style.left = x + 'px'; tip.style.top = (y < 8 ? e.clientY + 18 : y) + 'px'; });
 document.addEventListener('pointerout', e => { if(e.target.closest('[data-tip]')) tip.style.opacity = 0; });
 function hvShow(c){ const box = $('#hv-info'); if(!c || !box) return; box.textContent = c.dataset.hv; document.querySelectorAll('.hv-days i.sel').forEach(x => x.classList.remove('sel')); c.classList.add('sel'); }
@@ -1087,7 +1109,7 @@ let syncAgo = '';   // the one "X ago" string the header chip and the sync popup
 function renderSyncChip(){
   const b = Sync.built(); const chip = $('#sync-chip');
   syncAgo = b ? Sync.ago(b) : '';
-  $('#sync-text').textContent = b ? `Synced ${syncAgo}` : `Synced ${DATA.meta.generatedAt}`;
+  $('#sync-text').innerHTML = b ? `<span class="sync-word">Synced </span>${syncAgo}` : `Synced ${esc(DATA.meta.generatedAt)}`;
   if($('#sync-dlg').open) $('#sync-last').textContent = DATA.meta.generatedAt + (syncAgo ? ` (${syncAgo})` : '');
   chip.classList.toggle('stale', Sync.isStale());
   chip.title = `Last sync ${DATA.meta.generatedAt}. Tap for sync options.`;
@@ -1742,7 +1764,7 @@ function renderTraining(){
 function zonesHtml(zones, z2){
   if(!zones || !zones.length) return '';
   const cols = ['var(--ink-green)', 'var(--s-cycle)', 'var(--s-strength)', 'var(--bad)'];
-  const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b></td><td class="r num">${z.hr[0]}–${z.hr[1]}</td><td class="r num hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
+  const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b></td><td class="r num nw">${z.hr[0]}–${z.hr[1]}</td><td class="r num nw hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
   const bars = (z2 || []).map(w => ({label: weekLabel(w.weekStart), v: isNum(w.share) ? w.share * 100 : null, color: isNum(w.share) && w.share >= .8 ? 'var(--good)' : 'var(--ink-green)', tip: `Week of ${weekLabel(w.weekStart)}: ${isNum(w.share) ? Math.round(w.share*100) + '% of ' + fmt1(w.runMi) + ' mi' : 'no runs'} in Zone 2 (avg HR ≤ 152)`}));
   return `<div class="grid g2" style="margin-top:16px">
     <div class="card"><h3>Your heart-rate zones</h3><div class="small muted">From your plan. Working threshold is about 172 bpm.</div><div class="table-wrap"><table><thead><tr><th>Zone</th><th class="r">HR</th><th class="r hide-sm">Pace</th><th>Use</th></tr></thead><tbody>${rows}</tbody></table></div></div>
@@ -2359,7 +2381,7 @@ function renderProgress(){
         bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
       const d1 = dt(h.date).getDate() === 1;
       const x = CONS_EXTRA !== 'none' ? habitsOf(h) : null;
-      const tt = x ? `${t}\n${['s', 'p', 'z'].map(k => x[k] && x[k].txt).filter(Boolean).join(' · ')}` : t;
+      const tt = x && !h.future ? `${t}\n${['s', 'p', 'z'].map(k => x[k] && x[k].txt || {s:'no steps synced', p:'protein not logged', z:'no sleep synced'}[k]).join(' · ')}` : t;
       let st = bg ? `background:${bg};` : '', hx = '';
       if(CONS_EXTRA === 'layers') st = `--wb:${bg || 'var(--bar-empty)'};` + (x ? `--sb:${layerBg(x.s)};--pb:${layerBg(x.p)};--zb:${layerBg(x.z)};` : '');
       if(CONS_EXTRA === 'rings' && x) st += `--r1:${ringC(x.s)};--r2:${ringC(x.p)};--r3:${ringC(x.z)};`;
@@ -2509,7 +2531,7 @@ function showView(v, push=true){
 }
 document.addEventListener('click', e => {
   const x = e.target.closest('dialog [data-close]'); if(x) return x.closest('dialog').close();
-  if(e.target.tagName === 'DIALOG') return e.target.close(); // tap on the backdrop
+  if(e.target.tagName === 'DIALOG'){ const r = e.target.getBoundingClientRect(); if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return e.target.close(); } // tap on the backdrop
   const t = e.target.closest('[data-view]'); if(t) return showView(t.dataset.view);
   const f = e.target.closest('[data-filter]'); if(f){ logFilter = f.dataset.filter; logLimit = 15; document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b === f)); return renderLog(); }
   const wk = e.target.closest('[data-week]'); if(wk){ const k = 'wk:' + wk.dataset.week; logPeriod = logPeriod === k ? (DATA.training.planStatus ? 'plan' : '3m') : k; logLimit = 15; document.querySelectorAll('[data-week]').forEach(b => b.classList.toggle('sel', 'wk:' + b.dataset.week === logPeriod)); $('#log-period').innerHTML = logPeriodOptions(); renderLog(); if(logPeriod === k) $('#hist-head').scrollIntoView({behavior:'smooth', block:'start'}); return; }

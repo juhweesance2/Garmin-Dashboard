@@ -174,7 +174,7 @@ h3{ font-size:16px; font-weight:650; letter-spacing:-0.01em; }
 /* charts */
 svg.chart{ width:100%; display:block; overflow:visible; }
 .axis text, svg text.lbl{ fill:var(--faint); font-size:11px; font-family:var(--font); }
-.grid-line{ stroke:var(--border); stroke-width:1; }
+.grid-line{ stroke:var(--text); stroke-opacity:.07; stroke-width:1; shape-rendering:crispEdges; } .grid-line.base{ stroke-opacity:.18; }
 .bar{ transform-box:fill-box; transform-origin:bottom; animation:barup .7s cubic-bezier(.2,.7,.2,1) both; }
 .hit{ fill:transparent; cursor:default; }
 .hit:hover + .bar, .bar:hover{ opacity:.8; }
@@ -1006,7 +1006,7 @@ function _barChart(bars, {height=170, color='var(--ink-blue)', fmt=fmtInt, ref=n
   const vmax = niceMax(Math.max(ref || 0, capped ? vals[1] * 1.15 : vals[0]));
   const y = scale(0, vmax, H - B, T); const n = bars.length; const slot = (W - L - RG) / n; const bw = Math.min(28, slot * 0.62);
   let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">`;
-  for(let i = 0; i <= 2; i++){ const v = vmax * i / 2; s += `<line class="grid-line" x1="${L}" x2="${W - RG}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`; }
+  for(let i = 0; i <= 2; i++){ const v = vmax * i / 2; s += `<line class="grid-line${i ? '' : ' base'}" x1="${L}" x2="${W - RG}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`; }
   bars.forEach((b, i) => {
     const cx = L + slot * i + slot / 2; const x = cx - bw / 2;
     if(isNum(b.v) && b.v > vmax){ s += `<rect class="bar" x="${x}" y="${T + 6}" width="${bw}" height="${H-B-T-6}" rx="4" fill="${b.color || color}"/><path d="M${x} ${T+10} l${bw/2} -5 l${bw/2} 5" fill="none" stroke="var(--panel)" stroke-width="2"/><text class="lbl" x="${cx}" y="${T + 2}" text-anchor="middle" style="font-weight:650">${fmt(b.v)}</text>`; }
@@ -1025,7 +1025,7 @@ function _stackedBars(rows, cats, {height=190, fmt=fmtInt, W=640} = {}){
   const vmax = niceMax(Math.max(1, ...rows.map(r => cats.reduce((a, c) => a + (r.parts[c] || 0), 0))));
   const y = scale(0, vmax, H - B, T); const n = rows.length; const slot = (W - L) / n; const bw = Math.min(28, slot * 0.62);
   let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">`;
-  for(let i = 0; i <= 2; i++){ const v = vmax * i / 2; s += `<line class="grid-line" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`; }
+  for(let i = 0; i <= 2; i++){ const v = vmax * i / 2; s += `<line class="grid-line${i ? '' : ' base'}" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`; }
   rows.forEach((r, i) => {
     const cx = L + slot * i + slot / 2; let acc = 0;
     cats.forEach(c => { const v = r.parts[c] || 0; if(v <= 0) return; const y0 = y(acc), y1 = y(acc + v); s += `<rect class="bar" style="animation-delay:${i*25}ms" x="${cx-bw/2}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1 - 2)}" rx="3" fill="${CAT[c].c}"/>`; acc += v; });

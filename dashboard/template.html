@@ -815,6 +815,11 @@ td.nw, .nw{ white-space:nowrap; }
 @media (max-width:760px){ .act-main + .act-main{ border:none; } }
 .strip.cards .sd.today .si{ box-shadow:inset 0 0 0 1.5px var(--acc-line, var(--text)); }
 @media (max-width:700px){ .gl, .gl:first-child{ border:none; } }
+.ready-rest{ margin-top:12px; line-height:1.45; }
+.ready-more{ margin-top:8px; font-size:13px; }
+.today-act{ align-items:center; }
+.today-act .link{ margin-left:auto; font-size:13px; }
+@media (max-width:760px), (pointer:coarse){ .today-act .link, .ready-more{ min-height:44px; display:inline-flex; align-items:center; } }
 </style>
 </head>
 <body>
@@ -1352,6 +1357,8 @@ function actLine(a){
 }
 
 /* ------------------------------------------------------------ TODAY */
+// notes that only restate a readiness metric (the readiness card already shows those)
+const RECOVERY_NOTE = /^(HRV \d|Short night|Resting HR is |Not enough recovery data)/;
 function renderToday(){
   const T = DATA.today, R = T.recovery, el = $('#view-today'); const PS = DATA.training.planStatus;
   el.innerHTML = `
@@ -1362,7 +1369,7 @@ function renderToday(){
         <div class="eyebrow">Today</div>
         <div class="call-head">${esc(T.call.headline)}</div>
         <div id="today-workout"></div>
-        ${T.call.notes.length ? `<ul class="call-notes">${T.call.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+        ${(() => { const ns = T.call.notes.filter(n => !RECOVERY_NOTE.test(n)); return ns.length ? `<ul class="call-notes">${ns.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''; })()}
       </div>
       <div class="card ready-card">${readinessPanel(R)}</div>
     </div>
@@ -1370,7 +1377,7 @@ function renderToday(){
   <section class="tight">${fuelCard()}</section>
   ${DATA.checkin && DATA.checkin.isSunday ? `<section class="tight">${checkinCard(DATA.checkin.current)}</section>` : ''}
   <section class="tight">
-    <details class="more"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
+    <details class="more" id="rec-details"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
   </section>
   <section>
     <div class="sec-head"><h2>Daily activity</h2><span class="sec-note">Today so far. Numbers fill in as your watch syncs.</span></div>
@@ -1429,7 +1436,18 @@ function planLine(PS){
   return `<section class="first"><div class="plan-line"><b>${esc(head)}</b>${b && !PS.finished ? `<span>Block ${b.n}: ${esc(b.focus)}</span>` : ''}${sb.next && !PS.finished ? `<span class="muted">Next check-in ${fmtDay(sb.next)}</span>` : ''}${PS.startsInDays === 0 && isNum(PS.runMiThisWeek) ? `<span class="muted">${fmt1(PS.runMiThisWeek)} mi run this week${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''}</span>` : ''}</div></section>`;
 }
 
-/* readiness: one compact list instead of six cards */
+/* readiness: progressive disclosure. Only metrics that moved off your baseline show here;
+   the full set lives in Recovery details so the card answers "how recovered am I?" without repeating it. */
+const READY_FOCUS = true;
+const readyRow = ([k, v, sub, badge], flagOf) => { const f = flagOf(k); return `<div class="rl${f ? ' rl-off ' + f[1] : ''}"><span class="rl-k">${k}${f ? `<em class="rl-why">${esc(f[2])}</em>` : ''}<span class="tiny faint">${esc(sub)}</span></span><span class="rl-v num">${v}</span><span class="rl-b">${badge}</span></div>`; };
+function readyFocus(rows, flagOf){
+  const shown = rows.filter(r => flagOf(r[0])), rest = rows.filter(r => !flagOf(r[0]) && r[1] !== '—');
+  const missing = rows.filter(r => r[1] === '—').map(r => r[0].toLowerCase());
+  const restTxt = rest.length ? `${shown.length ? 'Everything else' : `All ${rest.length} metrics`} in your normal range: ${rest.map(r => r[0]).join(', ')}.` : '';
+  return `${shown.length ? `<div class="ready-list">${shown.map(r => readyRow(r, flagOf)).join('')}</div>` : ''}
+    <div class="ready-rest tiny muted">${esc(restTxt)}${missing.length ? ` No ${esc(missing.join(' or '))} reading yet.` : ''}</div>
+    <button class="link ready-more" data-open-rec>Recovery details →</button>`;
+}
 function readinessPanel(R){
   const rows = [];
   const lv = (k, t) => `<span class="lv ${k}">${t}</span>`;
@@ -1461,7 +1479,7 @@ function readinessPanel(R){
       ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc[0] === 'good' ? 'var(--good)' : sc[0] === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
       <div><div class="eyebrow">Readiness</div><div class="ready-word">${score == null ? 'No score yet' : sc[1]}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
     </div>
-    <div class="ready-list">${rows.map(([k, v, sub, badge]) => { const f = flagOf(k); return `<div class="rl${f ? ' rl-off ' + f[1] : ''}"><span class="rl-k">${k}${f ? `<em class="rl-why">${esc(f[2])}</em>` : ''}<span class="tiny faint">${esc(sub)}</span></span><span class="rl-v num">${v}</span><span class="rl-b">${badge}</span></div>`; }).join('')}</div>`;
+    ${READY_FOCUS ? readyFocus(rows, flagOf) : `<div class="ready-list">${rows.map(r => readyRow(r, flagOf)).join('')}</div>`}`;
 }
 
 /* goal pillars: one column per thing you're training for */
@@ -1686,7 +1704,7 @@ function renderTodayWorkout(){
     ${nxt ? `<div class="up-next"><span class="eyebrow">Up next · ${fmtDow(nxt.date)} ${fmtDay(nxt.date)}</span><button class="link" data-session="${nxt.date}|0">${esc(nxt.planned[0].title)}</button>${coachCue(nxt.planned[0])}</div>` : ''}
     ${note ? `<div class="day-note" style="margin-top:10px">${esc(note)}</div>` : ''}
     ${logSummary(card.date)}
-    <div class="wo-actions" style="margin-top:12px"><button class="btn primary" data-log="${card.date}">${ICON.check} ${dailyLog(card.date) ? 'Edit today’s log' : 'Log today'}</button><button class="btn" data-note="${card.date}">${ICON.note} ${note ? 'Edit note' : 'Add note'}</button></div>`;
+    <div class="wo-actions today-act" style="margin-top:12px"><button class="btn primary" data-log="${card.date}">${ICON.check} ${dailyLog(card.date) ? 'Edit today’s log' : 'Log today'}</button>${dailyLog(card.date) ? '' : '<span class="tiny muted">Not logged yet</span>'}<button class="link" data-note="${card.date}">${note ? 'Edit note' : 'Add note'}</button></div>`;
 }
 
 
@@ -2784,6 +2802,7 @@ document.addEventListener('click', e => {
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
   const lg = e.target.closest('[data-log]'); if(lg) return openLog(lg.dataset.log);
+  if(e.target.closest('[data-open-rec]')){ const d = $('#rec-details'); if(d){ d.open = true; d.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
   const mv = e.target.closest('[data-moveto]'); if(mv){ const [from, i, to] = mv.dataset.moveto.split('|'); $('#session-dlg').close(); return Mover.move(from, +i, to); }
   const exh = e.target.closest('[data-exhow]'); if(exh){ const k = exh.dataset.exhow; exOpen.has(k) ? exOpen.delete(k) : exOpen.add(k); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const exb = e.target.closest('[data-ex]'); if(exb){ const [iso, cat, i] = exb.dataset.ex.split('|'); ExChecks.toggle(iso, cat, +i); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }

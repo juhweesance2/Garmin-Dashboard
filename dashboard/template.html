@@ -790,6 +790,31 @@ td.nw, .nw{ white-space:nowrap; }
 }
 /* narrow phones: shorter sync chip so the greeting has room */
 @media (max-width:480px){ .head-actions{ gap:8px; } }
+
+/* Gestalt proximity: nested tiles inside a card use a tonal surface + spacing, not more borders */
+:root{ --tile:rgba(7,28,59,0.035); } [data-theme="dark"]{ --tile:rgba(255,255,255,0.045); }
+.ready-top{ border-bottom:none; padding-bottom:8px; }
+.ready-list{ gap:4px; }
+.rl, .rl:last-child{ border-bottom:none; background:var(--tile); border-radius:12px; padding:8px 12px; }
+.rl.rl-off{ margin:0; background:color-mix(in srgb, var(--c) 9%, transparent); }
+.act-card{ gap:8px; padding:8px; }
+.act-card .ac, .act-card .ac:nth-child(n){ border:none; background:var(--tile); border-radius:12px; }
+.act-mains{ gap:8px; padding:8px 8px 0; }
+.act-main{ background:var(--tile); border-radius:12px; }
+.act-main + .act-main{ border:none; }
+.act-rest{ border-top:none; gap:8px; padding:8px; }
+.act-rest .ac{ border:none; background:var(--tile); border-radius:12px; }
+.glance{ gap:8px; padding:8px; }
+.gl, .gl:first-child{ border:none; background:var(--tile); border-radius:12px; }
+.m-stats{ gap:8px; border:none; background:transparent; }
+.ms{ box-shadow:none; background:var(--tile); border-radius:12px; }
+.strip.cards .si{ border:none; border-left:4px solid var(--tc, var(--faint)); background:var(--tile); }
+.strip.cards .si.rest{ border:none; background:var(--tile); opacity:.75; }
+.empty{ border:none; background:var(--tile); }
+.empty-line{ border:none; background:var(--tile); }
+@media (max-width:760px){ .act-main + .act-main{ border:none; } }
+.strip.cards .sd.today .si{ box-shadow:inset 0 0 0 1.5px var(--acc-line, var(--text)); }
+@media (max-width:700px){ .gl, .gl:first-child{ border:none; } }
 </style>
 </head>
 <body>

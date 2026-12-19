@@ -731,6 +731,17 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
   .hv-card .hv-legend{ grid-column:3; grid-row:3; border-top:none; padding-top:0; }
 }
 
+.shoes{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px 24px; }
+.shoe{ display:grid; gap:6px; }
+.shoe-h{ display:flex; align-items:baseline; gap:8px; justify-content:space-between; } .shoe-h .lv{ white-space:nowrap; }
+
+.show-sm{ display:none; } @media (max-width:620px){ .show-sm{ display:block; } }
+
+.empty-line{ margin-top:10px; padding:10px 12px; border:1px dashed var(--border); border-radius:10px; font-size:13px; color:var(--muted); }
+.nowrap{ white-space:nowrap; }
+
+.cov-badge{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:99px; background:var(--raised); color:var(--muted); font-size:11px; font-weight:650; letter-spacing:0; text-transform:none; vertical-align:2px; }
+
 /* ---- touch targets: 44 px minimum on phones and touch screens (audit section 2) */
 .dlg-x{ position:absolute; top:10px; right:10px; width:44px; height:44px; z-index:6; }
 #sync-dlg h3, #token-dlg h3{ padding-right:48px; }
@@ -852,7 +863,7 @@ function cmpText(v, base, label, unit='', fmt=fmtInt, better='higher'){
   const col = better === 'none' ? 'var(--muted)' : (goodDir ? 'var(--good)' : 'var(--bad)');
   return `<span style="color:${col}">${arrow} ${fmt(Math.abs(d))}${unit}</span> vs ${esc(label)} (${fmt(base)}${unit})`;
 }
-const CAT = { run:{label:'Run', c:'var(--s-run)'}, strength:{label:'Strength', c:'var(--s-strength)'}, walk:{label:'Walk', c:'var(--s-walk)'}, cycle:{label:'Cycle', c:'var(--s-cycle)'}, other:{label:'Other', c:'var(--s-other)'} };
+const CAT = { run:{label:'Run', c:'var(--s-run)'}, strength:{label:'Strength', c:'var(--s-strength)'}, walk:{label:'Walk', c:'var(--s-walk)'}, cycle:{label:'Cycle', c:'var(--s-cycle)'}, climb:{label:'Climb', c:'var(--s-climb, var(--ink-violet))'}, cardio:{label:'Calisthenics / HIIT', c:'var(--s-cardio, var(--endurance-ink))'}, other:{label:'Other', c:'var(--s-other)'} };
 const ICON = {
   check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -1375,7 +1386,7 @@ function readinessPanel(R){
   const flagOf = k => top.find(f => f[0] === k);
   return `<div class="ready-top">
       ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc[0] === 'good' ? 'var(--good)' : sc[0] === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
-      <div><div class="eyebrow">Readiness</div><div class="ready-word">${score == null ? 'No score yet' : sc[1]}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · now ${R.readinessLatest.score}` : ''}`}</div></div>
+      <div><div class="eyebrow">Readiness</div><div class="ready-word">${score == null ? 'No score yet' : sc[1]}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
     </div>
     <div class="ready-list">${rows.map(([k, v, sub, badge]) => { const f = flagOf(k); return `<div class="rl${f ? ' rl-off ' + f[1] : ''}"><span class="rl-k">${k}${f ? `<em class="rl-why">${esc(f[2])}</em>` : ''}<span class="tiny faint">${esc(sub)}</span></span><span class="rl-v num">${v}</span><span class="rl-b">${badge}</span></div>`; }).join('')}</div>`;
 }
@@ -1547,7 +1558,7 @@ function recoveryCards(R){
     out.push(`<div class="card"><div class="eyebrow">Training readiness (morning)</div>
       <div style="display:flex;gap:18px;align-items:center;margin-top:8px">${ring(rd.score/100, {size:110, stroke:11, color:col, label:String(rd.score), sub:'/ 100'})}
       <div><div class="rec-big" style="font-size:20px;text-transform:capitalize">${esc(lvl)}</div>
-      ${R.readinessLatest && R.readinessLatest.score !== rd.score ? `<div class="cmp">Now ${R.readinessLatest.score}/100 after today's activity</div>` : ''}</div></div>
+      ${R.readinessLatest && R.readinessLatest.score !== rd.score ? `<div class="cmp">Post-workout ${R.readinessLatest.score}/100. It drops after training and refills overnight.</div>` : ''}</div></div>
       <div class="read">${rd.score >= 75 ? 'Primed: a good day for a hard session.' : rd.score >= 50 ? 'Ready for planned training.' : 'Low: keep it easy, or rest.'}</div></div>`);
   } else out.push(`<div class="card"><div class="eyebrow">Training readiness</div>${empty('No readiness score today', 'Garmin computes it after an overnight sleep is recorded.')}</div>`);
 
@@ -1555,7 +1566,7 @@ function recoveryCards(R){
   const h = R.hrv;
   if(h && isNum(h.lastNight)){
     const inRange = isNum(h.low) ? (h.lastNight >= h.low && h.lastNight <= h.high ? 'within' : h.lastNight < h.low ? 'below' : 'above') : null;
-    out.push(`<div class="card"><div class="eyebrow">HRV (overnight)</div>
+    out.push(`<div class="card"><div class="eyebrow">HRV (overnight)${covBadge('hrv.lastNight', 'nights')}</div>
       <div class="rec-big num">${fmtInt(h.lastNight)}<span class="unit">ms</span></div>
       <div class="cmp">${isNum(h.low) ? `Normal range ${h.low}–${h.high} ms` : 'Normal range still being learned by Garmin'}${h.status ? ` · ${esc(h.status.toLowerCase())}` : ''}</div>
       ${lineChart(R.hrvSeries.map(p => ({v: p.v, tip: `${fmtDay(p.date)}: ${p.v == null ? 'no data' : p.v + ' ms'}`})), {height:110, color:'var(--ink-violet)', band: isNum(h.low) ? [h.low, h.high] : null, dots:false, fmt:fmtInt})}
@@ -1638,7 +1649,7 @@ function fuelCard(){
       <div>
         <div class="tiny muted">Protein, last 7 days (blank = not logged)</div>
         ${barChart(bars.map(b => ({label: fmtDow(b.date)[0], v: b.v, color: isNum(b.v) && b.v >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 50%, transparent)`, tip: `${fmtDow(b.date)} ${fmtDay(b.date)}: ${isNum(b.v) ? fmtInt(b.v) + ' g' : 'not logged'}`})), {height:120, ref: tgt, refLabel: tgt + ' g'})}
-        <div class="tiny muted" style="margin-top:6px">This week: <b>${N.week.proteinHit}</b> of ${N.week.logged} logged day${N.week.logged === 1 ? '' : 's'} at about ${tgt} g${N.weight && isNum(N.weight.avg7) ? ` · weight ${fmt1(N.weight.avg7)} lb${isNum(N.weight.target) ? ` (target ${N.weight.target})` : ''}` : ''}</div>
+        <div class="tiny muted" style="margin-top:6px">This week: <b>${N.week.proteinHit}</b> of ${N.week.logged} fully logged day${N.week.logged === 1 ? '' : 's'} at about ${tgt} g${N.weight && isNum(N.weight.avg7) ? ` · weight ${fmt1(N.weight.avg7)} lb${isNum(N.weight.target) ? ` (target ${N.weight.target})` : ''}` : ''}</div>
         ${N.lastError ? `<div class="tiny" style="color:var(--warn);margin-top:6px">Last Cronometer sync failed, showing the last numbers it got.</div>` : ''}
       </div>
     </div></div>`;
@@ -1669,12 +1680,27 @@ function minWeekText(M){
   const left = M.items.filter(i => !i.done).map(i => `${DOW_NAME[i.dow]} ${i.cat === 'strength' ? 'lift' : i.cat}`);
   return `On track for the minimum week (${it}). Still to do: ${left.join(', ')}.`;
 }
+function ciSummary(W){   // phone only: the per-item columns are hidden there
+  const by = sc => W.items.filter(i => i.score === sc).map(i => i.label.split(' ')[0]);
+  const r = by('red'), y = by('yellow'), g = by('green').length;
+  const parts = [r.length ? `<b style="color:var(--bad)">Red</b> ${esc(r.join(', '))}` : '', y.length ? `<b style="color:var(--warn)">Yellow</b> ${esc(y.join(', '))}` : '', g ? `<b style="color:var(--ci-g)">${g} green</b>` : ''].filter(Boolean);
+  return `<div class="tiny show-sm" style="margin-top:4px">${parts.join(' · ') || '<span class="faint">Not scored</span>'}</div>`;
+}
+function partialNote(N){
+  return N.partial7 ? ` <span class="nowrap">${N.partial7} partly logged day${N.partial7 === 1 ? '' : 's'}</span> (under ${fmtInt(N.completeKcal)} kcal) ${N.partial7 === 1 ? 'is' : 'are'} drawn dashed and left out of averages.` : '';
+}
+/* data-completeness badge from "About this data": only shown when some days are missing */
+function covBadge(metric, unit='days'){
+  const c = (DATA.meta.coverage || []).find(r => r.metric === metric); if(!c) return '';
+  if(c.of && c.days >= c.of) return '';
+  return `<span class="cov-badge" data-tip="${c.of ? `Garmin has ${c.days} of the last ${c.of} ${unit}. Gaps in the line are ${unit} with no data.` : `${c.days} ${unit} in the last 28`}">${c.days}${c.of ? '/' + c.of : ''} ${unit}</span>`;
+}
 function checkinHistory(H){
   if(!H || !H.length) return '';
   const ids = (DATA.training.plan.checkin || []).map(c => c.id);
-  return `<div class="card"><h3>Past check-ins</h3><div class="table-wrap"><table><thead><tr><th>Week</th>${(DATA.training.plan.checkin || []).map(c => `<th class="hide-sm">${esc(c.label)}</th>`).join('')}<th>Reds</th></tr></thead><tbody>
-    ${H.map(W => `<tr><td><b>${W.week ? 'Week ' + W.week : fmtDay(W.weekStart)}</b><div class="tiny muted">${fmtDay(W.weekStart)}</div></td>${ids.map(id => { const it = W.items.find(x => x.id === id) || {}; return `<td class="hide-sm">${it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="faint">—</span>'}</td>`; }).join('')}
-      <td><span class="ci-hist">${W.items.map(it => `<i class="${it.score || ''}" data-tip="${esc(it.label)}: ${it.score ? SCORE_TXT[it.score] : 'no score'}"></i>`).join('')}</span> <b class="num">${W.reds}</b></td></tr>`).join('')}
+  return `<div class="card"><h3>Past check-ins</h3><div class="table-wrap"><table><thead><tr><th>Week</th>${(DATA.training.plan.checkin || []).map(c => `<th class="hide-sm">${esc(c.label)}</th>`).join('')}<th class="r">Reds</th></tr></thead><tbody>
+    ${H.map(W => `<tr><td><b>${W.week ? 'Week ' + W.week : fmtDay(W.weekStart)}</b><div class="tiny muted">${fmtDay(W.weekStart)}</div>${ciSummary(W)}</td>${ids.map(id => { const it = W.items.find(x => x.id === id) || {}; return `<td class="hide-sm">${it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="faint">—</span>'}</td>`; }).join('')}
+      <td class="r"><b class="num"${W.reds >= 2 ? ' style="color:var(--bad)"' : ''}>${W.reds}</b></td></tr>`).join('')}
   </tbody></table></div></div>`;
 }
 async function setCheckin(ws, id, score, btn){
@@ -1715,19 +1741,19 @@ function _weightChart(N, W){
 function nutritionSection(){
   const N = DATA.nutrition; if(!N) return '';
   const tgt = N.proteinTarget, P = N.plan || {}, lighter = GROUP_COLORS.lighter;
-  const prot = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.protein) ? r.protein : null, color: isNum(r.protein) && r.protein >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 45%, transparent)`, tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.protein) ? fmtInt(r.protein) + ' g protein' : 'not logged'}`}));
-  const kcal = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.kcal) ? r.kcal : null, color:'var(--muted)', tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.kcal) ? fmtInt(r.kcal) + ' kcal · ' + fmtInt(r.carbs) + ' g carbs · ' + fmtInt(r.fat) + ' g fat' : 'not logged'}${P.carbDays ? '\n' + (CARB_TXT[P.carbDays[['sun','mon','tue','wed','thu','fri','sat'][dt(r.date).getDay()]]] || '') : ''}`}));
+  const prot = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.protein) ? r.protein : null, color: isNum(r.protein) && r.protein >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 45%, transparent)`, dashed: !!r.partial, tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.protein) ? fmtInt(r.protein) + ' g protein' + (r.partial ? ' (partly logged)' : '') : 'not logged'}`}));
+  const kcal = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.kcal) ? r.kcal : null, dashed: !!r.partial, color:'var(--muted)', tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.kcal) ? fmtInt(r.kcal) + ' kcal' + (r.partial ? ' (partly logged)' : '') + ' · ' + fmtInt(r.carbs) + ' g carbs · ' + fmtInt(r.fat) + ' g fat' : 'not logged'}${P.carbDays ? '\n' + (CARB_TXT[P.carbDays[['sun','mon','tue','wed','thu','fri','sat'][dt(r.date).getDay()]]] || '') : ''}`}));
   const meals = (P.meals || []).map(m => `<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td class="hide-sm muted">${esc(m[2])}</td></tr>`).join('');
   const Wt = N.weight;
   return `<section>
     <div class="sec-head"><h2>Food &amp; weight</h2><span class="sec-note">${N.connected ? `From Cronometer${N.lastSync ? `, synced ${fmtDay(N.lastSync)}` : ''}. Days you didn't log are blank, not zero.` : 'Connect Cronometer to fill these in. Weight also comes from Garmin weigh-ins.'}${sampleTag()}</span></div>
     <div class="grid g2">
       <div class="card"><h3>Weight vs the plan</h3><div class="small muted">Dots are weigh-ins, the line is your 7-day average, dashes are the weekly targets (173 down to 166 lb, 0.5–0.75 lb a week).</div>
-        ${Wt.points.length ? slot(W => _weightChart(N, W)) : empty('No weigh-ins yet', 'Weigh in on Garmin or in Cronometer a few mornings a week. The 7-day average is what counts.')}
+        ${Wt.points.length ? slot(W => _weightChart(N, W)) : `<div class="empty-line">No weigh-ins yet. Weigh in on Garmin or in Cronometer a few mornings a week; the chart appears after the first one.</div>`}
         ${isNum(Wt.avg7) ? `<div class="small" style="margin-top:6px">7-day average <b class="num">${fmt1(Wt.avg7)} lb</b>${isNum(Wt.target) ? ` · this week's target <b class="num">${Wt.target}</b> · ${Wt.avg7 - Wt.target <= 0.5 ? 'on target' : `${fmt1(Wt.avg7 - Wt.target)} lb above`}` : ''}</div>` : ''}</div>
-      <div class="card"><h3>Protein, last 14 days</h3><div class="small muted">Target ${tgt} g a day. Full bars hit about ${tgt} g.${isNum(N.avgProtein7) ? ` Logged-day average this past week: <b class="num">${N.avgProtein7} g</b> over ${N.logged7} day${N.logged7 === 1 ? '' : 's'}.` : ''}</div>
+      <div class="card"><h3>Protein, last 14 days${N.connected ? `<span class="cov-badge">${N.last14.filter(r => isNum(r.kcal) && !r.partial).length}/14 full days</span>` : ''}</h3><div class="small muted">Target ${tgt} g a day. Full bars hit about ${tgt} g.${isNum(N.avgProtein7) ? ` Average over fully logged days this past week: <b class="num">${N.avgProtein7} g</b> (${N.logged7} day${N.logged7 === 1 ? '' : 's'}).` : ' No fully logged days this past week yet.'}${partialNote(N)}</div>
         ${N.connected ? barChart(prot, {height:170, ref: tgt, refLabel: tgt + ' g', fmt: fmtInt}) : empty('No food logged yet', '')}</div>
-      <div class="card"><h3>Calories, last 14 days</h3><div class="small muted">More carbs on Mon, Fri and Sat; fewer on Wed and Sun. Never cut carbs before a long run.${isNum(N.avgKcal7) ? ` Logged-day average: <b class="num">${fmtInt(N.avgKcal7)} kcal</b>.` : ''}</div>
+      <div class="card"><h3>Calories, last 14 days</h3><div class="small muted">More carbs on Mon, Fri and Sat; fewer on Wed and Sun. Never cut carbs before a long run.${isNum(N.avgKcal7) ? ` Average over fully logged days: <b class="num">${fmtInt(N.avgKcal7)} kcal</b>.` : ''}</div>
         ${N.connected ? barChart(kcal, {height:150, capOutliers:true, ref: P.kcalTarget || null, refLabel: P.kcalTarget ? fmtInt(P.kcalTarget) + ' kcal' : '', fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No food logged yet', '')}</div>
       <div class="card"><h3>Meal defaults</h3>${P.cook ? `<div class="small muted">${esc(P.cook)}</div>` : ''}
         ${meals ? `<div class="table-wrap" style="margin-top:8px"><table class="meal-t"><thead><tr><th>Meal</th><th>Default</th><th class="hide-sm">Easy swap</th></tr></thead><tbody>${meals}</tbody></table></div>` : ''}
@@ -1746,7 +1772,7 @@ function renderTraining(){
   const lastFull = weeks.slice(-5, -1).map(w => w.adherence).filter(a => a.planned);
   const avgAdh = lastFull.length ? lastFull.reduce((s, a) => s + a.hit, 0) / lastFull.reduce((s, a) => s + a.planned, 0) : null;
 
-  const cats = ['run','strength','walk','cycle','other'];
+  const cats = ['run','strength','walk','cycle','climb','cardio','other'];
   const usedCats = cats.filter(c => weeks.some(w => w.minutes[c] > 0));
   const runMi = barChart(weeks.map(w => ({label: weekLabel(w.weekStart), v: w.runMi, color:'var(--s-run)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmt1(w.runMi)} mi in ${w.runs} run${w.runs === 1 ? '' : 's'}${w.partial ? ' (so far)' : ''}`})), {height:150, fmt: v => fmtInt(v) + ' mi'});
   const thisWk = weeks[weeks.length-1], prev4 = weeks.slice(-5, -1);
@@ -1795,9 +1821,19 @@ function renderTraining(){
       <div class="card"><h3>Cadence</h3><div class="small muted">Average steps per minute on runs, 4-week rolling. Easy-run target 165–170 spm.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:165, refLabel:'165 target', xLabels: xl(TR.running.cadence)})}</div>
     </div>
     ${zonesHtml((TR.planStatus || {}).zones, TR.z2Weekly)}
+    ${shoesHtml(TR.shoes)}
   </section>`;
   renderLog();
   fillCharts(el);
+}
+function shoesHtml(shoes){
+  if(!shoes || !shoes.length) return '';
+  const rows = shoes.map(g => { const max = g.maxMi || 400, f = Math.min(1, (g.mi || 0) / max), left = Math.max(0, max - (g.mi || 0));
+    const st = f >= 1 ? ['bad', 'Past its mileage'] : f >= .8 ? ['warn', `${fmtInt(left)} mi left`] : ['good', `${fmtInt(left)} mi left`];
+    return `<div class="shoe"><div class="shoe-h"><b>${esc(g.name)}</b><span class="lv ${st[0] === 'good' ? 'good' : 'warn'}"${st[0] === 'bad' ? ' style="color:var(--bad)"' : ''}>${st[1]}</span></div>
+      <div class="track thin"><i style="width:${f * 100}%;background:${f >= .8 ? 'var(--warn)' : 'var(--s-run)'}"></i></div>
+      ${g.model && g.model !== g.name ? `<div class="tiny muted" style="margin-top:-4px">${esc(g.model)}</div>` : ''}<div class="tiny muted num">${fmtInt(g.mi)} of ~${fmtInt(max)} mi · ${g.runs ?? 0} run${g.runs === 1 ? '' : 's'}${g.since ? ` · since ${fmtDay(g.since)}, ${dt(g.since).getFullYear()}` : ''}</div></div>`; }).join('');
+  return `<div class="card" style="margin-top:16px"><h3>Running shoes</h3><div class="small muted" style="margin-bottom:8px">Mileage per shoe from Garmin Connect Gear. Most shoes are worth replacing around 300–500 mi; the limit is the one you set in Garmin (400 mi by default).</div><div class="shoes">${rows}</div></div>`;
 }
 function zonesHtml(zones, z2){
   if(!zones || !zones.length) return '';
@@ -2100,13 +2136,13 @@ function dayCardHtml(c){
   </div>`;
 }
 const LOG_PERIODS = [['plan','This plan'], ['30d','Last 30 days'], ['3m','Last 3 months'], ['1y','Last 12 months'], ['all','All time']];
-const LOG_TYPES = [['all','All'], ['run','Runs'], ['strength','Lifts'], ['other','Other']];
+const LOG_TYPES = [['all','All'], ['run','Runs'], ['strength','Lifts'], ['walk','Walks'], ['other','Cross-training']];
 let logQuery = '', logPeriod = DATA.training.planStatus && !DATA.training.planStatus.startsInDays ? 'plan' : '3m';
 function logPeriodOptions(){
   const wk = logPeriod.startsWith('wk:') ? `<option value="${logPeriod}" selected>Week of ${fmtDay(logPeriod.slice(3))}</option>` : '';
   return wk + LOG_PERIODS.filter(([k]) => k !== 'plan' || DATA.training.planStatus).map(([k, l]) => `<option value="${k}"${logPeriod === k ? ' selected' : ''}>${l}</option>`).join('');
 }
-const OTHER_CATS = ['walk', 'cycle', 'other'];
+const OTHER_CATS = ['cycle', 'climb', 'cardio', 'other'];
 const MON_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function weekList(weeks){
   const acts = DATA.training.activities;
@@ -2122,7 +2158,7 @@ function weekList(weeks){
       <div><div class="wk-dots">${inWk.map(x => `<i style="background:${CAT[x.cat].c}" title="${esc(x.name)}"></i>`).join('') || '<span class="tiny faint">No workouts</span>'}</div>${plan}</div>
       <div class="wk-tot"><b class="num">${mins ? fmtHM(mins * 60).replace(/^0h /, '') : '—'}</b>${w.runMi ? `<br>${fmt1(w.runMi)} mi run` : ''}</div></button>`;
   }).join('');
-  const used = ['run', 'strength', ...OTHER_CATS].filter(c => acts.some(a => a.cat === c));
+  const used = ['run', 'strength', 'walk', ...OTHER_CATS].filter(c => acts.some(a => a.cat === c));
   return `<div class="wk-list">${rows}</div><div class="legend" style="margin:8px 0 6px">${used.map(c => `<span><i style="background:${CAT[c].c};border-radius:50%"></i>${CAT[c].label}</span>`).join('')}</div>`;
 }
 function logRange(){
@@ -2522,8 +2558,8 @@ function renderProgress(){
     <div class="grid g3">
       ${sm('VO2 max', vo2, 'var(--ink-blue)', fmt1, '', false, 'Garmin’s estimate of aerobic capacity. Up is better.')}
       ${sm('Resting heart rate', wk(ser.rhr, fmt1, ' bpm'), 'var(--ink-violet)', fmtInt, ' bpm', false, 'Down over time is better.')}
-      ${sm('Overnight HRV', wk(ser.hrv, fmtInt, ' ms'), 'var(--ink-violet)', fmtInt, ' ms', false, 'Up over time is better.')}
-      ${sm('Sleep', wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, usually within ±${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
+      ${sm('Overnight HRV' + covBadge('hrv.lastNight', 'nights'), wk(ser.hrv, fmtInt, ' ms'), 'var(--ink-violet)', fmtInt, ' ms', false, 'Up over time is better.')}
+      ${sm('Sleep' + covBadge('sleep.totalSec', 'nights'), wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, usually within ±${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
       ${sm('Daily steps', wk(ser.steps, fmtInt, ' steps'), 'var(--ink-slate)', v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v), '')}
       ${loadBalanceCard(P.loadBalance, DATA.today.recovery.trainingStatus)}
 

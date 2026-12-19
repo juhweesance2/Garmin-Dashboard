@@ -12,7 +12,7 @@ import json
 import os
 from datetime import date, datetime, timedelta
 
-from .util import dig, num, safe_call, safe_method, parse_date, daterange, d_iso
+from .util import dig, num, rnd, safe_call, safe_method, parse_date, daterange, d_iso
 
 HISTORY_DAYS = 120          # daily metrics window kept fresh
 ACTIVITY_DAYS = 365         # first-run activity window (one call)
@@ -116,6 +116,10 @@ def activity_category(type_key):
         return "run"
     if any(k in t for k in ("strength", "weight")):
         return "strength"
+    if "climb" in t or "boulder" in t:
+        return "climb"
+    if any(k in t for k in ("hiit", "cardio", "calisthenic", "bodyweight", "pilates", "yoga", "mobility")):
+        return "cardio"
     if "walk" in t or "hik" in t:
         return "walk"
     if "cycl" in t or "bik" in t or "ride" in t:
@@ -267,6 +271,24 @@ def norm_sets(raw):
             "durSec": num(s.get("duration")),
         })
     return out
+
+
+def fetch_shoes(client):
+    """Active running shoes with their Garmin mileage (Gear in Garmin Connect). None if the calls fail."""
+    prof = dig(safe_method(client, "get_device_last_used"), "userProfileNumber")
+    raw = safe_method(client, "get_gear", prof) if prof else None
+    if not isinstance(raw, list):
+        return None
+    out = []
+    for g in raw:
+        if (g.get("gearTypeName") or "").lower() != "shoes" or (g.get("gearStatusName") or "active").lower() != "active":
+            continue
+        st = safe_method(client, "get_gear_stats", g.get("uuid")) or {}
+        out.append({"name": g.get("displayName") or g.get("customMakeModel") or "Shoes",
+                    "model": g.get("customMakeModel"), "since": (g.get("dateBegin") or "")[:10] or None,
+                    "km": rnd((num(st.get("totalDistance")) or 0) / 1000, 1), "runs": num(st.get("totalActivities")),
+                    "maxKm": rnd((num(g.get("maximumMeters")) or 0) / 1000, 1) or None})
+    return sorted(out, key=lambda x: -(x["km"] or 0))
 
 
 PR_TYPES = {1: "1K", 2: "Mile", 3: "5K", 4: "10K", 5: "Half Marathon", 6: "Marathon", 7: "Longest Run",
@@ -511,6 +533,9 @@ def refresh(client, cache, today=None):
     w = norm_weights(safe_method(client, "get_body_composition", (today - timedelta(days=HISTORY_DAYS)).isoformat(), today.isoformat()))
     if w:
         fit.setdefault("weight", {}).update(w)
+    gear = fetch_shoes(client)
+    if gear is not None:
+        fit["gear"] = gear
     fit["updated"] = datetime.now().isoformat(timespec="minutes")
     cache.put_fitness(fit)
     print("fitness: vo2 points", len(vo2), "| PRs", len(fit.get("prs", [])), "| weigh-ins", len(fit.get("weight", {})))

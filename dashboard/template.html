@@ -632,11 +632,11 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .ci .tiny{ grid-column:1 / -1; margin-top:-2px; }
 .ci-pick{ display:inline-flex; gap:6px; }
 .ci-pick button{ font-size:12px; font-weight:650; padding:4px 10px; border-radius:99px; border:1px solid var(--border); color:var(--muted); }
-.ci-pick button[aria-pressed="true"].green{ background:var(--good-bg); color:var(--good); border-color:var(--good); }
+.ci-pick button[aria-pressed="true"].green{ background:var(--ci-g-bg); color:var(--ci-g); border-color:var(--ci-g); }
 .ci-pick button[aria-pressed="true"].yellow{ background:var(--warn-bg); color:var(--warn); border-color:var(--warn); }
 .ci-pick button[aria-pressed="true"].red{ background:var(--bad-bg); color:var(--bad); border-color:var(--bad); }
 .ci-hist{ display:flex; gap:5px; } .ci-hist i{ width:12px; height:12px; border-radius:4px; background:var(--bar-empty); display:inline-block; }
-.ci-hist i.green{ background:var(--good); } .ci-hist i.yellow{ background:var(--warn); } .ci-hist i.red{ background:var(--bad); }
+.ci-hist i.green{ background:var(--ci-g); } .ci-hist i.yellow{ background:var(--warn); } .ci-hist i.red{ background:var(--bad); }
 .fuel svg.mini{ width:100%; height:84px; margin-top:8px; overflow:visible; }
 .meal-t td:first-child{ font-weight:650; white-space:nowrap; }
 .sample-note{ font-size:12px; font-weight:650; color:var(--warn); background:var(--warn-bg); padding:3px 8px; border-radius:6px; }
@@ -706,6 +706,10 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 .hist-chart{ margin-bottom:8px; }
 .log-month{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:16px 4px 6px; border-bottom:1px solid var(--border); position:sticky; top:64px; background:var(--panel); z-index:1; }
 @media (max-width:720px){ .log-month{ top:0; } }
+/* check-in "Green" reads as true green (user's choice 2026-12-19); the rest of the site keeps blue = good */
+:root{ --ci-g:#1E7B45; --ci-g-bg:#DDF1E4; } [data-theme="dark"]{ --ci-g:#5BD48F; --ci-g-bg:#0F2A1B; }
+.pill.ci-green{ background:var(--ci-g-bg); color:var(--ci-g); }
+
 /* ---- touch targets: 44 px minimum on phones and touch screens (audit section 2) */
 .dlg-x{ position:absolute; top:10px; right:10px; width:44px; height:44px; z-index:6; }
 #sync-dlg h3, #token-dlg h3{ padding-right:48px; }
@@ -1568,7 +1572,7 @@ function renderTodayWorkout(){
 
 /* ------------------------------------------------------------ NUTRITION (Cronometer) + WEEKLY CHECK-IN */
 const SCORE_TXT = { green:'Green', yellow:'Yellow', red:'Red' };
-const SCORE_PILL = { green:'good', yellow:'warn', red:'bad' };
+const SCORE_PILL = { green:'ci-green', yellow:'warn', red:'bad' };
 const CARB_TXT = { high:'Higher-carb day', normal:'Normal carbs', low:'Lower-carb day' };
 function sampleTag(){ return DATA.nutrition && DATA.nutrition.sample ? ' <span class="sample-note">Sample food numbers</span>' : ''; }
 function carbPill(c){ return c ? `<span class="carb ${esc(c)}"><i></i>${esc(CARB_TXT[c] || c)}</span>` : ''; }

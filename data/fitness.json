@@ -1,4 +1,54 @@
 {
+ "gear": [
+  {
+   "km": 307.9,
+   "maxKm": 643.7,
+   "model": "New Balance Fresh Foam X 1080",
+   "name": "1080v14",
+   "runs": 40,
+   "since": "2026-08-04"
+  },
+  {
+   "km": 152.9,
+   "maxKm": 643.7,
+   "model": "Nike Epic React 1",
+   "name": "Epic React 1",
+   "runs": 19,
+   "since": "2019-03-04"
+  },
+  {
+   "km": 133.4,
+   "maxKm": 643.7,
+   "model": "NB 1080 v9",
+   "name": "NB 1080v9 Blk",
+   "runs": 11,
+   "since": "2019-05-14"
+  },
+  {
+   "km": 35.9,
+   "maxKm": 643.7,
+   "model": "asics gel nimbus 20",
+   "name": "nimbus 20-2",
+   "runs": 4,
+   "since": "2018-10-27"
+  },
+  {
+   "km": 29.2,
+   "maxKm": 563.3,
+   "model": "Nike Pegasus Turbo",
+   "name": "Flash",
+   "runs": 6,
+   "since": "2018-10-03"
+  },
+  {
+   "km": 3.5,
+   "maxKm": 643.7,
+   "model": "adidas evo sl",
+   "name": "adidas evo sl",
+   "runs": 1,
+   "since": "2026-03-23"
+  }
+ ],
  "prs": [
   {
    "activityId": 4025211281,
@@ -199,7 +249,7 @@
   },
   "status": "PRODUCTIVE_6"
  },
- "updated": "2026-12-19T08:12",
+ "updated": "2026-12-19T08:16",
  "vo2": {
   "2026-09-20": 42.8,
   "2026-09-27": 42.7,

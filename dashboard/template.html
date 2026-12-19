@@ -742,6 +742,24 @@ table.splits td{ padding:7px 8px; } table.splits th{ padding:6px 8px; }
 
 .cov-badge{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:99px; background:var(--raised); color:var(--muted); font-size:11px; font-weight:650; letter-spacing:0; text-transform:none; vertical-align:2px; }
 
+.lg-f{ margin:12px 0 0; } .lg-f > label{ display:block; font-size:13px; font-weight:650; margin-bottom:6px; } .lg-f > label .faint{ font-weight:500; }
+.lg-in{ display:flex; align-items:center; gap:8px; } .lg-in input{ margin:0; max-width:140px; }
+.lg-scale{ display:grid; grid-template-columns:repeat(var(--n, 10), minmax(0, 1fr)); gap:3px; }
+.lg-scale button{ min-height:40px; border-radius:10px; border:1px solid var(--border); background:var(--raised); font-weight:650; font-size:14px; color:var(--muted); }
+.lg-scale button[aria-pressed="true"]{ background:var(--acc, var(--text)); color:var(--on-acc, var(--bg)); border-color:var(--acc, var(--text)); }
+.lg-feel button{ min-height:40px; padding:0 14px; }
+.lg-x{ margin-top:14px; font-size:13px; } .lg-x summary{ cursor:pointer; font-weight:650; color:var(--muted); min-height:32px; }
+.lg-row{ display:flex; gap:8px; margin-top:8px; } .lg-row select{ flex:1; min-height:44px; }
+.cue{ margin-top:8px; font-size:13px; line-height:1.4; padding:8px 10px; border-radius:10px; border-left:3px solid var(--c); background:color-mix(in srgb, var(--c) 8%, transparent); }
+.cue.warn{ --c:var(--warn); } .cue.good{ --c:var(--good); } .cue.neutral{ --c:var(--faint); }
+@media (max-width:760px), (pointer:coarse){ .lg-scale button, .lg-feel button{ min-height:44px; } }
+
+.hist-exp{ display:inline-flex; gap:6px; margin-left:auto; }
+
+.hb-row{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px; }
+@media (max-width:620px){ .hb-row{ grid-template-columns:1fr 1fr; } }
+.hb{ display:grid; gap:4px; } .hb-v{ font-size:22px; font-weight:700; } .hb-v span{ font-size:13px; color:var(--muted); font-weight:550; } .hb-l{ font-size:13px; color:var(--muted); }
+
 /* ---- touch targets: 44 px minimum on phones and touch screens (audit section 2) */
 .dlg-x{ position:absolute; top:10px; right:10px; width:44px; height:44px; z-index:6; }
 #sync-dlg h3, #token-dlg h3{ padding-right:48px; }
@@ -798,7 +816,26 @@ td.nw, .nw{ white-space:nowrap; }
 
 <div id="tip" role="tooltip"></div>
 
+<dialog id="log-dlg" aria-label="Log today">
+  <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h3 id="log-title">Log today</h3>
+  <p class="tiny muted" style="margin:4px 0 6px">Everything is optional. Fill in what you have; it takes under 30 seconds.</p>
+  <div class="lg-f"><label for="lg-weight">Morning weight</label><div class="lg-in"><input id="lg-weight" type="number" inputmode="decimal" step="0.1" min="60" max="500" placeholder="lb"><span class="muted">lb</span></div></div>
+  <div class="lg-f"><label>Knee and tendon pain <span class="faint">0 = none, above 3 is a flag</span></label><div class="lg-scale" data-lg="knee" data-min="0"></div></div>
+  <div class="lg-f"><label>Energy and mood <span class="faint">1 = drained, 10 = great</span></label><div class="lg-scale" data-lg="energy" data-min="1"></div></div>
+  <div class="lg-f"><label>Today's workout effort (RPE) <span class="faint">skip on rest days</span></label><div class="lg-scale" data-lg="rpe" data-min="1"></div></div>
+  <div class="lg-f"><label>How it felt</label><div class="seg lg-feel" role="group"><button type="button" data-feel="Great" aria-pressed="false">Great</button><button type="button" data-feel="Good" aria-pressed="false">Good</button><button type="button" data-feel="OK" aria-pressed="false">OK</button><button type="button" data-feel="Rough" aria-pressed="false">Rough</button></div></div>
+  <details class="lg-x"><summary>Add a workout the watch didn't record</summary>
+    <div class="lg-row"><select id="lg-xcat" class="hist-sel"><option value="climb">Climbing / bouldering</option><option value="cardio">Calisthenics / HIIT</option><option value="walk">Walk</option><option value="cycle">Bike</option><option value="other">Other</option></select>
+    <input id="lg-xmin" type="number" inputmode="numeric" min="1" max="600" placeholder="minutes" style="width:110px;margin:0"></div>
+    <input id="lg-xname" type="text" placeholder="Name (optional), e.g. Garage bouldering">
+  </details>
+  <div class="save-status" id="log-status"></div>
+  <div class="dlg-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="log-save">Save</button></div>
+</dialog>
+
 <dialog id="note-dlg">
+  <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h3 id="note-title">Note</h3>
   <textarea id="note-text" placeholder="How did it feel? Anything to remember?"></textarea>
   <div class="save-status" id="note-status"></div>
@@ -1610,9 +1647,79 @@ function renderTodayWorkout(){
   // what's next, so a rest day still points forward
   const TR = DATA.training; const nxt = [...TR.thisWeek, ...TR.nextWeek].filter((c, i, a) => c.date > card.date && c.planned.length && a.findIndex(x => x.date === c.date) === i).sort((a, b) => a.date < b.date ? -1 : 1)[0];
   box.innerHTML = `${planned || (extra ? '' : `<div class="wo"><span class="cat-dot" style="background:var(--faint)"></span><div><div class="wo-title">Rest day</div><div class="wo-detail">Nothing planned. Easy walking helps recovery.</div></div></div>`)}${done}${extra}
-    ${nxt ? `<div class="up-next"><span class="eyebrow">Up next · ${fmtDow(nxt.date)} ${fmtDay(nxt.date)}</span><button class="link" data-session="${nxt.date}|0">${esc(nxt.planned[0].title)}</button></div>` : ''}
+    ${nxt ? `<div class="up-next"><span class="eyebrow">Up next · ${fmtDow(nxt.date)} ${fmtDay(nxt.date)}</span><button class="link" data-session="${nxt.date}|0">${esc(nxt.planned[0].title)}</button>${coachCue(nxt.planned[0])}</div>` : ''}
     ${note ? `<div class="day-note" style="margin-top:10px">${esc(note)}</div>` : ''}
-    <div class="wo-actions" style="margin-top:12px"><button class="btn" data-note="${card.date}">${ICON.note} ${note ? 'Edit note' : 'Add note'}</button></div>`;
+    ${logSummary(card.date)}
+    <div class="wo-actions" style="margin-top:12px"><button class="btn primary" data-log="${card.date}">${ICON.check} ${dailyLog(card.date) ? 'Edit today’s log' : 'Log today'}</button><button class="btn" data-note="${card.date}">${ICON.note} ${note ? 'Edit note' : 'Add note'}</button></div>`;
+}
+
+
+/* ------------------------------------------------------------ Log today -> manual_data.json "dailyLog" (+ manualLogs for extra workouts) */
+const dailyLog = iso => ((DATA.manual || {}).dailyLog || {})[iso] || null;
+function logSummary(iso){
+  const l = dailyLog(iso); if(!l) return '';
+  const bits = [isNum(l.weightLb) ? `${fmt1(l.weightLb)} lb` : '', isNum(l.knee) ? `knee ${l.knee}/10` : '', isNum(l.energy) ? `energy ${l.energy}/10` : '', isNum(l.rpe) ? `RPE ${l.rpe}${l.feel ? ', felt ' + l.feel.toLowerCase() : ''}` : l.feel ? `felt ${l.feel.toLowerCase()}` : ''].filter(Boolean);
+  return bits.length ? `<div class="tiny muted" style="margin-top:10px">Logged: ${esc(bits.join(' · '))}</div>` : '';
+}
+let logDate = null;
+function openLog(iso){
+  logDate = iso; const l = dailyLog(iso) || {};
+  $('#log-title').textContent = iso === DATA.meta.today ? 'Log today' : `Log for ${fmtDow(iso)}, ${fmtDay(iso)}`;
+  $('#lg-weight').value = isNum(l.weightLb) ? l.weightLb : '';
+  document.querySelectorAll('#log-dlg .lg-scale').forEach(box => { const k = box.dataset.lg, lo = +box.dataset.min;
+    box.style.setProperty('--n', 11 - lo); box.innerHTML = Array.from({length: 11 - lo}, (_, i) => i + lo).map(n => `<button type="button" data-v="${n}" aria-pressed="${l[k] === n}">${n}</button>`).join(''); });
+  document.querySelectorAll('#log-dlg [data-feel]').forEach(b => b.setAttribute('aria-pressed', String(l.feel === b.dataset.feel)));
+  $('#lg-xmin').value = ''; $('#lg-xname').value = ''; $('#log-dlg .lg-x').open = false;
+  $('#log-status').className = 'save-status'; $('#log-status').textContent = Store.token() ? '' : 'Saving needs your GitHub token on this device (the pencil at the top).';
+  $('#log-dlg').showModal();
+}
+$('#log-dlg').addEventListener('click', e => {
+  const b = e.target.closest('.lg-scale button, [data-feel]'); if(!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(on));
+});
+$('#log-save').addEventListener('click', async () => {
+  const iso = logDate, st = $('#log-status'), btn = $('#log-save');
+  const pick = k => { const b = $(`#log-dlg .lg-scale[data-lg="${k}"] [aria-pressed="true"]`); return b ? +b.dataset.v : null; };
+  const w = parseFloat($('#lg-weight').value), feelB = $('#log-dlg [data-feel][aria-pressed="true"]');
+  const entry = {}; if(isFinite(w)) entry.weightLb = Math.round(w * 10) / 10;
+  ['knee', 'energy', 'rpe'].forEach(k => { const v = pick(k); if(v != null) entry[k] = v; }); if(feelB) entry.feel = feelB.dataset.feel;
+  const xm = parseInt($('#lg-xmin').value, 10), xc = $('#lg-xcat').value, xn = $('#lg-xname').value.trim();
+  const extra = isFinite(xm) && xm > 0 ? {cat: xc, title: xn || $('#lg-xcat').selectedOptions[0].textContent, min: xm, extra: true} : null;
+  btn.disabled = true; st.className = 'save-status'; st.textContent = 'Saving…';
+  try{
+    DATA.manual = await Store.enqueue(m => {
+      m.dailyLog = m.dailyLog || {}; if(Object.keys(entry).length) m.dailyLog[iso] = entry; else delete m.dailyLog[iso];
+      if(!Object.keys(m.dailyLog).length) delete m.dailyLog;
+      if(extra){ m.manualLogs = m.manualLogs || {}; (m.manualLogs[iso] = m.manualLogs[iso] || []).push(extra); }
+      return m; }, `Daily log for ${iso}`);
+    st.className = 'save-status ok'; st.textContent = 'Saved. Check-in scores and weight update after the next sync.';
+    renderTodayWorkout(); setTimeout(() => $('#log-dlg').close(), 700);
+  }catch(e){ st.className = 'save-status err'; st.textContent = Store.explain(e); }
+  btn.disabled = false;
+});
+
+/* recovery-aware cue for the next planned session */
+function coachCue(p){
+  if(!p) return '';
+  const R = DATA.today.recovery || {}, why = [];
+  const s = R.sleep, h = R.hrv, rd = R.readiness;
+  if(s && s.totalSec < 6.5 * 3600) why.push(`${fmtHM(s.totalSec)} of sleep`);
+  if(h && isNum(h.lastNight) && isNum(h.low) && h.lastNight < h.low) why.push('HRV below your normal range');
+  if(rd && isNum(rd.score) && rd.score < 50) why.push(`readiness ${rd.score}`);
+  if(isNum(R.rhr) && isNum(R.rhrAvg28) && R.rhr - R.rhrAvg28 >= 5) why.push('resting HR up 5+');
+  const cur = DATA.checkin && DATA.checkin.current; const flagged = cur ? cur.items.filter(i => i.score === 'red' || (i.score === 'yellow' && ['knee', 'sleep', 'energy'].includes(i.id))) : [];
+  if(flagged.length >= 2) why.push(`${flagged.map(i => i.label.split(' ')[0].toLowerCase()).join(' and ')} flagged this week`);
+  const easy = ((DATA.training.planStatus || {}).zones || []).find(z => /easy/i.test(z.name));
+  const cap = easy ? ` (HR under ${easy.hr[1]}, ${easy.pace})` : '';
+  const isRun = p.cat === 'run', hard = p.intensity === 'hard' || /long|tempo|threshold|interval|hill/i.test(p.title);
+  let txt, tone;
+  if(why.length >= 2 || (why.length && hard)){
+    tone = 'warn';
+    txt = isRun ? `Keep it strictly easy${cap}; skip any tempo finish. Why: ${why.join(', ')}.` : `Lift as planned but stop 2–3 reps short of failure and skip extra sets. Why: ${why.join(', ')}.`;
+  } else if(why.length){ tone = 'neutral'; txt = `Go by feel: ${why[0]}. Easy effort is fine${isRun ? cap : ''}.`; }
+  else { tone = 'good'; txt = !isRun ? 'Recovery looks good. Lift as planned.' : /tempo|threshold|interval|hill|stride/i.test(p.title) ? 'Recovery looks good. Go ahead with the harder parts as planned.' : `Recovery looks good. Run it as planned at easy effort${cap}.`; }
+  return `<div class="cue ${tone}">${esc(txt)}</div>`;
 }
 
 /* ------------------------------------------------------------ NUTRITION (Cronometer) + WEEKLY CHECK-IN */
@@ -1807,7 +1914,8 @@ function renderTraining(){
       <div class="hist-tools">
         <div class="seg" role="group" aria-label="Workout type">${LOG_TYPES.map(([k, l]) => `<button data-filter="${k}" aria-pressed="${logFilter === k}">${l}</button>`).join('')}</div>
         <select class="hist-sel" id="log-period" aria-label="Period">${logPeriodOptions()}</select>
-        <input type="search" id="log-q" class="hist-q" placeholder="Search by name" aria-label="Search workouts" value="${esc(logQuery)}">
+        <input type="search" id="log-q" class="hist-q" placeholder="Search names, notes, exercises" aria-label="Search workouts" value="${esc(logQuery)}">
+        <span class="hist-exp"><button class="btn" data-export="csv">Export CSV</button><button class="btn" data-export="json">JSON</button></span>
       </div>
       <div id="log-list"></div>
     </div>
@@ -2172,7 +2280,7 @@ function logActs(){
   const from = logRange(), q = logQuery.trim().toLowerCase();
   const to = logPeriod.startsWith('wk:') ? (() => { const d = dt(logPeriod.slice(3)); d.setDate(d.getDate() + 6); return d; })() : null;
   return DATA.training.activities.filter(a => (logFilter === 'all' || (logFilter === 'other' ? OTHER_CATS.includes(a.cat) : a.cat === logFilter)) && (!from || dt(a.date) >= from) && (!to || dt(a.date) <= to)
-    && (!q || `${a.name} ${CAT[a.cat]?.label || ''} ${fmtDay(a.date)} ${a.isRace ? 'race' : ''}`.toLowerCase().includes(q)));
+    && (!q || `${a.name} ${CAT[a.cat]?.label || ''} ${fmtDay(a.date)} ${a.isRace ? 'race' : ''} ${manualNote(a.date)} ${(a.exercises || []).map(e => e.name).join(' ')}`.toLowerCase().includes(q)));
 }
 function histStats(acts){
   const runs = acts.filter(a => a.cat === 'run'), lifts = acts.filter(a => a.cat === 'strength');
@@ -2187,6 +2295,38 @@ function histStats(acts){
   if(lifts.length) out.push(cell('Lifting', fmtInt(lifts.length), `${fmtInt(lifts.reduce((s, a) => s + (a.sets || 0), 0))} sets logged`));
   return `<div class="hist-stats">${out.join('')}</div>`;
 }
+const LIFT_G = { push:'Push', pull:'Pull', legs:'Legs', other:'Other' };
+document.addEventListener('click', e => { const b = e.target.closest('[data-liftg]'); if(!b) return; const g = b.dataset.liftg;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  b.closest('.card').querySelectorAll('tr[data-lg-group]').forEach(r => r.hidden = g !== 'all' && r.dataset.lgGroup !== g); });
+/* logging habits, kept apart from the fitness goals so a busy week of not logging doesn't look like lost fitness */
+function loggingHabits(){
+  const t = dt(DATA.meta.today), days = [...Array(7)].map((_, i) => { const d = new Date(t); d.setDate(d.getDate() - i); return d.toISOString().slice(0, 10); });
+  const N = DATA.nutrition || {}, food = (N.last14 || []).filter(r => days.includes(r.date) && isNum(r.kcal) && !r.partial).length;
+  const partial = (N.last14 || []).filter(r => days.includes(r.date) && r.partial).length;
+  const weighs = ((N.weight || {}).points || []).filter(p => days.includes(p.date)).length;
+  const logs = days.filter(d => dailyLog(d)).length;
+  const cur = (DATA.checkin || {}).current, scored = cur ? cur.items.filter(i => i.score).length : 0, of = cur ? cur.items.length : 0;
+  const cell = (label, v, of, note) => { const f = of ? Math.min(1, v / of) : 0;
+    return `<div class="hb"><div class="hb-v num">${v}<span>/${of}</span></div><div class="hb-l">${label}</div><div class="track thin"><i style="width:${f * 100}%"></i></div>${note ? `<div class="tiny faint">${note}</div>` : ''}</div>`; };
+  return `<div class="card habits"><div class="sec-head" style="margin:0 0 10px"><h3>Logging habits <span class="h-unit">last 7 days</span></h3><span class="tiny muted">Tracked separately: missed logging never counts against your fitness goals above. Goals without data say "No data yet".</span></div>
+    <div class="hb-row">${cell('Food fully logged', food, 7, partial ? `${partial} partly logged` : '')}${cell('Weigh-ins', weighs, 7, '')}${cell('Days with Log today', logs, 7, '')}${cell('Check-in items scored', scored, of, 'this week')}</div></div>`;
+}
+/* one-click export of exactly what the filters show */
+function exportLog(kind){
+  const acts = logActs(); const r1 = v => isNum(v) ? Math.round(v * 100) / 100 : '';
+  const rows = acts.map(a => ({ date: a.date, start: a.start || '', type: CAT[a.cat]?.label || a.cat, name: a.name,
+    minutes: r1((a.durationSec || 0) / 60), miles: a.cat === 'strength' ? '' : r1(mi(a.distanceM)), pace_min_per_mi: r1(a.pace), avg_hr: a.avgHr ?? '', max_hr: a.maxHr ?? '',
+    cadence: a.cadence ?? '', elev_gain_ft: isNum(a.elevGainM) ? Math.round(a.elevGainM * 3.28084) : '', kcal: a.kcal ?? '', aerobic_te: a.aerobicTE ?? '', load: a.load ?? '',
+    sets: (a.exercises || []).map(e => `${e.name}: ${e.sets.map(x => `${x.lb ? x.lb + 'x' : ''}${x.reps ?? '?'}`).join(' ')}`).join(' | '), note: manualNote(a.date) }));
+  let body, type;
+  if(kind === 'json'){ body = JSON.stringify(acts.map(a => ({...a, note: manualNote(a.date) || undefined, route: undefined, stream: undefined})), null, 1); type = 'application/json'; }
+  else { const cols = Object.keys(rows[0] || {date: ''}); const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+    body = [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n'); type = 'text/csv'; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], {type}));
+  a.download = `workouts-${logFilter}-${logPeriod.replace(':', '-')}-${DATA.meta.today}.${kind}`; document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-export]'); if(b) exportLog(b.dataset.export); });
 function renderLog(){
   const box = $('#log-list'); if(!box) return;
   const acts = logActs();
@@ -2397,18 +2537,21 @@ function renderProgress(){
   if(!S.hasData){
     strengthHtml = empty('No strength sessions on Garmin yet', 'When you lift, start a <b style="display:inline">Strength</b> activity on your watch, then add weights per set in Garmin Connect. Sessions per week, lifting volume and each lift’s progress will fill in here.');
   } else {
-    const exRows = S.exercises.map(e => { const pts = e.points.map(p => ({v: p.e1rm ?? p.reps})); const first = e.points[0], last = e.points[e.points.length-1]; const metric = last.e1rm ? 'e1rm' : 'reps';
-      const d = metric === 'e1rm' && first.e1rm && e.points.length > 1 ? last.e1rm - first.e1rm : null;
-      return `<tr><td><b>${esc(e.name)}</b><div class="tiny muted">${e.sessions} session${e.sessions === 1 ? '' : 's'}</div></td>
-        <td class="r num">${metric === 'e1rm' ? `${fmtInt(last.e1rm)} lb` : `${fmtInt(last.reps)} reps`}<div class="tiny muted">${last.topLb ? `top set ${fmtInt(last.topLb)} lb` : 'bodyweight'}</div></td>
-        <td class="r num">${d == null ? '<span class="faint">—</span>' : `<span style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d > 0 ? '+' : ''}${fmtInt(d)} lb</span>`}</td>
-        <td class="hide-sm" style="width:160px">${sparkline(pts, 'var(--strengthc)')}</td></tr>`; }).join('');
+    const setsTxt = w => w && w.length ? (w.every(x => x.lb === w[0].lb) && w[0].lb ? `${w[0].lb} × ${w.map(x => x.reps).join(', ')}` : w.map(x => `${x.lb ? x.lb + '×' : ''}${x.reps}`).join(', ')) : '—';
+    const exRows = S.exercises.map(e => { const pts = e.points; const last = pts[pts.length-1], prev = pts.length > 1 ? pts[pts.length-2] : null;
+      const d = last.e1rm && prev && prev.e1rm ? last.e1rm - prev.e1rm : null;
+      return `<tr data-lg-group="${e.group}"><td><b>${esc(e.name)}</b><div class="tiny muted">${e.sessions} session${e.sessions === 1 ? '' : 's'} · ${LIFT_G[e.group] || 'Other'}</div></td>
+        <td class="num">${setsTxt(last.work)}<div class="tiny muted">${fmtDay(last.date)}${prev ? ` · before: ${setsTxt(prev.work)}` : ' · first session'}</div></td>
+        <td class="num"><b>${e.next ? `${e.next.lb} lb × ${e.next.reps}` : '—'}</b>${e.next ? `<div class="tiny muted">${esc(e.next.why)}</div>` : ''}</td>
+        <td class="r num hide-sm">${last.e1rm ? `${fmtInt(last.e1rm)} lb` : '—'}<div class="tiny">${d == null ? '<span class="faint">vs last: —</span>' : `<span style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d > 0 ? '+' : ''}${fmtInt(d)} lb vs last</span>`}</div></td></tr>`; }).join('');
+    const groups = ['push', 'pull', 'legs'].filter(g => S.exercises.some(e => e.group === g));
     strengthHtml = `<div class="grid g2">
       <div class="card"><h3>Strength sessions per week</h3>${barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.sessions, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${w.sessions} session${w.sessions === 1 ? '' : 's'}`})), {height:150, ref:2, refLabel:'2/wk'})}</div>
       <div class="card"><h3>Lifting volume <span class="h-unit">lb</span></h3><div class="small muted">Weight × reps across all sets, per week.</div>${S.hasWeights ? barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.volumeLb, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmtInt(w.volumeLb)} lb lifted`})), {height:150, fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No weights logged yet', 'Add weights to your sets in Garmin Connect to see volume.')}</div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Lift progression</h3><div class="small muted" style="margin-bottom:8px">Estimated 1-rep max from your best set each session (Epley formula, sets of 12 reps or fewer). Change is since your first logged session.</div>
-      <div class="table-wrap"><table><thead><tr><th>Exercise</th><th class="r">Latest</th><th class="r">Change</th><th class="hide-sm">Trend</th></tr></thead><tbody>${exRows}</tbody></table></div></div>`;
+    <div class="card" style="margin-top:16px"><div class="sec-head" style="margin:0"><h3>Lift progression</h3>${groups.length > 1 ? `<div class="seg" role="group" aria-label="Movement">${[['all', 'All'], ...groups.map(g => [g, LIFT_G[g]])].map(([k, l], i) => `<button data-liftg="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>` : ''}</div>
+      <div class="small muted" style="margin:4px 0 8px">Working sets from your last session (warm-ups under 80% of your top weight left out) and what to beat next time${S.exercises[0] && S.exercises[0].repRange ? `, using this week's ${S.exercises[0].repRange[0]}–${S.exercises[0].repRange[1]} rep range` : ''}: add a rep each session, then add weight once every set hits the top of the range. Estimated 1RM uses the Epley formula on sets of 12 reps or fewer.</div>
+      <div class="table-wrap"><table class="lift-t"><thead><tr><th>Exercise</th><th>Last time</th><th>Next target</th><th class="r hide-sm">Est. 1RM</th></tr></thead><tbody>${exRows}</tbody></table></div></div>`;
   }
 
   // health trends small multiples
@@ -2518,6 +2661,7 @@ function renderProgress(){
     ${goalPillars(true)}
     <div class="tiny faint" style="margin-top:10px">Edit <code>goals.json</code> in the repo to change goals or targets.</div>
   </section>
+  <section class="tight">${loggingHabits()}</section>
   <section>
     <div class="sec-head"><h2>Consistency</h2><span class="sec-note">Last 26 weeks, newest at the bottom, Monday on the left. Scroll up for older weeks. Deeper color means a longer workout.</span></div>
     <div class="card hv-card">
@@ -2613,6 +2757,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if(a) return openAct(a.dataset.act);
   const gb = e.target.closest('[data-goal]'); if(gb){ const id = gb.dataset.goal; goalOpen.has(id) ? goalOpen.delete(id) : goalOpen.add(id); const y = scrollY; renderProgress(); scrollTo(0, y); return; }
   const n = e.target.closest('[data-note]'); if(n) return openNote(n.dataset.note);
+  const lg = e.target.closest('[data-log]'); if(lg) return openLog(lg.dataset.log);
   const mv = e.target.closest('[data-moveto]'); if(mv){ const [from, i, to] = mv.dataset.moveto.split('|'); $('#session-dlg').close(); return Mover.move(from, +i, to); }
   const exh = e.target.closest('[data-exhow]'); if(exh){ const k = exh.dataset.exhow; exOpen.has(k) ? exOpen.delete(k) : exOpen.add(k); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }
   const exb = e.target.closest('[data-ex]'); if(exb){ const [iso, cat, i] = exb.dataset.ex.split('|'); ExChecks.toggle(iso, cat, +i); const keep = $('#exl-status')?.textContent || ''; if(openSession) showSession(...openSession); if(keep) $('#exl-status').textContent = keep; return; }

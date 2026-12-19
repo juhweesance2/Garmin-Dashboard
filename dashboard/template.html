@@ -258,6 +258,17 @@ dialog textarea{ min-height:110px; resize:vertical; }
    Light mode keeps fills gold but uses deeper gold for thin lines/text so they read on white. */
 :root[data-palette="twilight"]{ --acc:#F6C544; --acc-2:#F8D74A; --on-acc:#071C3B; --acc-line:#B88A00; --acc-text:#8A6200; }
 :root[data-palette="twilight"][data-theme="dark"]{ --acc-line:#F6C544; --acc-text:#F8D74A; }
+/* 60-30-10: neutrals carry the page, brand navy/gold only for nav + active states,
+   pillar colors only for Stronger (gold) / Lighter (teal) / Faster (indigo),
+   status colors only for Done-good (emerald) / On track-caution (amber) / Behind-red (crimson). */
+:root[data-palette="twilight"]{ --strengthc:#B8860B; --endurance:#2F8F83; --endurance-ink:#237268; --speed:#4348A8;
+  --s-run:#4348A8; --s-strength:#B8860B; --s-walk:#8DBDB5; --s-cycle:#8DBDB5; --ink-blue:#4348A8; --ink-violet:#2F8F83; --ink-green:#7C869A;
+  --good:#1E7B45; --good-bg:#DDF1E4; --warn:#B45309; --warn-bg:#FCEBD7; --bad:#B4233A; --bad-bg:#F9E1E4; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
+  --on-run:#FFFFFF; --on-str:#FFFFFF; }
+:root[data-palette="twilight"][data-theme="dark"]{ --strengthc:#E2B54A; --endurance:#5EC4B6; --endurance-ink:#5EC4B6; --speed:#9A9DF2;
+  --s-run:#9A9DF2; --s-strength:#E2B54A; --s-walk:#6FA39B; --s-cycle:#6FA39B; --ink-blue:#9A9DF2; --ink-violet:#5EC4B6; --ink-green:#7A88A6;
+  --good:#5BD48F; --good-bg:#0F2A1B; --warn:#FFA94D; --warn-bg:#2A1805; --bad:#FF6B81; --bad-bg:#2A0E14; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
+  --on-run:#111111; --on-str:#111111; }
 :root[data-palette="twilight"] :is(.tab[aria-selected="true"], .btn.primary, .filter[aria-pressed="true"], .hv-layers button[aria-pressed="true"], .seg button[aria-pressed="true"], .move-row .btn[aria-current="true"]){ background:var(--acc); color:var(--on-acc); border-color:var(--acc); }
 :root[data-palette="twilight"] .strip.cards .sd.today .sd-h b::after{ background:var(--acc); color:var(--on-acc); }
 :root[data-palette="twilight"] .day.today{ border-color:var(--acc-line); box-shadow:0 0 0 1px var(--acc-line); }
@@ -1007,7 +1018,7 @@ function _lineChart(pts, {height=170, color='var(--ink-blue)', fmt=fmtInt, inver
   const y = invert ? scale(lo, hi, T, H - B) : scale(lo, hi, H - B, T);
   let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">`;
   [lo + (hi-lo)*0.1, (lo+hi)/2, hi - (hi-lo)*0.1].forEach(v => { s += `<line class="grid-line" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`; });
-  if(band) s += `<rect x="${L}" y="${Math.min(y(band[0]), y(band[1]))}" width="${W-L}" height="${Math.abs(y(band[0]) - y(band[1]))}" fill="var(--good)" opacity=".10"/>`;
+  if(band) s += `<rect x="${L}" y="${Math.min(y(band[0]), y(band[1]))}" width="${W-L}" height="${Math.abs(y(band[0]) - y(band[1]))}" fill="var(--text)" opacity=".05"/>`;
   if(ref != null) s += `<line x1="${L}" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".55"/><text class="lbl" x="${W-4}" y="${y(ref)-5}" text-anchor="end">${esc(refLabel)}</text>`;
   let d = '', pen = false;
   pts.forEach((p, i) => { if(isNum(p.v)){ d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; } else pen = false; });
@@ -1588,7 +1599,7 @@ function recoveryCards(R){
   const rd = R.readiness;
   if(rd && isNum(rd.score)){
     const lvl = String(rd.level || '').replace(/_/g, ' ').toLowerCase();
-    const col = rd.score >= 75 ? 'var(--good)' : rd.score >= 50 ? 'var(--ink-blue)' : 'var(--warn)';
+    const col = rd.score >= 75 ? 'var(--good)' : rd.score >= 50 ? 'var(--text)' : 'var(--warn)';
     out.push(`<div class="card"><div class="eyebrow">Training readiness (morning)</div>
       <div style="display:flex;gap:18px;align-items:center;margin-top:8px">${ring(rd.score/100, {size:110, stroke:11, color:col, label:String(rd.score), sub:'/ 100'})}
       <div><div class="rec-big" style="font-size:20px;text-transform:capitalize">${esc(lvl)}</div>

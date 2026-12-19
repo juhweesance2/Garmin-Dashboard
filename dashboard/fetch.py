@@ -116,6 +116,10 @@ def activity_category(type_key):
         return "run"
     if any(k in t for k in ("strength", "weight")):
         return "strength"
+    if "climb" in t or "boulder" in t:
+        return "climb"
+    if any(k in t for k in ("hiit", "cardio", "calisthenic", "bodyweight", "pilates", "yoga", "mobility")):
+        return "cardio"
     if "walk" in t or "hik" in t:
         return "walk"
     if "cycl" in t or "bik" in t or "ride" in t:

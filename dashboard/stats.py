@@ -13,13 +13,17 @@ from .util import mean, num, parse_date, week_start, daterange, rnd
 KG_TO_LB = 2.20462
 M_PER_MI = 1609.344
 DOW = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-CATS = ("run", "strength", "walk", "cycle", "other")
+CATS = ("run", "strength", "walk", "cycle", "climb", "cardio", "other")
 
 
 class Ctx:
     def __init__(self, days, activities, details, fitness, manual, plan, today):
         self.today = today
         self.days = {r["date"]: r for r in days}
+        from .fetch import activity_category  # re-categorise cached activities when new categories are added
+        for a in activities:
+            if a.get("typeKey"):
+                a["cat"] = activity_category(a["typeKey"])
         self.acts = sorted(activities, key=lambda a: (a["date"], a.get("start") or ""), reverse=True)
         self.details = details
         self.fit = fitness or {}
@@ -33,6 +37,11 @@ class Ctx:
                 if isinstance(l, dict) and l.get("cat"):
                     self.manual_sessions.append({"date": d, "cat": l["cat"], "title": l.get("title") or l["cat"].title(), "manual": True})
         name_sets(self.details, self.manual.get("setNames") or {})
+        # "Log today" entries: morning weight fills days Garmin/Cronometer have no weigh-in for
+        self.daily_log = self.manual.get("dailyLog") or {}
+        for d, l in self.daily_log.items():
+            if isinstance(l, dict) and num(l.get("weightLb")):
+                self.fit.setdefault("weight", {}).setdefault(d, {"kg": l["weightLb"] / KG_TO_LB, "source": "log"})
 
     def day(self, d):
         return self.days.get(d.isoformat() if isinstance(d, date) else d)
@@ -309,9 +318,21 @@ def m_long_run_min(ctx, as_of, w=21):
 PROTEIN_HIT = 0.93  # "about 150 g": 140 g counts
 
 
-def nut_days(ctx, start, end):
+def complete_kcal(ctx):
+    """A logged day under this many kcal is treated as partly logged (plan.json nutrition.completeDayKcal)."""
+    return (ctx.plan.get("nutrition") or {}).get("completeDayKcal") or 1200
+
+
+def is_complete(ctx, r):
+    return bool(r) and (r.get("kcal") or 0) >= complete_kcal(ctx)
+
+
+def nut_days(ctx, start, end, complete=False):
+    """Logged Cronometer days. complete=True keeps only fully logged days, so a half-logged
+    day doesn't drag averages down or trigger a red check-in."""
     days = (ctx.nut or {}).get("days") or {}
-    return [(d.isoformat(), days[d.isoformat()]) for d in daterange(start, end) if d.isoformat() in days]
+    return [(d.isoformat(), days[d.isoformat()]) for d in daterange(start, end)
+            if d.isoformat() in days and (not complete or is_complete(ctx, days[d.isoformat()]))]
 
 
 def protein_target(ctx):
@@ -320,11 +341,11 @@ def protein_target(ctx):
 
 def m_protein_avg(ctx, as_of, w=7):
     """Average protein over the days that were logged (unlogged days are left out, not zero)."""
-    return mean([r.get("protein") for _, r in nut_days(ctx, *_win(as_of, w or 7))])
+    return mean([r.get("protein") for _, r in nut_days(ctx, *_win(as_of, w or 7), complete=True)])
 
 
 def m_protein_days(ctx, as_of, w=7):
-    rows = nut_days(ctx, *_win(as_of, w or 7))
+    rows = nut_days(ctx, *_win(as_of, w or 7), complete=True)
     return sum(1 for _, r in rows if (r.get("protein") or 0) >= protein_target(ctx) * PROTEIN_HIT) if rows else None
 
 
@@ -713,7 +734,7 @@ def todays_call(ctx, rec, card):
     if rd.get("level"):
         lvl = str(rd["level"]).upper()
         (caution if lvl in ("LOW", "POOR", "VERY_LOW") else good if lvl in ("HIGH", "PRIME") else []).append("readiness")
-        notes.append(f"Morning readiness {rd.get('score')}/100 ({lvl.replace('_', ' ').lower()}).")
+        # the score itself is shown in the Readiness panel right below, so it isn't repeated here
     hrv = rec.get("hrv") or {}
     if hrv.get("lastNight") and hrv.get("low"):
         if hrv["lastNight"] < hrv["low"]:
@@ -803,6 +824,48 @@ def build_training(ctx):
     }
 
 
+LIFT_GROUPS = (("legs", ("squat", "deadlift", "lunge", "leg ", "leg press", "calf", "hip", "glute", "rdl", "step", "split")),
+               ("push", ("bench", "press", "push", "dip", "fly", "tricep", "chest")),
+               ("pull", ("row", "pulldown", "pull", "curl", "chin", "face", "lat ", "bicep")))
+
+
+def lift_group(name):
+    n = name.lower() + " "
+    return next((g for g, keys in LIFT_GROUPS if any(k in n for k in keys)), "other")
+
+
+def working_sets(sets, name):
+    """The session's working sets for one exercise: warm-ups (under 80% of the top weight) and guessed sets left out."""
+    rows = [x for x in sets if x.get("exercise") == name and not x.get("guessed") and (x.get("reps") or 0) > 0]
+    top = max((x.get("weightKg") or 0) for x in rows) if rows else 0
+    return [{"lb": rnd((x.get("weightKg") or 0) * KG_TO_LB, 0) or None, "reps": x.get("reps")}
+            for x in rows if not top or (x.get("weightKg") or 0) >= top * 0.8]
+
+
+def target_reps(ctx):
+    """Top of this week's rep range from the plan (e.g. "3 x 8–10" -> (8, 10))."""
+    import re
+    txt = str((plan_status(ctx) or {}).get("liftSets") or "")
+    m = re.search(r"(\d+)\s*[–-]\s*(\d+)\s*$", txt) or re.search(r"x\s*(\d+)()", txt)
+    if not m:
+        return None
+    lo = int(m.group(1)); hi = int(m.group(2) or lo)
+    return [lo, hi]
+
+
+def next_target(work, rng):
+    """Double progression: once every working set reaches the top of the range, add weight; otherwise add a rep."""
+    if not work or not work[0].get("lb"):
+        return None
+    lb = max(w["lb"] or 0 for w in work)
+    top = [w for w in work if (w["lb"] or 0) == lb]
+    reps = min(w["reps"] or 0 for w in top)
+    if rng and reps >= rng[1]:
+        return {"lb": lb + (10 if lb >= 135 else 5), "reps": rng[0], "why": f"all sets hit {rng[1]}: add weight"}
+    goal = min(reps + 1, rng[1]) if rng else reps + 1
+    return {"lb": lb, "reps": goal, "why": f"same weight, aim for {goal} reps" + (f" (range {rng[0]}–{rng[1]})" if rng else "")}
+
+
 def build_progress(ctx, goals_cfg):
     t = ctx.today
     goals = eval_goals(ctx, goals_cfg)
@@ -825,10 +888,15 @@ def build_progress(ctx, goals_cfg):
     ex = {}
     for s in sorted(sess, key=lambda x: x["date"]):
         for name, st in s["byExercise"].items():
-            e = ex.setdefault(name, {"name": name, "sessions": 0, "points": []})
+            e = ex.setdefault(name, {"name": name, "sessions": 0, "points": [], "group": lift_group(name)})
             e["sessions"] += 1
             e["points"].append({"date": s["date"], "e1rm": rnd((st["bestE1rm"] or 0) * KG_TO_LB, 0) or None,
-                                "topLb": rnd((st["topKg"] or 0) * KG_TO_LB, 0) or None, "reps": st["reps"], "sets": st["sets"]})
+                                "topLb": rnd((st["topKg"] or 0) * KG_TO_LB, 0) or None, "reps": st["reps"], "sets": st["sets"],
+                                "work": working_sets(s["sets"], name)})
+    rep_hi = target_reps(ctx)
+    for e in ex.values():
+        e["next"] = next_target(e["points"][-1]["work"], rep_hi)
+        e["repRange"] = rep_hi
     exercises = sorted(ex.values(), key=lambda e: -e["sessions"])[:12]
     ws = week_start(t)
     strength_weeks = []
@@ -954,8 +1022,9 @@ def weight_target(ctx, d):
     return ((ctx.plan.get("weeks") or {}).get(str(wk)) or {}).get("weightLb")
 
 
-def _nut_row(ds, r):
-    return {"date": ds, **{k: r.get(k) for k in ("kcal", "protein", "carbs", "netCarbs", "fat", "fiber")}} if r else {"date": ds}
+def _nut_row(ds, r, full=None):
+    return {"date": ds, **{k: r.get(k) for k in ("kcal", "protein", "carbs", "netCarbs", "fat", "fiber")},
+            "partial": full is not None and (r.get("kcal") or 0) < full} if r else {"date": ds}
 
 
 def build_nutrition(ctx):
@@ -966,9 +1035,10 @@ def build_nutrition(ctx):
     target = protein_target(ctx)
     dow = DOW[t.weekday()]
     carb = (N.get("carbDays") or {}).get(dow)
-    last14 = [_nut_row(d.isoformat(), days.get(d.isoformat())) for d in daterange(t - timedelta(days=13), t)]
+    full = complete_kcal(ctx)
+    last14 = [_nut_row(d.isoformat(), days.get(d.isoformat()), full) for d in daterange(t - timedelta(days=13), t)]
     ws = week_start(t)
-    wk_rows = [r for _, r in nut_days(ctx, ws, t)]
+    wk_rows = [r for _, r in nut_days(ctx, ws, t, complete=True)]
     weights = sorted(((k, v["kg"] * KG_TO_LB) for k, v in ctx.fit.get("weight", {}).items()), key=lambda x: x[0])
     start = parse_date(ctx.plan.get("start"))
     wt = []
@@ -987,8 +1057,10 @@ def build_nutrition(ctx):
         "week": {"logged": len(wk_rows), "daysSoFar": (t - ws).days + 1,
                  "proteinHit": sum(1 for r in wk_rows if (r.get("protein") or 0) >= target * PROTEIN_HIT),
                  "avgProtein": rnd(mean([r.get("protein") for r in wk_rows]), 0), "avgKcal": rnd(mean([r.get("kcal") for r in wk_rows]), 0)},
-        "avgProtein7": rnd(m_protein_avg(ctx, t), 0), "avgKcal7": rnd(mean([r.get("kcal") for _, r in nut_days(ctx, t - timedelta(days=6), t)]), 0),
-        "logged7": len(nut_days(ctx, t - timedelta(days=6), t)),
+        "avgProtein7": rnd(m_protein_avg(ctx, t), 0), "avgKcal7": rnd(mean([r.get("kcal") for _, r in nut_days(ctx, t - timedelta(days=6), t, complete=True)]), 0),
+        "logged7": len(nut_days(ctx, t - timedelta(days=6), t, complete=True)),
+        "partial7": len(nut_days(ctx, t - timedelta(days=6), t)) - len(nut_days(ctx, t - timedelta(days=6), t, complete=True)),
+        "completeKcal": full,
         "weight": {"avg7": rnd(m_weight_lb(ctx, t), 1), "target": weight_target(ctx, t), "targets": wt,
                    "points": [{"date": k, "v": rnd(v, 1)} for k, v in weights if k >= lo],
                    "lastDate": weights[-1][0] if weights else None},
@@ -1056,12 +1128,15 @@ def checkin_week(ctx, ws):
         elif a == "protein":
             # today is still being logged, so it only counts once the week is over
             p_end = end if we < ctx.today else ctx.today - timedelta(days=1)
-            rows = nut_days(ctx, ws, p_end) if p_end >= ws else []
+            rows = nut_days(ctx, ws, p_end, complete=True) if p_end >= ws else []
+            partial = (len(nut_days(ctx, ws, p_end)) - len(rows)) if p_end >= ws else 0
             if rows:
                 hit = sum(1 for _, r in rows if (r.get("protein") or 0) >= target * PROTEIN_HIT)
                 val = hit
                 score = _score(hit / len(rows), 0.7, 0.4)
-                detail = f"{hit} of {len(rows)} logged days at about {target} g"
+                detail = f"{hit} of {len(rows)} fully logged days at about {target} g" + (f" · {partial} partly logged day{'s' if partial != 1 else ''} left out" if partial else "")
+            elif partial:
+                detail = f"Only partly logged days ({partial}, under {complete_kcal(ctx):,} kcal), so not scored"
             else:
                 detail = "Nothing logged in Cronometer"
         elif a == "weight":
@@ -1072,6 +1147,16 @@ def checkin_week(ctx, ws):
                 detail = f"{avg:.1f} lb vs {tgt} target"
             else:
                 detail = "No weigh-ins this week" if avg is None else "No target this week"
+        if it["id"] in ("knee", "energy") and score is None:
+            vals = [num((ctx.daily_log.get(d.isoformat()) or {}).get(it["id"])) for d in daterange(ws, end)]
+            vals = [v for v in vals if v is not None]
+            if vals:
+                if it["id"] == "knee":   # plan: any pain above 3/10 is a flag
+                    val = max(vals); score = "red" if val > 3 else "yellow" if val == 3 else "green"
+                    detail = f"From Log today: worst pain {val:g}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
+                else:
+                    val = sum(vals) / len(vals); score = "green" if val >= 7 else "yellow" if val >= 5 else "red"
+                    detail = f"From Log today: average {val:.1f}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
         m = manual.get(it["id"])
         if m in ("green", "yellow", "red"):
             score = m  # your own call always wins

@@ -188,9 +188,9 @@
   }
  },
  "trainingStatus": {
-  "acuteLoad": 209,
-  "acwr": 1.1,
-  "chronicLoad": 179,
+  "acuteLoad": 172,
+  "acwr": 0.9,
+  "chronicLoad": 175,
   "loadBalance": {
    "aerobicHigh": 291.29324,
    "aerobicHighTarget": [
@@ -209,9 +209,9 @@
    ],
    "feedback": "AEROBIC_LOW_FOCUS"
   },
-  "status": "PRODUCTIVE_2"
+  "status": "MAINTAINING_4"
  },
- "updated": "2026-12-21T13:09",
+ "updated": "2026-12-21T23:06",
  "vo2": {
   "2026-09-20": 42.8,
   "2026-09-27": 42.7,

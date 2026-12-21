@@ -8,7 +8,7 @@
  "bbWake": 99,
  "date": "2026-12-20",
  "distanceM": 391,
- "fetchedAt": "2026-12-20T20:09",
+ "fetchedAt": "2026-12-21T00:46",
  "floors": 2.1,
  "floorsGoal": 10,
  "hrv": {
@@ -22,9 +22,9 @@
  "modMin": 0,
  "readiness": {
   "latest": {
-   "feedback": "FOCUS_ON_ENERGY_LEVELS",
-   "level": "LOW",
-   "score": 46
+   "feedback": "GOOD_SLEEP_LAST_NIGHT",
+   "level": "MODERATE",
+   "score": 50
   },
   "morning": {
    "feedback": "FOCUS_ON_ENERGY_LEVELS",

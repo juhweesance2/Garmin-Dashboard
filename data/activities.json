@@ -2948,5 +2948,30 @@
   "start": "10:30",
   "typeKey": "running",
   "vigMin": 42
+ },
+ "25468664153": {
+  "aerobicTE": 3.5999999046325684,
+  "anaerobicTE": 0.0,
+  "avgHr": 162.0,
+  "cadence": 165.796875,
+  "cat": "run",
+  "date": "2026-12-21",
+  "distanceM": 4838.7998046875,
+  "durationSec": 2113.2548828125,
+  "elevGainM": 12.0,
+  "id": 25468664153,
+  "isRace": false,
+  "kcal": 359.0,
+  "load": 78.64619445800781,
+  "maxHr": 176.0,
+  "modMin": 1,
+  "movingSec": 2111.6129760742188,
+  "name": "Richmond Running",
+  "pr": false,
+  "reps": null,
+  "sets": null,
+  "start": "17:41",
+  "typeKey": "running",
+  "vigMin": 33
  }
 }

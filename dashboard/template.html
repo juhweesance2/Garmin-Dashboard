@@ -252,7 +252,7 @@ dialog textarea{ min-height:110px; resize:vertical; }
 /* ================================================================
    Golden Twilight theme (user's choice, 2026-12-17): navy + gold, light and dark. Overrides the
    Night Signal tokens above (kept as the no-JS fallback). */
-:root[data-palette="twilight"]{ --bg:#F2F2F0; --panel:#FFFFFF; --raised:#E8E8E5; --border:#DCDCD8; --text:#071C3B; --muted:#3E4B66; --faint:#7C869A; --strengthc:#C99A14; --endurance:#8FA8D6; --speed:#1E3F7A; --endurance-ink:#5B7FC4; --s-run:#1E3F7A; --s-strength:#C99A14; --s-walk:#8FA8D6; --s-cycle:#8FA8D6; --s-other:#7C869A; --ink-blue:#1E3F7A; --ink-violet:#5B7FC4; --ink-green:#1E3F7A; --ink-slate:#3E4B66; --good:#1E3F7A; --good-bg:#E4EAF6; --warn:#8A6200; --warn-bg:#FBF0D2; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#E8E8E5; --bar-empty:rgba(0,0,0,0.07); --shadow:0 1px 0 rgba(0,0,0,0.03); --ring-s:#B88A00; --ring-p:#071C3B; --ring-z:#5B7FC4; --on-run:#FFFFFF; --on-str:#111111; --on-walk:#111111; }
+:root[data-palette="twilight"]{ --bg:#F2F2F0; --panel:#FFFFFF; --raised:#E8E8E5; --border:#DCDCD8; --text:#071C3B; --muted:#3E4B66; --faint:#5A647A; --strengthc:#C99A14; --endurance:#8FA8D6; --speed:#1E3F7A; --endurance-ink:#5B7FC4; --s-run:#1E3F7A; --s-strength:#C99A14; --s-walk:#8FA8D6; --s-cycle:#8FA8D6; --s-other:#7C869A; --ink-blue:#1E3F7A; --ink-violet:#5B7FC4; --ink-green:#1E3F7A; --ink-slate:#3E4B66; --good:#1E3F7A; --good-bg:#E4EAF6; --warn:#8A6200; --warn-bg:#FBF0D2; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#E8E8E5; --bar-empty:rgba(0,0,0,0.07); --shadow:0 1px 0 rgba(0,0,0,0.03); --ring-s:#B88A00; --ring-p:#071C3B; --ring-z:#5B7FC4; --on-run:#FFFFFF; --on-str:#111111; --on-walk:#111111; }
 :root[data-palette="twilight"][data-theme="dark"]{ --bg:#000000; --panel:#010713; --raised:#071C3B; --border:#14315F; --text:#F4F1E6; --muted:#B9C2D6; --faint:#7A88A6; --strengthc:#F6C544; --endurance:#A9BCE0; --speed:#6F95E0; --endurance-ink:#A9BCE0; --s-run:#6F95E0; --s-strength:#F6C544; --s-walk:#A9BCE0; --s-cycle:#A9BCE0; --s-other:#7A88A6; --ink-blue:#8FB0EE; --ink-violet:#A9BCE0; --ink-green:#6F95E0; --ink-slate:#B9C2D6; --good:#8FB0EE; --good-bg:#0B2450; --warn:#F8D74A; --warn-bg:#1F1A05; --bad:#FF7A5C; --bad-bg:#241010; --neutral-bg:#071C3B; --bar-empty:rgba(255,255,255,0.10); --shadow:none; --ring-s:#F8D74A; --ring-p:#E8EDF5; --ring-z:#8FB0EE; --on-run:#111111; --on-str:#111111; --on-walk:#111111; }
 /* Golden Twilight accents: gold (#F6C544) and yellow (#F8D74A) for active states, "today" markers and labels.
    Light mode keeps fills gold but uses deeper gold for thin lines/text so they read on white. */
@@ -263,12 +263,12 @@ dialog textarea{ min-height:110px; resize:vertical; }
    status colors only for Done-good (emerald) / On track-caution (amber) / Behind-red (crimson). */
 :root[data-palette="twilight"]{ --strengthc:#B8860B; --endurance:#2F8F83; --endurance-ink:#237268; --speed:#4348A8;
   --s-run:#4348A8; --s-strength:#B8860B; --s-walk:#8DBDB5; --s-cycle:#8DBDB5; --ink-blue:#4348A8; --ink-violet:#2F8F83; --ink-green:#7C869A;
-  --good:#1E7B45; --good-bg:#DDF1E4; --warn:#B45309; --warn-bg:#FCEBD7; --bad:#B4233A; --bad-bg:#F9E1E4; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
-  --on-run:#FFFFFF; --on-str:#FFFFFF; }
+  --good:#1B7341; --good-bg:#DDF1E4; --warn:#A84D08; --warn-bg:#FCEBD7; --bad:#B4233A; --bad-bg:#F9E1E4; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
+  --on-run:#FFFFFF; --on-str:#071C3B; --on-pale:#071C3B; --strength-ink:#8A6200; }
 :root[data-palette="twilight"][data-theme="dark"]{ --strengthc:#E2B54A; --endurance:#5EC4B6; --endurance-ink:#5EC4B6; --speed:#9A9DF2;
   --s-run:#9A9DF2; --s-strength:#E2B54A; --s-walk:#6FA39B; --s-cycle:#6FA39B; --ink-blue:#9A9DF2; --ink-violet:#5EC4B6; --ink-green:#7A88A6;
   --good:#5BD48F; --good-bg:#0F2A1B; --warn:#FFA94D; --warn-bg:#2A1805; --bad:#FF6B81; --bad-bg:#2A0E14; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
-  --on-run:#111111; --on-str:#111111; }
+  --on-run:#111111; --on-str:#000000; --on-pale:#FFFFFF; --strength-ink:#E2B54A; }
 :root[data-palette="twilight"] :is(.tab[aria-selected="true"], .btn.primary, .filter[aria-pressed="true"], .hv-layers button[aria-pressed="true"], .seg button[aria-pressed="true"], .move-row .btn[aria-current="true"]){ background:var(--acc); color:var(--on-acc); border-color:var(--acc); }
 :root[data-palette="twilight"] .strip.cards .sd.today .sd-h b::after{ background:var(--acc); color:var(--on-acc); }
 :root[data-palette="twilight"] .day.today{ border-color:var(--acc-line); box-shadow:0 0 0 1px var(--acc-line); }
@@ -281,7 +281,7 @@ dialog textarea{ min-height:110px; resize:vertical; }
 :root[data-palette="twilight"] .eyebrow{ color:var(--kicker); }
 body{ font-size:15px; font-variant-numeric:tabular-nums; }
 /* kickers: small uppercase labels at ~60% of the text color (quiet, still >= 4.5:1 contrast) */
-:root{ --kicker:color-mix(in srgb, var(--text) 62%, var(--panel)); }
+:root{ --kicker:color-mix(in srgb, var(--text) 70%, var(--panel)); }
 svg text, .lbl, input, button, select{ font-variant-numeric:tabular-nums; }
 header{ padding:28px 0 4px; }
 h1{ font-size:clamp(26px,4.2vw,38px); font-weight:700; letter-spacing:-0.035em; }
@@ -347,7 +347,6 @@ section.first{ margin-top:8px; }
 .ex-meta{ font-size:13px; color:var(--muted); margin-top:1px; }
 .ex-why{ font-size:12px; color:var(--faint); margin-top:2px; }
 .ex-row[aria-checked="true"] .ex-name{ text-decoration:line-through; text-decoration-color:var(--faint); color:var(--muted); }
-.ex-row[aria-checked="true"] .ex-meta, .ex-row[aria-checked="true"] .ex-why{ opacity:.6; }
 .ex-row:focus-visible{ outline:2px solid var(--speed); outline-offset:2px; border-radius:10px; }
 #exl + *{ margin-top:16px; }
 .ex-line{ display:flex; align-items:center; gap:8px; }
@@ -369,7 +368,7 @@ section.first{ margin-top:8px; }
 .ex-how .ex-legend span{ white-space:nowrap; }
 .ex-how .ex-legend{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; font-size:11px; color:var(--muted); }
 .exl > li.open{ border-top-color:var(--border); }
-.ex-row[aria-checked="true"] + .ex-pic{ opacity:.55; }
+.ex-row[aria-checked="true"] + .ex-pic .ex-art{ opacity:.55; }
 @media (max-width:420px){ .ex-how{ margin-left:0; } }
 .exl-foot{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:8px; min-height:20px; }
 .exl-done{ margin-top:12px; padding:12px 16px; border-radius:var(--radius-sm); background:var(--good-bg); display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
@@ -497,6 +496,10 @@ section.first{ margin-top:8px; }
 /* habit arcs on the Consistency calendar (Night Signal defaults; preview palettes override) */
 :root{ --ring-s:#C98A12; --ring-p:#0F766E; --ring-z:#2F55D4; } [data-theme="dark"]{ --ring-s:#FFD56B; --ring-p:#5EEAD4; --ring-z:#8DB0FF; }
 :root[data-palette] .hv-days i.c-run{ color:var(--on-run); } :root[data-palette] .hv-days i.c-str{ color:var(--on-str); } :root[data-palette] .hv-days i.c-walk{ color:var(--on-walk); }
+/* the shortest workouts use the palest circle, so their date needs the opposite ink */
+:root[data-palette] .hv-days i:is(.c-run, .c-walk).pale{ color:var(--on-pale); }
+:root[data-palette][data-theme="light"] .hv-days i.c-both{ text-shadow:0 0 2px #071C3B, 0 0 3px #071C3B; }
+:root[data-palette][data-theme="dark"] .hv-days i.c-both{ color:#000; }
 svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ stroke:var(--ring-z); }
 .hv-akey i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:0; }
 .ex-activity .core{ position:absolute; inset:26%; border-radius:50%; background:var(--bar-empty); display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:650; }
@@ -671,7 +674,7 @@ table.splits td{ padding:8px 8px; } table.splits th{ padding:8px 8px; }
 .strip.cards .si-sub{ grid-column:1; font-size:11.5px; color:var(--muted); font-weight:500; }
 .strip.cards .si-st{ grid-row:1 / span 2; grid-column:2; align-self:center; }
 .strip.cards .si.rest{ border:1px dashed var(--border); background:transparent; color:var(--faint); }
-.strip.cards .sd.past .si{ opacity:.7; } .strip.cards .sd.today .si{ border-color:var(--text); border-left-color:var(--tc, var(--faint)); }
+.strip.cards .sd.past .si:not(.rest){ color:var(--muted); border-left-color:color-mix(in srgb, var(--tc, var(--faint)) 55%, var(--panel)); } .strip.cards .sd.today .si{ border-color:var(--text); border-left-color:var(--tc, var(--faint)); }
 @media (max-width:760px){
   .plan-hero .strip.cards{ display:flex; flex-direction:column; gap:8px; }
   .strip.cards .sd{ display:grid; grid-template-columns:48px 1fr; gap:8px 12px; padding:0; border:none; }
@@ -702,7 +705,9 @@ table.splits td{ padding:8px 8px; } table.splits th{ padding:8px 8px; }
 .wk-plan{ font-size:12px; color:var(--muted); margin-top:4px; display:flex; gap:8px; align-items:center; }
 .wk-plan .track{ width:48px; flex:none; }
 .wk-tot{ text-align:right; font-size:13px; color:var(--muted); } .wk-tot b{ color:var(--text); font-size:14px; }
-@media (max-width:560px){ .wk-r{ grid-template-columns:96px 1fr auto; gap:4px 12px; } }
+.wk-tot{ white-space:nowrap; } .wk-r > *{ min-width:0; } .wk-d{ white-space:nowrap; }
+@media (max-width:560px){ .wk-r{ grid-template-columns:98px minmax(0,1fr) auto; gap:4px 12px; } .wk-plan{ flex-wrap:wrap; gap:4px 8px; } .wk-plan .track{ width:64px; } }
+@media (max-width:400px){ .hist-tools .seg{ max-width:100%; overflow-x:auto; } .hist-tools .seg button{ padding-left:11px; padding-right:11px; flex:none; } }
 /* workout history */
 .seg{ display:inline-flex; background:var(--raised); border-radius:999px; padding:4px; gap:2px; }
 .seg button{ padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600; color:var(--muted); }
@@ -1512,6 +1517,14 @@ function goalDetail(g){
     ${g.by ? `<div class="tiny faint">Target date ${fmtDay(g.by)}, ${dt(g.by).getFullYear()}</div>` : ''}
   </div>`;
 }
+/* a goal group with no score yet: before the plan starts it hasn't begun; after that it is waiting on data */
+const LOG_HINT = { weight:'your weight', protein_avg:'full days of food' };
+function groupWait(gs){
+  const PS = DATA.training.planStatus;
+  if(!PS || PS.startsInDays > 0) return {head:'Not started', sub:`Scoring starts ${PS ? fmtDay(PS.start) : 'soon'}`};
+  const need = [...new Set(gs.filter(g => g.status === 'no-data').map(g => LOG_HINT[g.metric]).filter(Boolean))];
+  return {head:'No recent data', sub: need.length ? `Log ${need.join(' and ')} to see progress` : 'Waiting on recent data'};
+}
 function goalPillars(expand=false){
   const P = DATA.progress;
   if(!GOAL_GROUPS.length) return empty('No goals set', 'Add goals to goals.json.');
@@ -1519,12 +1532,12 @@ function goalPillars(expand=false){
     const gs = P.goals.filter(g => g.group === gid); const r = P.rings[gid]; const G = GROUP[gid];
     const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length;
     const started = gs.some(x => !['not-started','no-data','no-target'].includes(x.status));
-    return `<div class="pillar" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c}">
+    return `<div class="pillar" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c === 'var(--strengthc)' ? 'var(--strength-ink)' : G.c}">
       <div class="pillar-head">
         <div><h3>${esc(G.label)}</h3>${G.habits ? `<div class="tiny muted">${esc(G.habits)}</div>` : ''}</div>
-        <div class="pillar-score num">${isNum(r) ? Math.round(r*100) + '<span>%</span>' : '<span class="pillar-wait">Not started</span>'}</div>
+        <div class="pillar-score num">${isNum(r) ? Math.round(r*100) + '<span>%</span>' : `<span class="pillar-wait">${groupWait(gs).head}</span>`}</div>
       </div>
-      <div class="pillar-sum tiny muted">${started ? `${ok} of ${gs.length} goal${gs.length === 1 ? '' : 's'} on track` : `${gs.length} goal${gs.length === 1 ? '' : 's'} · scoring starts ${DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon'}`}</div>
+      <div class="pillar-sum tiny muted">${started ? `${ok} of ${gs.length} goal${gs.length === 1 ? '' : 's'} on track` : groupWait(gs).sub}</div>
       ${gs.map(g => goalRow(g, expand)).join('')}
     </div>`; }).join('')}</div>`;
 }
@@ -1536,9 +1549,9 @@ function goalsGlance(){
     const gs = P.goals.filter(g => g.group === gid); const r = P.rings[gid]; const G = GROUP[gid];
     const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length;
     const behind = gs.filter(x => x.status === 'behind').length;
-    return `<span class="gl" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c}"><span class="gl-top"><b>${esc(G.label)}</b><span class="num gl-pct">${isNum(r) ? Math.round(r*100) + '%' : 'Not started'}</span></span>
+    return `<span class="gl" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c === 'var(--strengthc)' ? 'var(--strength-ink)' : G.c}"><span class="gl-top"><b>${esc(G.label)}</b><span class="num gl-pct">${isNum(r) ? Math.round(r*100) + '%' : groupWait(gs).head}</span></span>
       <span class="track"><i style="width:${isNum(r) ? Math.max(1.5, r*100) : 0}%"></i></span>
-      <span class="tiny muted">${isNum(r) ? `${ok} of ${gs.length} on track${behind ? ` · ${behind} behind` : ''}` : `${gs.length} goal${gs.length === 1 ? '' : 's'} · starts ${DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon'}`}</span></span>`; }).join('')}</button>`;
+      <span class="tiny muted">${isNum(r) ? `${ok} of ${gs.length} on track${behind ? ` · ${behind} behind` : ''}` : groupWait(gs).sub}</span></span>`; }).join('')}</button>`;
 }
 
 /* week strip: compact version of the training week */
@@ -2303,7 +2316,7 @@ function weekList(weeks){
     const inWk = acts.filter(a => dt(a.date) >= dt(ws) && dt(a.date) <= we).sort((a, b) => a.date < b.date ? -1 : 1);
     const mins = Object.values(w.minutes).reduce((x, y) => x + y, 0);
     const a = w.adherence, tot = a.total ?? ((a.planned || 0) + (a.upcoming || 0));
-    const plan = tot ? `<div class="wk-plan"><div class="track thin ${a.planned && a.pct >= .8 ? 'met' : ''}"><i style="width:${a.hit / tot * 100}%"></i></div><span style="white-space:nowrap">${a.hit} of ${tot} planned done${a.upcoming ? ` · ${a.upcoming} to come` : ''}</span></div>` : '';
+    const plan = tot ? `<div class="wk-plan"><div class="track thin ${a.planned && a.pct >= .8 ? 'met' : ''}"><i style="width:${a.hit / tot * 100}%"></i></div><span>${a.hit} of ${tot} planned done${a.upcoming ? ` <span class="nw">· ${a.upcoming} to come</span>` : ''}</span></div>` : '';
     const rng = `${fmtDay(ws)}–${we.getMonth() === dt(ws).getMonth() ? we.getDate() : MON_SHORT[we.getMonth()] + ' ' + we.getDate()}`;
     const lbl = idx === 0 ? 'This week' : idx === 1 ? 'Last week' : rng;
     return `<button class="wk-r ${logPeriod === 'wk:' + ws ? 'sel' : ''}" data-week="${ws}"><div class="wk-d">${lbl}${idx < 2 ? `<small>${rng}</small>` : ''}</div>
@@ -2638,7 +2651,7 @@ function renderProgress(){
       const t = `${day}${isT ? ' (today)' : ''}: ${what}\n${wk}`;
       let bg = '', cls = '';
       if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
-        cls = run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk';
+        cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : '');
         bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
       const d1 = dt(h.date).getDate() === 1;
       const x = CONS_EXTRA !== 'none' ? habitsOf(h) : null;
@@ -2665,7 +2678,7 @@ function renderProgress(){
     const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : 'rest';
     let bg = '', cls = '';
     if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
-      cls = run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk';
+      cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : '');
       bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
     const t = `${day}${isT ? ' (today)' : ''}: ${what}${extra}`;
     return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}" tabindex="0" data-hv="${esc(t)}" data-tip="${esc(t)}"${bg ? ` style="background:${bg}"` : ''}>${dt(h.date).getDate()}</i>`; };

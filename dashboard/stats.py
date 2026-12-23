@@ -484,7 +484,9 @@ def eval_goals(ctx, goals_cfg):
                 else:
                     status = "on-track"
             else:
-                status = "on-track" if trend == "improving" else "behind"
+                # no deadline: "on track" has to mean close to the target, not just moving toward it
+                near = (current / target if better == "higher" else target / current) if target and current else 0
+                status = "behind" if trend != "improving" else "on-track" if near >= 0.8 else "building"
             if just_started and status not in ("achieved",):
                 status = "started"
         if start > ctx.today:
@@ -523,6 +525,70 @@ def rings(goals, groups):
         ps = [g["pct"] for g in goals if g["group"] == grp and g["pct"] is not None]
         out[grp] = rnd(mean(ps), 3) if ps else None
     return out
+
+
+def _next_planned(ctx, cat, easy=False):
+    for i in range(0, 8):
+        d = ctx.today + timedelta(days=i)
+        for p in plan_for(ctx, d):
+            if p.get("cat") == cat and (not easy or easy_cap(p)) and not (i == 0 and ctx.acts_in(d, d, cat)):
+                return ("today" if i == 0 else "tomorrow" if i == 1 else d.strftime("%A")), (p.get("title") or "").split(":")[0].split(" · ")[0]
+    return None
+
+
+def group_reads(ctx, goals, groups):
+    """One plain sentence per goal group for the top of Progress: what is going well, what is not, and the
+    next step. Only words around numbers eval_goals already worked out; a group with no data says so."""
+    def t(v):
+        v = int(round(v)); return f"{v // 3600}:{v % 3600 // 60:02d}:{v % 60:02d}" if v >= 3600 else f"{v // 60}:{v % 60:02d}"
+
+    def pace(v): return t(v * 60)
+    def num1(v): return f"{v:.1f}".rstrip("0").rstrip(".")
+    moved = lambda g, f: f", down from {f(g['baseline'])}" if g["baseline"] and g["current"] < g["baseline"] and f(g["current"]) != f(g["baseline"]) else ""
+    good = {
+        "race_5k": lambda g: f"your 5K prediction is {t(g['current'])}{moved(g, t)}",
+        "long_run_min": lambda g: f"your longest recent run is {g['current']:.0f} min, building to {g['target']}",
+        "strength_week": lambda g: f"you're lifting {num1(g['current'])} times a week",
+        "weight": lambda g: f"your weight averages {g['current']:.1f} lb, heading for {g['target']}",
+        "protein_avg": lambda g: f"protein averages {g['current']:.0f} g on logged days",
+        "pace_hr150": lambda g: f"you run {pace(g['current'])}/mi at HR 150{moved(g, pace)}",
+        "rhr": lambda g: f"your resting HR is {g['current']:.0f}",
+        "z2_share": lambda g: f"{g['current'] * 100:.0f}% of your recent miles were easy",
+    }
+    bad = {
+        "strength_week": lambda g: f"you're lifting {num1(g['current'])} times a week, not {num1(g['target'])}",
+        "z2_share": lambda g: ("none" if g["current"] < 0.005 else f"only {g['current'] * 100:.0f}%") + " of your miles in the last 2 weeks were easy",
+        "weight": lambda g: f"your weight averages {g['current']:.1f} lb, behind the plan for {g['target']}",
+        "protein_avg": lambda g: f"protein averages {g['current']:.0f} g on logged days, under {g['target']}",
+        "long_run_min": lambda g: f"your longest recent run is {g['current']:.0f} min, behind the build to {g['target']}",
+        "race_5k": lambda g: f"your 5K prediction is {t(g['current'])}, behind the pace for {t(g['target'])}",
+        "hr_drift": lambda g: f"your heart rate drifted {g['current']:.0f}% on the last long run",
+        "vo2max": lambda g: f"VO2 max is {g['current']:.1f}, short of {num1(g['target'])}",
+    }
+    out = {}
+    for grp in [g["id"] for g in groups]:
+        gs = [g for g in goals if g["group"] == grp]
+        ups = [g for g in gs if g["status"] in ("achieved", "ahead", "on-track")]
+        downs = [g for g in gs if g["status"] in ("behind", "building")]
+        pick = lambda xs, words: next((g for k in words for g in xs if g["metric"] == k), xs[0] if xs else None)
+        up, down = pick(ups, good), pick(downs, bad)
+        say = lambda g, words, end: words[g["metric"]](g) if g["metric"] in words else f"{g['name']} is {end}"
+        parts = ([say(up, good, "on track")] if up else []) + ([say(down, bad, "behind")] if down else [])
+        text = ", but ".join(parts)
+        step = None
+        waiting = {g["metric"] for g in gs if g["status"] == "no-data"}
+        if down and down["metric"] == "strength_week":
+            n = _next_planned(ctx, "strength")
+            step = f"{n[1]} is {n[0] if n[0] in ('today', 'tomorrow') else 'on ' + n[0]}." if n else None
+        elif down and down["metric"] in ("z2_share", "hr_drift"):
+            n = _next_planned(ctx, "run", easy=True)
+            step = f"Keep {n[0]}’s run at HR {Z2_MAX_HR} or lower." if n else None
+        elif waiting & {"weight", "protein_avg"}:
+            step = " and ".join(x for x in ("weigh in" if "weight" in waiting else "", "log one full day of food" if "protein_avg" in waiting else "") if x) + "."
+            step = step[0].upper() + step[1:]
+        out[grp] = {"text": (text[0].upper() + text[1:] + ".") if text else None, "next": step}
+    return out
+
 
 # ------------------------------------------------------------------ plan
 
@@ -996,7 +1062,7 @@ def build_progress(ctx, goals_cfg):
     bed_sd = rnd(statistics.pstdev(beds), 0) if len(beds) >= 5 else None
     bed_avg = mean(beds)
     return {
-        "goals": goals, "groups": groups, "rings": rings(goals, groups), "improvements": improvements,
+        "goals": goals, "groups": groups, "rings": rings(goals, groups), "reads": group_reads(ctx, goals, groups), "improvements": improvements,
         "scoreboard": scoreboard(ctx, goals_cfg, goals), "planName": goals_cfg.get("plan"),
         "strength": {"weeks": strength_weeks, "exercises": exercises, "hasData": bool(sess), "hasWeights": any(s["volumeKg"] for s in sess)},
         "consistency": {"heatmap": heat, "weekStreak": streak, "planStreak": plan_streak, "active28": active28, "adherence": list(reversed(adh))},

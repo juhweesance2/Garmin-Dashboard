@@ -252,7 +252,7 @@ dialog textarea{ min-height:110px; resize:vertical; }
 /* ================================================================
    Golden Twilight theme (user's choice, 2026-12-17): navy + gold, light and dark. Overrides the
    Night Signal tokens above (kept as the no-JS fallback). */
-:root[data-palette="twilight"]{ --bg:#F2F2F0; --panel:#FFFFFF; --raised:#E8E8E5; --border:#DCDCD8; --text:#071C3B; --muted:#3E4B66; --faint:#7C869A; --strengthc:#C99A14; --endurance:#8FA8D6; --speed:#1E3F7A; --endurance-ink:#5B7FC4; --s-run:#1E3F7A; --s-strength:#C99A14; --s-walk:#8FA8D6; --s-cycle:#8FA8D6; --s-other:#7C869A; --ink-blue:#1E3F7A; --ink-violet:#5B7FC4; --ink-green:#1E3F7A; --ink-slate:#3E4B66; --good:#1E3F7A; --good-bg:#E4EAF6; --warn:#8A6200; --warn-bg:#FBF0D2; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#E8E8E5; --bar-empty:rgba(0,0,0,0.07); --shadow:0 1px 0 rgba(0,0,0,0.03); --ring-s:#B88A00; --ring-p:#071C3B; --ring-z:#5B7FC4; --on-run:#FFFFFF; --on-str:#111111; --on-walk:#111111; }
+:root[data-palette="twilight"]{ --bg:#F2F2F0; --panel:#FFFFFF; --raised:#E8E8E5; --border:#DCDCD8; --text:#071C3B; --muted:#3E4B66; --faint:#5A647A; --strengthc:#C99A14; --endurance:#8FA8D6; --speed:#1E3F7A; --endurance-ink:#5B7FC4; --s-run:#1E3F7A; --s-strength:#C99A14; --s-walk:#8FA8D6; --s-cycle:#8FA8D6; --s-other:#7C869A; --ink-blue:#1E3F7A; --ink-violet:#5B7FC4; --ink-green:#1E3F7A; --ink-slate:#3E4B66; --good:#1E3F7A; --good-bg:#E4EAF6; --warn:#8A6200; --warn-bg:#FBF0D2; --bad:#8A1C0C; --bad-bg:#F8E0DC; --neutral-bg:#E8E8E5; --bar-empty:rgba(0,0,0,0.07); --shadow:0 1px 0 rgba(0,0,0,0.03); --ring-s:#B88A00; --ring-p:#071C3B; --ring-z:#5B7FC4; --on-run:#FFFFFF; --on-str:#111111; --on-walk:#111111; }
 :root[data-palette="twilight"][data-theme="dark"]{ --bg:#000000; --panel:#010713; --raised:#071C3B; --border:#14315F; --text:#F4F1E6; --muted:#B9C2D6; --faint:#7A88A6; --strengthc:#F6C544; --endurance:#A9BCE0; --speed:#6F95E0; --endurance-ink:#A9BCE0; --s-run:#6F95E0; --s-strength:#F6C544; --s-walk:#A9BCE0; --s-cycle:#A9BCE0; --s-other:#7A88A6; --ink-blue:#8FB0EE; --ink-violet:#A9BCE0; --ink-green:#6F95E0; --ink-slate:#B9C2D6; --good:#8FB0EE; --good-bg:#0B2450; --warn:#F8D74A; --warn-bg:#1F1A05; --bad:#FF7A5C; --bad-bg:#241010; --neutral-bg:#071C3B; --bar-empty:rgba(255,255,255,0.10); --shadow:none; --ring-s:#F8D74A; --ring-p:#E8EDF5; --ring-z:#8FB0EE; --on-run:#111111; --on-str:#111111; --on-walk:#111111; }
 /* Golden Twilight accents: gold (#F6C544) and yellow (#F8D74A) for active states, "today" markers and labels.
    Light mode keeps fills gold but uses deeper gold for thin lines/text so they read on white. */
@@ -263,12 +263,12 @@ dialog textarea{ min-height:110px; resize:vertical; }
    status colors only for Done-good (emerald) / On track-caution (amber) / Behind-red (crimson). */
 :root[data-palette="twilight"]{ --strengthc:#B8860B; --endurance:#2F8F83; --endurance-ink:#237268; --speed:#4348A8;
   --s-run:#4348A8; --s-strength:#B8860B; --s-walk:#8DBDB5; --s-cycle:#8DBDB5; --ink-blue:#4348A8; --ink-violet:#2F8F83; --ink-green:#7C869A;
-  --good:#1E7B45; --good-bg:#DDF1E4; --warn:#B45309; --warn-bg:#FCEBD7; --bad:#B4233A; --bad-bg:#F9E1E4; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
-  --on-run:#FFFFFF; --on-str:#FFFFFF; }
+  --good:#1B7341; --good-bg:#DDF1E4; --warn:#A84D08; --warn-bg:#FCEBD7; --bad:#B4233A; --bad-bg:#F9E1E4; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
+  --on-run:#FFFFFF; --on-str:#071C3B; --on-pale:#071C3B; --strength-ink:#8A6200; }
 :root[data-palette="twilight"][data-theme="dark"]{ --strengthc:#E2B54A; --endurance:#5EC4B6; --endurance-ink:#5EC4B6; --speed:#9A9DF2;
   --s-run:#9A9DF2; --s-strength:#E2B54A; --s-walk:#6FA39B; --s-cycle:#6FA39B; --ink-blue:#9A9DF2; --ink-violet:#5EC4B6; --ink-green:#7A88A6;
   --good:#5BD48F; --good-bg:#0F2A1B; --warn:#FFA94D; --warn-bg:#2A1805; --bad:#FF6B81; --bad-bg:#2A0E14; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
-  --on-run:#111111; --on-str:#111111; }
+  --on-run:#111111; --on-str:#000000; --on-pale:#FFFFFF; --strength-ink:#E2B54A; }
 :root[data-palette="twilight"] :is(.tab[aria-selected="true"], .btn.primary, .filter[aria-pressed="true"], .hv-layers button[aria-pressed="true"], .seg button[aria-pressed="true"], .move-row .btn[aria-current="true"]){ background:var(--acc); color:var(--on-acc); border-color:var(--acc); }
 :root[data-palette="twilight"] .strip.cards .sd.today .sd-h b::after{ background:var(--acc); color:var(--on-acc); }
 :root[data-palette="twilight"] .day.today{ border-color:var(--acc-line); box-shadow:0 0 0 1px var(--acc-line); }
@@ -281,7 +281,7 @@ dialog textarea{ min-height:110px; resize:vertical; }
 :root[data-palette="twilight"] .eyebrow{ color:var(--kicker); }
 body{ font-size:15px; font-variant-numeric:tabular-nums; }
 /* kickers: small uppercase labels at ~60% of the text color (quiet, still >= 4.5:1 contrast) */
-:root{ --kicker:color-mix(in srgb, var(--text) 62%, var(--panel)); }
+:root{ --kicker:color-mix(in srgb, var(--text) 70%, var(--panel)); }
 svg text, .lbl, input, button, select{ font-variant-numeric:tabular-nums; }
 header{ padding:28px 0 4px; }
 h1{ font-size:clamp(26px,4.2vw,38px); font-weight:700; letter-spacing:-0.035em; }
@@ -347,7 +347,6 @@ section.first{ margin-top:8px; }
 .ex-meta{ font-size:13px; color:var(--muted); margin-top:1px; }
 .ex-why{ font-size:12px; color:var(--faint); margin-top:2px; }
 .ex-row[aria-checked="true"] .ex-name{ text-decoration:line-through; text-decoration-color:var(--faint); color:var(--muted); }
-.ex-row[aria-checked="true"] .ex-meta, .ex-row[aria-checked="true"] .ex-why{ opacity:.6; }
 .ex-row:focus-visible{ outline:2px solid var(--speed); outline-offset:2px; border-radius:10px; }
 #exl + *{ margin-top:16px; }
 .ex-line{ display:flex; align-items:center; gap:8px; }
@@ -369,7 +368,7 @@ section.first{ margin-top:8px; }
 .ex-how .ex-legend span{ white-space:nowrap; }
 .ex-how .ex-legend{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; font-size:11px; color:var(--muted); }
 .exl > li.open{ border-top-color:var(--border); }
-.ex-row[aria-checked="true"] + .ex-pic{ opacity:.55; }
+.ex-row[aria-checked="true"] + .ex-pic .ex-art{ opacity:.55; }
 @media (max-width:420px){ .ex-how{ margin-left:0; } }
 .exl-foot{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:8px; min-height:20px; }
 .exl-done{ margin-top:12px; padding:12px 16px; border-radius:var(--radius-sm); background:var(--good-bg); display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
@@ -497,6 +496,10 @@ section.first{ margin-top:8px; }
 /* habit arcs on the Consistency calendar (Night Signal defaults; preview palettes override) */
 :root{ --ring-s:#C98A12; --ring-p:#0F766E; --ring-z:#2F55D4; } [data-theme="dark"]{ --ring-s:#FFD56B; --ring-p:#5EEAD4; --ring-z:#8DB0FF; }
 :root[data-palette] .hv-days i.c-run{ color:var(--on-run); } :root[data-palette] .hv-days i.c-str{ color:var(--on-str); } :root[data-palette] .hv-days i.c-walk{ color:var(--on-walk); }
+/* the shortest workouts use the palest circle, so their date needs the opposite ink */
+:root[data-palette] .hv-days i:is(.c-run, .c-walk).pale{ color:var(--on-pale); }
+:root[data-palette][data-theme="light"] .hv-days i.c-both{ text-shadow:0 0 2px #071C3B, 0 0 3px #071C3B; }
+:root[data-palette][data-theme="dark"] .hv-days i.c-both{ color:#000; }
 svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ stroke:var(--ring-z); }
 .hv-akey i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:0; }
 .ex-activity .core{ position:absolute; inset:26%; border-radius:50%; background:var(--bar-empty); display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:650; }
@@ -671,7 +674,7 @@ table.splits td{ padding:8px 8px; } table.splits th{ padding:8px 8px; }
 .strip.cards .si-sub{ grid-column:1; font-size:11.5px; color:var(--muted); font-weight:500; }
 .strip.cards .si-st{ grid-row:1 / span 2; grid-column:2; align-self:center; }
 .strip.cards .si.rest{ border:1px dashed var(--border); background:transparent; color:var(--faint); }
-.strip.cards .sd.past .si{ opacity:.7; } .strip.cards .sd.today .si{ border-color:var(--text); border-left-color:var(--tc, var(--faint)); }
+.strip.cards .sd.past .si:not(.rest){ color:var(--muted); border-left-color:color-mix(in srgb, var(--tc, var(--faint)) 55%, var(--panel)); } .strip.cards .sd.today .si{ border-color:var(--text); border-left-color:var(--tc, var(--faint)); }
 @media (max-width:760px){
   .plan-hero .strip.cards{ display:flex; flex-direction:column; gap:8px; }
   .strip.cards .sd{ display:grid; grid-template-columns:48px 1fr; gap:8px 12px; padding:0; border:none; }
@@ -702,7 +705,9 @@ table.splits td{ padding:8px 8px; } table.splits th{ padding:8px 8px; }
 .wk-plan{ font-size:12px; color:var(--muted); margin-top:4px; display:flex; gap:8px; align-items:center; }
 .wk-plan .track{ width:48px; flex:none; }
 .wk-tot{ text-align:right; font-size:13px; color:var(--muted); } .wk-tot b{ color:var(--text); font-size:14px; }
-@media (max-width:560px){ .wk-r{ grid-template-columns:96px 1fr auto; gap:4px 12px; } }
+.wk-tot{ white-space:nowrap; } .wk-r > *{ min-width:0; } .wk-d{ white-space:nowrap; }
+@media (max-width:560px){ .wk-r{ grid-template-columns:98px minmax(0,1fr) auto; gap:4px 12px; } .wk-plan{ flex-wrap:wrap; gap:4px 8px; } .wk-plan .track{ width:64px; } }
+@media (max-width:400px){ .hist-tools .seg{ max-width:100%; overflow-x:auto; } .hist-tools .seg button{ padding-left:11px; padding-right:11px; flex:none; } }
 /* workout history */
 .seg{ display:inline-flex; background:var(--raised); border-radius:999px; padding:4px; gap:2px; }
 .seg button{ padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600; color:var(--muted); }
@@ -816,6 +821,38 @@ td.nw, .nw{ white-space:nowrap; }
 .strip.cards .sd.today .si{ box-shadow:inset 0 0 0 1.5px var(--acc-line, var(--text)); }
 @media (max-width:700px){ .gl, .gl:first-child{ border:none; } }
 .ready-rest{ margin-top:12px; line-height:1.45; }
+.ready-why{ margin:12px 0; font-size:14px; line-height:1.45; }
+/* easy-run check: icon + words, so it never relies on color */
+.easy-chk{ display:flex; gap:4px; align-items:flex-start; font-size:12px; font-weight:600; line-height:1.35; margin-top:2px; }
+.easy-chk svg{ width:13px; height:13px; flex:none; margin-top:1px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.easy-chk.over{ color:var(--warn); } .easy-chk.ok{ color:var(--good); }
+.strip.cards .easy-chk{ grid-column:1; }
+.plan-mini{ display:none; margin-top:4px; }
+@media (max-width:760px){ .plan-hero .plan-block{ display:none; } .plan-mini{ display:block; } }
+/* Progress: one answer per goal group, then detail in folds */
+.jump{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 0; }
+.jump button{ min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:13px; font-weight:600; }
+.jump button:hover{ background:var(--raised); }
+@media (max-width:560px){ .jump{ gap:4px; } .jump button{ flex:1 0 auto; padding:0 4px; } }
+#view-progress .jump + section{ margin-top:24px; }
+#view-progress section[id]{ scroll-margin-top:72px; }
+.pillar-head{ align-items:center; }
+.pillar-say{ margin:8px 0 0; font-size:16px; line-height:1.45; text-wrap:pretty; }
+.pillar-next{ margin:8px 0 0; font-size:14px; line-height:1.45; color:var(--muted); } .pillar-next b{ color:var(--text); }
+.fold > summary{ list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:44px; }
+.fold > summary::-webkit-details-marker{ display:none; }
+.fold > summary::after{ content:""; flex:none; width:9px; height:9px; margin-right:4px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:translateY(-2px) rotate(45deg); transition:transform .18s ease-out; }
+.fold[open] > summary::after{ transform:translateY(2px) rotate(225deg); }
+.fold > summary h2, .fold > summary h3{ margin:0; }
+.fold-in{ margin-top:12px; border-top:1px solid var(--border); } .fold-in > summary{ font-size:14px; font-weight:600; color:var(--muted); }
+.fold-s{ margin-top:8px; } .fold-s > .fold-b{ padding-top:8px; }
+.fold-h{ display:flex; flex-direction:column; gap:4px; }
+section > .fold:not(.fold-s){ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px 20px; }
+section > .fold[open]:not(.fold-s){ background:none; border-color:transparent; padding:0; }
+section > .fold[open]:not(.fold-s) > summary{ margin-bottom:12px; }
+@media (prefers-reduced-motion:reduce){ .fold > summary::after{ transition:none; } }
+/* one wide element must never widen the page: that pushes the phone tab bar off screen */
+main.wrap{ overflow-x:clip; }
 .ready-more{ margin-top:8px; font-size:13px; }
 .today-act{ align-items:center; }
 .today-act .link{ margin-left:auto; font-size:13px; }
@@ -1347,6 +1384,14 @@ function dayStatus(card, p){
   if(manualLogs(card.date).some(l => l.cat === p.cat)) return 'done';
   return p.status;
 }
+/* did an easy run stay easy? the cap comes from the plan's Zone 2 (stats.py easy_cap) */
+function easyCheck(a){
+  if(!a || !isNum(a.easyCap) || !isNum(a.avgHr)) return '';
+  const hr = Math.round(a.avgHr), over = hr > a.easyCap;
+  return `<span class="easy-chk ${over ? 'over' : 'ok'}">${over ? ICON.up : ICON.check}<span>HR ${hr}, ${over ? 'over' : 'within'} easy cap ${a.easyCap}</span></span>`;
+}
+const runFor = (c, p) => p.cat === 'run' ? c.activities.find(a => a.cat === 'run' && isNum(a.easyCap)) : null;
+const capHint = p => isNum(p.easyCap) ? `Keep HR at ${p.easyCap} or lower` : '';
 function actLine(a){
   const parts = [];
   if(a.cat === 'run' || a.cat === 'walk' || a.cat === 'cycle'){ if(isNum(a.distanceM)) parts.push(`${fmt1(mi(a.distanceM))} mi`); }
@@ -1362,8 +1407,7 @@ const RECOVERY_NOTE = /^(HRV \d|Short night|Resting HR is |Not enough recovery d
 function renderToday(){
   const T = DATA.today, R = T.recovery, el = $('#view-today'); const PS = DATA.training.planStatus;
   el.innerHTML = `
-  ${PS ? `<section class="first">${planTimeline(PS)}</section>` : `<section class="first"><div class="sec-head"><h2>${weekStripTitle()}</h2></div>${weekStrip()}</section>`}
-  <section>
+  <section class="first">
     <div class="today-grid">
       <div class="card today-card tone-${esc(T.call.tone || 'neutral')}" id="call-card">
         <div class="eyebrow">Today</div>
@@ -1371,9 +1415,10 @@ function renderToday(){
         <div id="today-workout"></div>
         ${(() => { const ns = T.call.notes.filter(n => !RECOVERY_NOTE.test(n)); return ns.length ? `<ul class="call-notes">${ns.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''; })()}
       </div>
-      <div class="card ready-card">${readinessPanel(R)}</div>
+      <div class="card ready-card">${readinessPanel(R, T.verdict)}</div>
     </div>
   </section>
+  ${PS ? `<section class="tight">${planTimeline(PS)}</section>` : `<section class="tight"><div class="sec-head"><h2>${weekStripTitle()}</h2></div>${weekStrip()}</section>`}
   <section class="tight">${fuelCard()}</section>
   ${DATA.checkin && DATA.checkin.isSunday ? `<section class="tight">${checkinCard(DATA.checkin.current)}</section>` : ''}
   <section class="tight">
@@ -1410,7 +1455,7 @@ function planTimeline(PS){
   const inPlan = now >= t0 && now < t1;
   return `<div class="plan-hero">
     <div class="plan-top">
-      <div><div class="eyebrow">${esc(PS.name || 'Training plan')}</div><div class="plan-head">${esc(head)}</div><div class="muted small">${esc(sub)}</div></div>
+      <div><div class="eyebrow">${esc(PS.name || 'Training plan')}</div><div class="plan-head">${esc(head)}</div><div class="muted small">${esc(sub)}</div>${!PS.finished && b ? `<div class="small plan-mini">Block ${b.n}: ${esc(b.focus)}</div>` : ''}</div>
       ${!PS.finished && b ? `<div class="plan-block"><div class="eyebrow">Block ${b.n} · ${fmtDay(b.start)}–${fmtDay(b.end)}</div><div class="plan-focus">${esc(b.focus)}</div>${b.doneWhen ? `<div class="tiny muted">Done when: ${esc(b.doneWhen)}</div>` : ''}</div>` : ''}
     </div>
     <div class="wk-wrap"><div class="wk-head"><h3>${weekStripTitle()}</h3><span class="tiny muted">Drag a workout to another day to move it</span></div>
@@ -1440,20 +1485,21 @@ function planLine(PS){
    the full set lives in Recovery details so the card answers "how recovered am I?" without repeating it. */
 const READY_FOCUS = true;
 const readyRow = ([k, v, sub, badge], flagOf) => { const f = flagOf(k); return `<div class="rl${f ? ' rl-off ' + f[1] : ''}"><span class="rl-k">${k}${f ? `<em class="rl-why">${esc(f[2])}</em>` : ''}<span class="tiny faint">${esc(sub)}</span></span><span class="rl-v num">${v}</span><span class="rl-b">${badge}</span></div>`; };
-function readyFocus(rows, flagOf){
+function readyFocus(rows, flagOf, sleepShort){
   const shown = rows.filter(r => flagOf(r[0])), rest = rows.filter(r => !flagOf(r[0]) && r[1] !== '—');
   const missing = rows.filter(r => r[1] === '—').map(r => r[0].toLowerCase());
-  const restTxt = rest.length ? `${shown.length ? 'Everything else' : `All ${rest.length} metrics`} in your normal range: ${rest.map(r => r[0]).join(', ')}.` : '';
+  const restTxt = rest.length ? `${shown.length || sleepShort ? 'Everything else' : `All ${rest.length} metrics`} in your normal range: ${rest.map(r => r[0]).join(', ')}.` : '';
   return `${shown.length ? `<div class="ready-list">${shown.map(r => readyRow(r, flagOf)).join('')}</div>` : ''}
     <div class="ready-rest tiny muted">${esc(restTxt)}${missing.length ? ` No ${esc(missing.join(' or '))} reading yet.` : ''}</div>
     <button class="link ready-more" data-open-rec>Recovery details →</button>`;
 }
-function readinessPanel(R){
+function readinessPanel(R, V){
+  V = V || {level:'unknown', word:'No reading yet', text:''};
   const rows = [];
   const lv = (k, t) => `<span class="lv ${k}">${t}</span>`;
   const rd = R.readiness;
   const score = rd && isNum(rd.score) ? rd.score : null;
-  const sc = score == null ? null : score >= 75 ? ['good','Primed'] : score >= 50 ? ['ok','Ready'] : ['warn','Go easy'];
+  const sc = score == null ? null : score >= 75 ? 'good' : score >= 50 ? 'ok' : 'warn';
   const s = R.sleep;
   if(s) rows.push(['Sleep', `${fmtHM(s.totalSec)}`, s.score ? `score ${s.score} · 7-night avg ${fmt1(R.sleepAvg7)}h` : `7-night avg ${fmt1(R.sleepAvg7)}h`, s.totalSec >= 7*3600 ? lv('good','Full') : s.totalSec >= 6*3600 ? lv('ok','Short') : lv('warn','Low')]);
   else rows.push(['Sleep', '—', 'Not synced yet', '']);
@@ -1468,7 +1514,8 @@ function readinessPanel(R){
   if(isNum(st.avg)) rows.push(['Stress', `${st.avg}`, isNum(st.avg7) ? `7-day avg ${fmtInt(st.avg7)}` : '', st.avg <= 25 ? lv('good','Calm') : st.avg <= 50 ? lv('ok','Moderate') : lv('warn','High')]);
   // flag at most two rows that moved meaningfully from your baseline, warnings first
   const flags = [];
-  if(s && isNum(R.sleepAvg7)){ const d = s.totalSec / 3600 - R.sleepAvg7; if(Math.abs(d) >= 1) flags.push(['Sleep', d < 0 ? 'warn' : 'good', `${d > 0 ? '+' : '−'}${fmt1(Math.abs(d))}h vs avg`]); }
+  const sleepShort = s && !R.sleepNote && s.totalSec < 7*3600;   // already said in the verdict line, so no row of its own
+  if(s && !sleepShort && isNum(R.sleepAvg7)){ const d = s.totalSec / 3600 - R.sleepAvg7; if(Math.abs(d) >= 1) flags.push(['Sleep', d < 0 ? 'warn' : 'good', `${d > 0 ? '+' : '−'}${fmt1(Math.abs(d))}h vs avg`]); }
   if(h && isNum(h.lastNight) && isNum(h.low) && (h.lastNight < h.low || h.lastNight > h.high)) flags.push(['HRV', h.lastNight < h.low ? 'warn' : 'good', h.lastNight < h.low ? 'below normal' : 'above normal']);
   if(isNum(R.rhr) && isNum(R.rhrAvg28)){ const d = R.rhr - R.rhrAvg28; if(d >= 5 || d <= -3) flags.push(['Resting HR', d >= 5 ? 'warn' : 'good', `${d > 0 ? '+' : '−'}${fmtInt(Math.abs(d))} vs avg`]); }
   if(isNum(st.avg) && isNum(st.avg7) && st.avg - st.avg7 >= 10) flags.push(['Stress', 'warn', `+${fmtInt(st.avg - st.avg7)} vs avg`]);
@@ -1476,10 +1523,11 @@ function readinessPanel(R){
   const top = flags.sort((a, b) => (a[1] === 'warn' ? 0 : 1) - (b[1] === 'warn' ? 0 : 1)).slice(0, 2);
   const flagOf = k => top.find(f => f[0] === k);
   return `<div class="ready-top">
-      ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc[0] === 'good' ? 'var(--good)' : sc[0] === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
-      <div><div class="eyebrow">Readiness</div><div class="ready-word">${score == null ? 'No score yet' : sc[1]}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
+      ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc === 'good' ? 'var(--good)' : sc === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
+      <div><div class="eyebrow">Readiness</div><div class="ready-word">${esc(V.word)}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Garmin morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
     </div>
-    ${READY_FOCUS ? readyFocus(rows, flagOf) : `<div class="ready-list">${rows.map(r => readyRow(r, flagOf)).join('')}</div>`}`;
+    ${V.text ? `<div class="ready-why">${esc(V.text)}</div>` : ''}
+    ${READY_FOCUS ? readyFocus(sleepShort ? rows.filter(r => r[0] !== 'Sleep') : rows, flagOf, sleepShort) : `<div class="ready-list">${rows.map(r => readyRow(r, flagOf)).join('')}</div>`}`;
 }
 
 /* goal pillars: one column per thing you're training for */
@@ -1512,6 +1560,25 @@ function goalDetail(g){
     ${g.by ? `<div class="tiny faint">Target date ${fmtDay(g.by)}, ${dt(g.by).getFullYear()}</div>` : ''}
   </div>`;
 }
+/* a goal group with no score yet: before the plan starts it hasn't begun; after that it is waiting on data */
+const LOG_HINT = { weight:'your weight', protein_avg:'full days of food' };
+function groupWait(gs){
+  const PS = DATA.training.planStatus;
+  if(!PS || PS.startsInDays > 0) return {head:'Not started', say:'This starts with the plan.', sub:`Scoring starts ${PS ? fmtDay(PS.start) : 'soon'}`};
+  const need = [...new Set(gs.filter(g => g.status === 'no-data').map(g => LOG_HINT[g.metric]).filter(Boolean))];
+  return {head:'No recent data', say:'Nothing recent to judge yet.', sub: need.length ? `Log ${need.join(' and ')} to see progress` : 'Waiting on recent data'};
+}
+/* folds: detail is one tap away. foldState remembers what you opened, because Progress redraws when a goal is tapped */
+const WIDE = matchMedia('(min-width:981px)'), foldState = {};
+function fold(id, head, body, cls='', open=false){
+  return `<details class="fold ${cls}" data-fold="${id}"${(id in foldState ? foldState[id] : open) ? ' open' : ''}><summary>${head}</summary><div class="fold-b">${body}</div></details>`;
+}
+const foldHead = (title, sub) => `<span class="fold-h"><h2>${title}</h2><span class="sec-note">${sub}</span></span>`;
+document.addEventListener('toggle', e => { const d = e.target; if(!d.dataset || !d.dataset.fold) return; foldState[d.dataset.fold] = d.open; if(d.open) fillCharts(d); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if(!b) return; const el = $('#' + b.dataset.jump); if(!el) return;
+  const d = el.querySelector(':scope > details.fold'); if(d) d.open = true;
+  el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+  const h = el.querySelector('summary, h2'); if(h){ if(h.tagName === 'H2') h.tabIndex = -1; h.focus({preventScroll:true}); } });
 function goalPillars(expand=false){
   const P = DATA.progress;
   if(!GOAL_GROUPS.length) return empty('No goals set', 'Add goals to goals.json.');
@@ -1519,13 +1586,16 @@ function goalPillars(expand=false){
     const gs = P.goals.filter(g => g.group === gid); const r = P.rings[gid]; const G = GROUP[gid];
     const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length;
     const started = gs.some(x => !['not-started','no-data','no-target'].includes(x.status));
-    return `<div class="pillar" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c}">
+    const read = (P.reads || {})[gid] || {}, say = started && read.text ? read.text : groupWait(gs).say;
+    const rows = gs.map(g => goalRow(g, expand)).join('');
+    return `<div class="pillar" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c === 'var(--strengthc)' ? 'var(--strength-ink)' : G.c}">
       <div class="pillar-head">
-        <div><h3>${esc(G.label)}</h3>${G.habits ? `<div class="tiny muted">${esc(G.habits)}</div>` : ''}</div>
-        <div class="pillar-score num">${isNum(r) ? Math.round(r*100) + '<span>%</span>' : '<span class="pillar-wait">Not started</span>'}</div>
+        <h3>${esc(G.label)}</h3>
+        <div class="pillar-score num">${isNum(r) ? Math.round(r*100) + '<span>%</span>' : `<span class="pillar-wait">${groupWait(gs).head}</span>`}</div>
       </div>
-      <div class="pillar-sum tiny muted">${started ? `${ok} of ${gs.length} goal${gs.length === 1 ? '' : 's'} on track` : `${gs.length} goal${gs.length === 1 ? '' : 's'} · scoring starts ${DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon'}`}</div>
-      ${gs.map(g => goalRow(g, expand)).join('')}
+      <p class="pillar-say">${esc(say)}</p>
+      ${read.next ? `<p class="pillar-next"><b>Next:</b> ${esc(read.next)}</p>` : ''}
+      ${fold('g-' + gid, `<span>${gs.length} goal${gs.length === 1 ? '' : 's'}${started ? `, ${ok} on track` : ''}</span>`, `${G.habits ? `<div class="tiny muted" style="padding-top:8px">${esc(G.habits)}</div>` : ''}${rows}`, 'fold-in', WIDE.matches)}
     </div>`; }).join('')}</div>`;
 }
 
@@ -1536,9 +1606,9 @@ function goalsGlance(){
     const gs = P.goals.filter(g => g.group === gid); const r = P.rings[gid]; const G = GROUP[gid];
     const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length;
     const behind = gs.filter(x => x.status === 'behind').length;
-    return `<span class="gl" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c}"><span class="gl-top"><b>${esc(G.label)}</b><span class="num gl-pct">${isNum(r) ? Math.round(r*100) + '%' : 'Not started'}</span></span>
+    return `<span class="gl" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c === 'var(--strengthc)' ? 'var(--strength-ink)' : G.c}"><span class="gl-top"><b>${esc(G.label)}</b><span class="num gl-pct">${isNum(r) ? Math.round(r*100) + '%' : groupWait(gs).head}</span></span>
       <span class="track"><i style="width:${isNum(r) ? Math.max(1.5, r*100) : 0}%"></i></span>
-      <span class="tiny muted">${isNum(r) ? `${ok} of ${gs.length} on track${behind ? ` · ${behind} behind` : ''}` : `${gs.length} goal${gs.length === 1 ? '' : 's'} · starts ${DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon'}`}</span></span>`; }).join('')}</button>`;
+      <span class="tiny muted">${isNum(r) ? `${ok} of ${gs.length} on track${behind ? ` · ${behind} behind` : ''}` : groupWait(gs).sub}</span></span>`; }).join('')}</button>`;
 }
 
 /* week strip: compact version of the training week */
@@ -1551,7 +1621,7 @@ const CONS_EXTRA = 'arcs';       // extra habits on the calendar: 'none', 'dots'
 function weekStrip(){
   const cards = WEEK_STYLE === 'cards';
   return `<div class="strip ${cards ? 'cards' : ''}">${stripCards().map(c => {
-    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" style="--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}${cards ? '' : movedTag(p)}</span>${cards ? `<span class="si-sub">${esc(CAT[p.cat]?.label || '')} · ${STATUS_TXT[st] || ''}${p.movedFrom ? ` · from ${fmtDow(p.movedFrom)}` : ''}</span>` : ''}${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
+    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" style="--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}${cards ? '' : movedTag(p)}</span>${cards ? `<span class="si-sub">${esc(CAT[p.cat]?.label || '')} · ${STATUS_TXT[st] || ''}${p.movedFrom ? ` · from ${fmtDow(p.movedFrom)}` : ''}${st !== 'done' && isNum(p.easyCap) ? ` · <span class="nw">HR ≤ ${p.easyCap}</span>` : ''}</span>${st === 'done' ? easyCheck(runFor(c, p)) : ''}` : ''}${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
     const extra = c.extra.map(a => `<button class="si" style="--tc:${CAT[a.cat].c}" data-act="${a.id}"><span class="si-dot" style="background:${CAT[a.cat].c}"></span><span class="si-t">${esc(a.name)}</span>${cards ? `<span class="si-sub">${esc(CAT[a.cat].label)} · Recorded, unplanned</span>` : ''}<span class="si-st good">${ICON.check}</span></button>`).join('');
     return `<div class="sd ${c.isToday ? 'today' : ''} ${c.isPast ? 'past' : ''}" data-drop="${c.date}"><div class="sd-h"><b>${fmtDow(c.date)}</b><span>${dt(c.date).getDate()}</span></div>${items || extra ? items + extra : '<div class="si rest">Rest</div>'}</div>`; }).join('')}</div>`;
 }
@@ -1692,11 +1762,11 @@ function recoveryCards(R){
 
 function renderTodayWorkout(){
   const card = DATA.today.workout, box = $('#today-workout'); if(!box) return;
-  const planned = card.planned.map(p => { const st = dayStatus(card, p); return `<div class="wo"><span class="cat-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><div style="flex:1"><div class="wo-title">${esc(p.title)} <span class="pill ${st === 'done' ? 'good' : 'neutral'}">${st === 'done' ? ICON.check + 'Done' : ICON.clock + 'To do'}</span></div><div class="wo-detail">${esc(p.detail || '')}</div>
+  const planned = card.planned.map(p => { const st = dayStatus(card, p); return `<div class="wo"><span class="cat-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><div style="flex:1"><div class="wo-title">${esc(p.title)} <span class="pill ${st === 'done' ? 'good' : 'neutral'}">${st === 'done' ? ICON.check + 'Done' : ICON.clock + 'To do'}</span></div><div class="wo-detail">${esc(p.detail || '')}${st !== 'done' && capHint(p) ? ` <b class="nw">${capHint(p)}.</b>` : ''}</div>
     <div class="wo-actions">${p.exercises ? `<button class="btn" data-session="${card.date}|${card.planned.indexOf(p)}">See exercises</button>` : ''}
     ${st !== 'done' && p.cat !== 'run' && !p.optional ? `<button class="btn" data-manual="${card.date}|${p.cat}|${esc(p.title)}">${ICON.check} Mark done</button>` : ''}</div></div></div>`; }).join('');
   const extra = card.activities.filter(a => !card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo"><span class="cat-dot" style="background:${CAT[a.cat].c}"></span><div><div class="wo-title">${esc(a.name)} <span class="pill good">${ICON.check}Recorded</span></div><div class="wo-detail">${actLine(a)}</div></div></div>`).join('');
-  const done = card.activities.filter(a => card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo-detail" style="margin-left:22px">Recorded: ${esc(a.name)} · ${actLine(a)}</div>`).join('');
+  const done = card.activities.filter(a => card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo-detail" style="margin-left:22px">Recorded: ${esc(a.name)} · ${actLine(a)}${easyCheck(a)}</div>`).join('');
   const note = manualNote(card.date);
   // what's next, so a rest day still points forward
   const TR = DATA.training; const nxt = [...TR.thisWeek, ...TR.nextWeek].filter((c, i, a) => c.date > card.date && c.planned.length && a.findIndex(x => x.date === c.date) === i).sort((a, b) => a.date < b.date ? -1 : 1)[0];
@@ -1753,27 +1823,17 @@ $('#log-save').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-/* recovery-aware cue for the next planned session */
+/* cue for the next planned session: same verdict as the readiness card, worded as a forecast */
 function coachCue(p){
-  if(!p) return '';
-  const R = DATA.today.recovery || {}, why = [];
-  const s = R.sleep, h = R.hrv, rd = R.readiness;
-  if(s && s.totalSec < 6.5 * 3600) why.push(`${fmtHM(s.totalSec)} of sleep`);
-  if(h && isNum(h.lastNight) && isNum(h.low) && h.lastNight < h.low) why.push('HRV below your normal range');
-  if(rd && isNum(rd.score) && rd.score < 50) why.push(`readiness ${rd.score}`);
-  if(isNum(R.rhr) && isNum(R.rhrAvg28) && R.rhr - R.rhrAvg28 >= 5) why.push('resting HR up 5+');
-  const cur = DATA.checkin && DATA.checkin.current; const flagged = cur ? cur.items.filter(i => i.score === 'red' || (i.score === 'yellow' && ['knee', 'sleep', 'energy'].includes(i.id))) : [];
-  if(flagged.length >= 2) why.push(`${flagged.map(i => i.label.split(' ')[0].toLowerCase()).join(' and ')} flagged this week`);
+  const V = DATA.today.verdict; if(!p || !V) return '';
   const easy = ((DATA.training.planStatus || {}).zones || []).find(z => /easy/i.test(z.name));
-  const cap = easy ? ` (HR under ${easy.hr[1]}, ${easy.pace})` : '';
-  const isRun = p.cat === 'run', hard = p.intensity === 'hard' || /long|tempo|threshold|interval|hill/i.test(p.title);
-  let txt, tone;
-  if(why.length >= 2 || (why.length && hard)){
-    tone = 'warn';
-    txt = isRun ? `Keep it strictly easy${cap}; skip any tempo finish. Why: ${why.join(', ')}.` : `Lift as planned but stop 2–3 reps short of failure and skip extra sets. Why: ${why.join(', ')}.`;
-  } else if(why.length){ tone = 'neutral'; txt = `Go by feel: ${why[0]}. Easy effort is fine${isRun ? cap : ''}.`; }
-  else { tone = 'good'; txt = !isRun ? 'Recovery looks good. Lift as planned.' : /tempo|threshold|interval|hill|stride/i.test(p.title) ? 'Recovery looks good. Go ahead with the harder parts as planned.' : `Recovery looks good. Run it as planned at easy effort${cap}.`; }
-  return `<div class="cue ${tone}">${esc(txt)}</div>`;
+  const isRun = p.cat === 'run', lvl = V.level;
+  const cap = isRun && isNum(p.easyCap) ? ` Keep HR at ${p.easyCap} or lower${easy ? ` (${easy.pace})` : ''}.` : '';
+  const held = isRun ? 'keep it easy and skip any tempo finish' : p.cat === 'strength' ? 'stop 2–3 reps short of failure and skip extra sets' : 'keep it light';
+  const txt = lvl === 'rest' ? `If you still feel this way, ${held}, or move it a day.${cap}`
+    : lvl === 'ease' ? `If tonight’s sleep is short again, ${held}.${cap}`.replace('If tonight’s sleep is short again', V.why.some(w => /sle(ep|pt)/.test(w)) ? 'If tonight’s sleep is short again' : 'If you’re not recovered by then')
+    : cap ? cap.trim() : lvl === 'unknown' ? '' : 'On track to go as planned.';
+  return txt ? `<div class="cue ${lvl === 'rest' ? 'warn' : lvl === 'ready' ? 'good' : 'neutral'}">${esc(txt)}</div>` : '';
 }
 
 /* ------------------------------------------------------------ NUTRITION (Cronometer) + WEEKLY CHECK-IN */
@@ -1906,8 +1966,10 @@ function nutritionSection(){
   const kcal = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.kcal) ? r.kcal : null, dashed: !!r.partial, color:'var(--muted)', tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.kcal) ? fmtInt(r.kcal) + ' kcal' + (r.partial ? ' (partly logged)' : '') + ' · ' + fmtInt(r.carbs) + ' g carbs · ' + fmtInt(r.fat) + ' g fat' : 'not logged'}${P.carbDays ? '\n' + (CARB_TXT[P.carbDays[['sun','mon','tue','wed','thu','fri','sat'][dt(r.date).getDay()]]] || '') : ''}`}));
   const meals = (P.meals || []).map(m => `<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td class="hide-sm muted">${esc(m[2])}</td></tr>`).join('');
   const Wt = N.weight;
-  return `<section>
-    <div class="sec-head"><h2>Food &amp; weight</h2><span class="sec-note">${N.connected ? `From Cronometer${N.lastSync ? `, synced ${fmtDay(N.lastSync)}` : ''}. Days you didn't log are blank, not zero.` : 'Connect Cronometer to fill these in. Weight also comes from Garmin weigh-ins.'}${sampleTag()}</span></div>
+  const full = N.last14.slice(-7).filter(r => isNum(r.kcal) && !r.partial).length;
+  const sum = [isNum(Wt.avg7) ? `${fmt1(Wt.avg7)} lb average` : 'No recent weigh-ins', `${full} of the last 7 days fully logged`, isNum(N.avgProtein7) ? `${N.avgProtein7} g protein` : ''].filter(Boolean).join(' · ');
+  return `<section id="p-food">${fold('food', foldHead('Food &amp; weight', sum), `
+    <div class="small muted" style="margin-bottom:12px">${N.connected ? `From Cronometer${N.lastSync ? `, synced ${fmtDay(N.lastSync)}` : ''}. Days you didn't log are blank, not zero.` : 'Connect Cronometer to fill these in. Weight also comes from Garmin weigh-ins.'}${sampleTag()}</div>
     <div class="grid g2">
       <div class="card"><h3>Weight vs the plan</h3><div class="small muted">Dots are weigh-ins, the line is your 7-day average, dashes are the weekly targets (173 down to 166 lb, 0.5–0.75 lb a week).</div>
         ${Wt.points.length ? slot(W => _weightChart(N, W)) : `<div class="empty-line">No weigh-ins yet. Weigh in on Garmin or in Cronometer a few mornings a week; the chart appears after the first one.</div>`}
@@ -1920,6 +1982,7 @@ function nutritionSection(){
         ${meals ? `<div class="table-wrap" style="margin-top:8px"><table class="meal-t"><thead><tr><th>Meal</th><th>Default</th><th class="hide-sm">Easy swap</th></tr></thead><tbody>${meals}</tbody></table></div>` : ''}
         ${(P.tips || []).length ? `<ul class="call-notes" style="margin-top:10px">${P.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>
     </div>
+    <div style="margin-top:16px">${loggingHabits()}</div>`)}
   </section>`;
 }
 
@@ -2267,16 +2330,16 @@ function exerciseList(p, iso, st){
 }
 function sessionHtml(p, iso, mid = '', st = ''){
   const ex = p.exercises && p.exercises.length ? exerciseList(p, iso, st) : '';
-  return `<div class="eyebrow">${fmtDow(iso)} ${fmtDay(iso)} · ${CAT[p.cat]?.label || ''}${p.optional ? ' · optional' : ''}${p.intensity === 'hard' ? ' · hard day' : ''}</div><h3 style="margin:4px 0 6px;font-size:20px">${esc(p.title)}</h3><div class="small muted">${esc(p.detail || '')}</div>${ex}${mid}`;
+  return `<div class="eyebrow">${fmtDow(iso)} ${fmtDay(iso)} · ${CAT[p.cat]?.label || ''}${p.optional ? ' · optional' : ''}${p.intensity === 'hard' ? ' · hard day' : ''}</div><h3 style="margin:4px 0 6px;font-size:20px">${esc(p.title)}</h3><div class="small muted">${esc(p.detail || '')}${st !== 'done' && capHint(p) ? ` <b>${capHint(p)}.</b>` : ''}</div>${st === 'done' ? easyCheck(runFor(findCard(iso) || {activities:[]}, p)) : ''}${ex}${mid}`;
 }
 let openSession = null;
 function showSession(iso, i){ const c = findCard(iso); if(!c) return; openSession = [iso, i]; $('#session-body').innerHTML = sessionHtml(c.planned[i], iso, Mover.moveRow(c, i), dayStatus(c, c.planned[i])); }
 function findCard(iso){ const TR = DATA.training; return [...TR.thisWeek, ...TR.nextWeek, DATA.today.workout].find(c => c.date === iso); }
 function dayCardHtml(c){
   const d = dt(c.date);
-  const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="day-item" style="text-align:left" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}>${statusIcon(st)}<span><b style="font-weight:600">${esc(p.title)}</b><br><span class="faint tiny">${STATUS_TXT[st] || ''}</span>${movedTag(p)}</span></button>`; }).join('');
+  const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="day-item" style="text-align:left" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}>${statusIcon(st)}<span><b style="font-weight:600">${esc(p.title)}</b><br><span class="faint tiny">${STATUS_TXT[st] || ''}${st !== 'done' && isNum(p.easyCap) ? ` · HR ≤ ${p.easyCap}` : ''}</span>${movedTag(p)}</span></button>`; }).join('');
   const extras = c.extra.map(a => `<div class="day-item"><span class="cat-dot" style="margin:5px 3px 0;background:${CAT[a.cat].c}"></span><span>${esc(a.name)}<br><span class="faint tiny">${actLine(a)}</span></span></div>`).join('');
-  const recorded = c.activities.filter(a => c.planned.some(p => p.cat === a.cat)).map(a => `<div class="tiny muted" style="padding-left:21px">${actLine(a)}</div>`).join('');
+  const recorded = c.activities.filter(a => c.planned.some(p => p.cat === a.cat)).map(a => `<div class="tiny muted" style="padding-left:21px">${actLine(a)}${easyCheck(a)}</div>`).join('');
   const note = manualNote(c.date);
   const canMark = c.planned.filter(p => p.cat !== 'run' && !c.activities.some(a => a.cat === p.cat) && (c.isPast || c.isToday));
   return `<div class="day ${c.isToday ? 'today' : ''}" data-drop="${c.date}">
@@ -2303,7 +2366,7 @@ function weekList(weeks){
     const inWk = acts.filter(a => dt(a.date) >= dt(ws) && dt(a.date) <= we).sort((a, b) => a.date < b.date ? -1 : 1);
     const mins = Object.values(w.minutes).reduce((x, y) => x + y, 0);
     const a = w.adherence, tot = a.total ?? ((a.planned || 0) + (a.upcoming || 0));
-    const plan = tot ? `<div class="wk-plan"><div class="track thin ${a.planned && a.pct >= .8 ? 'met' : ''}"><i style="width:${a.hit / tot * 100}%"></i></div><span style="white-space:nowrap">${a.hit} of ${tot} planned done${a.upcoming ? ` · ${a.upcoming} to come` : ''}</span></div>` : '';
+    const plan = tot ? `<div class="wk-plan"><div class="track thin ${a.planned && a.pct >= .8 ? 'met' : ''}"><i style="width:${a.hit / tot * 100}%"></i></div><span>${a.hit} of ${tot} planned done${a.upcoming ? ` <span class="nw">· ${a.upcoming} to come</span>` : ''}</span></div>` : '';
     const rng = `${fmtDay(ws)}–${we.getMonth() === dt(ws).getMonth() ? we.getDate() : MON_SHORT[we.getMonth()] + ' ' + we.getDate()}`;
     const lbl = idx === 0 ? 'This week' : idx === 1 ? 'Last week' : rng;
     return `<button class="wk-r ${logPeriod === 'wk:' + ws ? 'sel' : ''}" data-week="${ws}"><div class="wk-d">${lbl}${idx < 2 ? `<small>${rng}</small>` : ''}</div>
@@ -2382,12 +2445,12 @@ function renderLog(){
     if(isNum(a.distanceM) && a.cat !== 'strength') stats.push(`${fmt1(mi(a.distanceM))} mi`);
     stats.push(fmtDur(a.durationSec));
     if(a.cat === 'run' && isNum(a.pace)) stats.push(`${fmtPace(a.pace)}/mi`);
-    if(isNum(a.avgHr)) stats.push(`avg HR ${a.avgHr}`);
+    if(isNum(a.avgHr) && !isNum(a.easyCap)) stats.push(`avg HR ${a.avgHr}`);
     if(a.cat === 'strength' && isNum(a.sets)) stats.push(`${a.sets} sets · ${fmtInt(a.reps)} reps`);
     const mk = a.date.slice(0, 7); let head = '';
     if(mk !== lastMonth){ lastMonth = mk; const inM = acts.filter(x => x.date.startsWith(mk)); head = `<div class="log-month"><b>${MONTHS[+mk.slice(5,7) - 1]} ${mk.slice(0,4)}</b><span class="tiny muted">${inM.length} workout${inM.length === 1 ? '' : 's'} · ${fmtHM(inM.reduce((s, x) => s + (x.durationSec || 0), 0))}</span></div>`; }
     return head + `<button class="log-row" data-act="${a.id}" aria-haspopup="dialog"><span class="cat-dot" style="margin:0;background:${CAT[a.cat].c}"></span>
-      <span><b>${esc(a.name)}</b>${a.isRace ? '<span class="badge-pr">RACE</span>' : ''}${a.pr ? '<span class="badge-pr">PR</span>' : ''}<div class="log-stats">${stats.map(esc).join('<span class="faint">·</span>')}</div></span>
+      <span><b>${esc(a.name)}</b>${a.isRace ? '<span class="badge-pr">RACE</span>' : ''}${a.pr ? '<span class="badge-pr">PR</span>' : ''}<div class="log-stats">${stats.map(esc).join('<span class="faint">·</span>')}</div>${easyCheck(a)}</span>
       <span class="small muted" style="text-align:right">${fmtDow(a.date)}<br>${fmtDay(a.date)}</span></button>`;
   }).join('');
   box.innerHTML = histStats(acts) + rows + (acts.length > logLimit ? `<div style="padding:12px 0 0;text-align:center"><button class="btn" data-more>Show more (${acts.length - logLimit} older)</button></div>` : '');
@@ -2560,7 +2623,7 @@ const GROUP = { speed:{label:'Speed', c:'var(--speed)'}, strength:{label:'Streng
 const GROUP_COLORS = { stronger:'var(--strengthc)', lighter:'var(--endurance)', faster:'var(--speed)' };
 (DATA.progress.groups || []).forEach((g, i) => { GROUP[g.id] = { label: g.label, habits: g.habits, c: GROUP_COLORS[g.id] || ['var(--speed)','var(--strengthc)','var(--endurance)'][i % 3] }; });
 const GOAL_GROUPS = (DATA.progress.groups || []).map(g => g.id);
-const ST = { achieved:['good', ICON.star, 'Achieved'], ahead:['good', ICON.up, 'Ahead'], 'on-track':['good', ICON.check, 'On track'], behind:['warn', ICON.clock, 'Behind'], 'no-data':['neutral', ICON.flat, 'No data yet'], 'no-target':['neutral', ICON.flat, 'Set a target'], started:['neutral', ICON.clock, 'Just started'], 'not-started':['neutral', ICON.clock, 'Starts ' + (DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon')] };
+const ST = { achieved:['good', ICON.star, 'Achieved'], ahead:['good', ICON.up, 'Ahead'], 'on-track':['good', ICON.check, 'On track'], building:['neutral', ICON.up, 'Improving'], behind:['warn', ICON.clock, 'Behind'], 'no-data':['neutral', ICON.flat, 'No data yet'], 'no-target':['neutral', ICON.flat, 'Set a target'], started:['neutral', ICON.clock, 'Just started'], 'not-started':['neutral', ICON.clock, 'Starts ' + (DATA.training.planStatus ? fmtDay(DATA.training.planStatus.start) : 'soon')] };
 const READ = { improving:['improving', ICON.up, 'Improving'], declining:['declining', ICON.down, 'Declining'], flat:['flat', ICON.flat, 'Steady'] };
 function unitStr(g){ return g.fmt === 'time' || g.fmt === 'pct' ? '' : g.unit === '/mi' ? '/mi' : g.unit; }
 
@@ -2589,13 +2652,15 @@ function renderProgress(){
         <td class="num"><b>${e.next ? `${e.next.lb} lb × ${e.next.reps}` : '—'}</b>${e.next ? `<div class="tiny muted">${esc(e.next.why)}</div>` : ''}</td>
         <td class="r num hide-sm">${last.e1rm ? `${fmtInt(last.e1rm)} lb` : '—'}<div class="tiny">${d == null ? '<span class="faint">vs last: —</span>' : `<span style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d > 0 ? '+' : ''}${fmtInt(d)} lb vs last</span>`}</div></td></tr>`; }).join('');
     const groups = ['push', 'pull', 'legs'].filter(g => S.exercises.some(e => e.group === g));
-    strengthHtml = `<div class="grid g2">
+    const liftCharts = `<div class="grid g2">
       <div class="card"><h3>Strength sessions per week</h3>${barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.sessions, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${w.sessions} session${w.sessions === 1 ? '' : 's'}`})), {height:150, ref:2, refLabel:'2/wk'})}</div>
       <div class="card"><h3>Lifting volume <span class="h-unit">lb</span></h3><div class="small muted">Weight × reps across all sets, per week.</div>${S.hasWeights ? barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.volumeLb, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmtInt(w.volumeLb)} lb lifted`})), {height:150, fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No weights logged yet', 'Add weights to your sets in Garmin Connect to see volume.')}</div>
-    </div>
-    <div class="card" style="margin-top:16px"><div class="sec-head" style="margin:0"><h3>Lift progression</h3>${groups.length > 1 ? `<div class="seg" role="group" aria-label="Movement">${[['all', 'All'], ...groups.map(g => [g, LIFT_G[g]])].map(([k, l], i) => `<button data-liftg="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>` : ''}</div>
-      <div class="small muted" style="margin:4px 0 8px">Working sets from your last session (warm-ups under 80% of your top weight left out) and what to beat next time${S.exercises[0] && S.exercises[0].repRange ? `, using this week's ${S.exercises[0].repRange[0]}–${S.exercises[0].repRange[1]} rep range` : ''}: add a rep each session, then add weight once every set hits the top of the range. Estimated 1RM uses the Epley formula on sets of 12 reps or fewer.</div>
-      <div class="table-wrap"><table class="lift-t"><thead><tr><th>Exercise</th><th>Last time</th><th>Next target</th><th class="r hide-sm">Est. 1RM</th></tr></thead><tbody>${exRows}</tbody></table></div></div>`;
+    </div>`;
+    strengthHtml = `<div class="card"><div class="sec-head" style="margin:0"><h3>What to lift next</h3>${groups.length > 1 ? `<div class="seg" role="group" aria-label="Movement">${[['all', 'All'], ...groups.map(g => [g, LIFT_G[g]])].map(([k, l], i) => `<button data-liftg="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>` : ''}</div>
+      <div class="small muted" style="margin:4px 0 8px">Your last working sets, and what to beat next time.</div>
+      <div class="table-wrap"><table class="lift-t"><thead><tr><th>Exercise</th><th>Last time</th><th>Next target</th><th class="r hide-sm">Est. 1RM</th></tr></thead><tbody>${exRows}</tbody></table></div>
+      ${fold('lift-how', '<span>How targets work</span>', `<div class="small muted" style="max-width:65ch">Add a rep each session, then add weight once every set hits the top of the range${S.exercises[0] && S.exercises[0].repRange ? ` (${S.exercises[0].repRange[0]}–${S.exercises[0].repRange[1]} reps this week)` : ''}. Warm-ups under 80% of your top weight are left out. Est. 1RM is the most you could probably lift once, estimated with the Epley formula from sets of 12 reps or fewer.</div>`, 'fold-in')}</div>
+      ${fold('lift-charts', '<h3>Sessions and volume by week</h3>', liftCharts, 'fold-s')}`;
   }
 
   // health trends small multiples
@@ -2638,7 +2703,7 @@ function renderProgress(){
       const t = `${day}${isT ? ' (today)' : ''}: ${what}\n${wk}`;
       let bg = '', cls = '';
       if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
-        cls = run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk';
+        cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : '');
         bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
       const d1 = dt(h.date).getDate() === 1;
       const x = CONS_EXTRA !== 'none' ? habitsOf(h) : null;
@@ -2665,7 +2730,7 @@ function renderProgress(){
     const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : 'rest';
     let bg = '', cls = '';
     if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
-      cls = run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk';
+      cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : '');
       bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
     const t = `${day}${isT ? ' (today)' : ''}: ${what}${extra}`;
     return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}" tabindex="0" data-hv="${esc(t)}" data-tip="${esc(t)}"${bg ? ` style="background:${bg}"` : ''}>${dt(h.date).getDate()}</i>`; };
@@ -2698,16 +2763,18 @@ function renderProgress(){
     heat = `${chips}<div class="hv-cal${CONS_DOTS ? ' dots' : ''} ex-${CONS_EXTRA} L-w"><div class="hv-row hv-dow"><span class="hv-mon"></span><div class="hv-days">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div></div><div class="hv-scroll">${heatRows}</div></div>${key}`;
   }
   const sw = (c, k) => mix(c, k);
+  const lastV = s => { const x = (s || []).filter(p => isNum(p.v)).slice(-1)[0]; return x ? x.v : null; };
+  const healthSum = [[lastV(vo2), v => `VO2 max ${fmt1(v)}`], [lastV(ser.rhr), v => `resting HR ${fmtInt(v)}`], [lastV(ser.hrv), v => `HRV ${fmtInt(v)} ms`], [lastV(ser.sleep), v => `sleep ${fmt1(v)} h`]].filter(x => x[0] != null).map(([v, f]) => f(v)).join(' · ') || 'No recent readings';
 
   el.innerHTML = `
-  <section>
-    <div class="sec-head"><h2>Goals</h2><span class="sec-note">${P.planName ? `From <i>${esc(P.planName)}</i>. ` : ''}Each bar runs from your starting point to its target. Tap a goal for its trend, check-in scores and plan note.${P.scoreboard && P.scoreboard.next ? ` Next check-in <b>${fmtDow(P.scoreboard.next)} ${fmtDay(P.scoreboard.next)}</b>.` : ''} ${anySuggested ? 'Goals tagged Suggested are starting points.' : ''}</span></div>
+  <nav class="jump" aria-label="Jump to a section">${[['p-cons', 'Consistency'], ['p-speed', 'Speed'], ['p-strength', 'Strength'], ['p-health', 'Health'], ...(DATA.nutrition ? [['p-food', 'Food']] : [])].map(([id, l]) => `<button data-jump="${id}">${l}</button>`).join('')}</nav>
+  <section class="first">
+    <div class="sec-head"><h2>Where you stand</h2>${P.scoreboard && P.scoreboard.next ? `<span class="sec-note">Next check-in <b>${fmtDow(P.scoreboard.next)} ${fmtDay(P.scoreboard.next)}</b></span>` : ''}</div>
     ${goalPillars(true)}
-    <div class="tiny faint" style="margin-top:10px">Edit <code>goals.json</code> in the repo to change goals or targets.</div>
+    ${anySuggested ? '<div class="tiny faint" style="margin-top:8px">Goals tagged Suggested are starting points.</div>' : ''}
   </section>
-  <section class="tight">${loggingHabits()}</section>
-  <section>
-    <div class="sec-head"><h2>Consistency</h2><span class="sec-note">Last 26 weeks, newest at the bottom, Monday on the left. Scroll up for older weeks. Deeper color means a longer workout.</span></div>
+  <section id="p-cons">
+    <div class="sec-head"><h2>Consistency</h2><span class="sec-note">Last 26 weeks, newest at the bottom.</span></div>
     <div class="card hv-card">
       <div class="kv hv-kv">
         <div><b class="num">${C.active28}</b><span>active days in the last 4 weeks</span></div>
@@ -2728,21 +2795,20 @@ function renderProgress(){
       </div>
     </div>
   </section>
-  <section>
-    <div class="sec-head"><h2>Speed</h2><span class="sec-note">Garmin's race predictions move as your running fitness changes. On these charts, higher is faster.</span></div>
+  <section id="p-speed">
+    <div class="sec-head"><h2>Speed</h2><span class="sec-note">Higher on these charts is faster.</span></div>
     <div class="grid g2">
       <div class="card"><h3>5K prediction</h3>${lastPred ? `<div class="small muted">Now: 5K ${fmtTime(lastPred['5K'])} · 10K ${fmtTime(lastPred['10K'])} · Half ${fmtTime(lastPred.Half)}</div>` : ''}${predChart}</div>
-      <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">4-week rolling average. Higher is faster.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
+      <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">4-week rolling average.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
     </div>
-    <h3 style="margin:18px 0 10px">Personal records</h3>
-    ${prCards ? `<div class="grid g-pr">${prCards}</div>` : empty('No personal records from Garmin yet', '')}
+    ${fold('prs', '<h3>Personal records</h3>', prCards ? `<div class="grid g-pr">${prCards}</div>` : empty('No personal records from Garmin yet', ''), 'fold-s')}
   </section>
-  <section>
-    <div class="sec-head"><h2>Strength</h2><span class="sec-note">From Garmin Strength activities: how often you lift, how much, and whether each lift is going up.</span></div>
+  <section id="p-strength">
+    <div class="sec-head"><h2>Strength</h2></div>
     ${strengthHtml}
   </section>
-  <section>
-    <div class="sec-head"><h2>Fitness &amp; health trends</h2><span class="sec-note">Weekly averages over the last 16 weeks.</span></div>
+  <section id="p-health">${fold('health', foldHead('Health trends', healthSum), `
+    <div class="tiny muted" style="margin-bottom:12px">Weekly averages over the last 16 weeks.</div>
     <div class="grid g3">
       ${sm('VO2 max', vo2, 'var(--ink-blue)', fmt1, '', false, 'Garmin’s estimate of aerobic capacity. Up is better.')}
       ${sm('Resting heart rate', wk(ser.rhr, fmt1, ' bpm'), 'var(--ink-violet)', fmtInt, ' bpm', false, 'Down over time is better.')}
@@ -2750,8 +2816,7 @@ function renderProgress(){
       ${sm('Sleep' + covBadge('sleep.totalSec', 'nights'), wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, usually within ±${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
       ${sm('Daily steps', wk(ser.steps, fmtInt, ' steps'), 'var(--ink-slate)', v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v), '')}
       ${loadBalanceCard(P.loadBalance, DATA.today.recovery.trainingStatus)}
-
-    </div>
+    </div>`)}
   </section>
   ${nutritionSection()}
 `;

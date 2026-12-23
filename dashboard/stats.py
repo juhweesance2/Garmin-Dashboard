@@ -4,6 +4,7 @@ Every metric is a function metric(ctx, as_of, window_days) so the same code
 gives "today", "4 weeks ago", a 12-week sparkline, and a goal baseline, and
 every module degrades to None (an honest empty state) when data is missing.
 """
+import re
 import math
 import statistics
 from datetime import date, datetime, timedelta
@@ -594,6 +595,25 @@ def plan_status(ctx):
             "missedRule": ctx.plan.get("missedRule"), "flags": ctx.plan.get("flags") or [], "zones": ctx.plan.get("zones") or []}
 
 
+NOT_EASY = re.compile(r"tempo|threshold|interval|time trial|race|hill", re.I)
+
+
+def easy_cap(p):
+    """Heart-rate cap for a planned run, or None when the plan asks for harder running that day."""
+    if p.get("cat") != "run" or NOT_EASY.search(f"{p.get('title') or ''} {p.get('detail') or ''}"):
+        return None
+    return Z2_MAX_HR
+
+
+def with_easy_cap(ctx, b):
+    """Tag a finished run with the plan's easy cap, so the page can show whether it stayed easy."""
+    if b["cat"] == "run":
+        caps = [easy_cap(p) for p in plan_for(ctx, parse_date(b["date"])) if p.get("cat") == "run"]
+        if caps and all(caps):
+            b["easyCap"] = caps[0]
+    return b
+
+
 def day_card(ctx, d):
     ds = d.isoformat()
     planned = plan_for(ctx, d)
@@ -604,9 +624,9 @@ def day_card(ctx, d):
     for p in planned:
         hit = p.get("cat") in done_cats
         st = "done" if hit else ("today" if d == ctx.today else ("skipped" if p.get("optional") and d < ctx.today else ("missed" if d < ctx.today else "upcoming")))
-        items.append({**p, "status": st})
+        items.append({**p, "status": st, "easyCap": easy_cap(p)})
     extra = [a for a in done if a["cat"] not in {p.get("cat") for p in planned}]
-    return {"date": ds, "dow": DOW[d.weekday()], "planned": items, "activities": [act_brief(a) for a in done],
+    return {"date": ds, "dow": DOW[d.weekday()], "planned": items, "activities": [with_easy_cap(ctx, act_brief(a)) for a in done],
             "manual": manual, "extra": [act_brief(a) for a in extra],
             "note": (ctx.manual.get("notes") or {}).get(ds), "isToday": d == ctx.today, "isPast": d < ctx.today}
 
@@ -642,7 +662,7 @@ def act_brief(a):
 
 
 def act_full(ctx, a):
-    b = act_brief(a)
+    b = with_easy_cap(ctx, act_brief(a))
     det = ctx.details.get(str(a["id"])) or {}
     if det.get("splits"):
         b["splits"] = [{"mi": rnd((s.get("distM") or 0) / M_PER_MI, 2),
@@ -721,70 +741,86 @@ def build_today(ctx):
         "trainingStatus": ctx.fit.get("trainingStatus"),
     }
     card = day_card(ctx, t)
+    verdict = recovery_verdict(ctx, recovery)
     return {"date": t.isoformat(), "tiles": tiles, "recovery": recovery, "workout": card,
-            "call": todays_call(ctx, recovery, card),
+            "verdict": verdict, "call": todays_call(ctx, recovery, card, verdict),
             "last7": [{"date": r["date"], "steps": r.get("steps"), "stepGoal": r.get("stepGoal"),
                        "sleepH": rnd((r.get("sleep") or {}).get("totalSec", 0) / 3600, 2) if r.get("sleep") else None,
                        "sleepScore": (r.get("sleep") or {}).get("score")} for r in last7]}
 
 
-def todays_call(ctx, rec, card):
-    caution, good, notes = [], [], []
-    rd = rec.get("readiness") or {}
-    if rd.get("level"):
-        lvl = str(rd["level"]).upper()
-        (caution if lvl in ("LOW", "POOR", "VERY_LOW") else good if lvl in ("HIGH", "PRIME") else []).append("readiness")
-        # the score itself is shown in the Readiness panel right below, so it isn't repeated here
-    hrv = rec.get("hrv") or {}
-    if hrv.get("lastNight") and hrv.get("low"):
-        if hrv["lastNight"] < hrv["low"]:
-            caution.append("hrv")
-            notes.append(f"HRV {hrv['lastNight']} ms is below your normal range ({hrv['low']}–{hrv['high']}).")
-        else:
-            good.append("hrv")
-            notes.append(f"HRV {hrv['lastNight']} ms is within or above your normal range.")
-    if rec.get("rhr") and rec.get("rhrAvg28"):
-        dlt = rec["rhr"] - rec["rhrAvg28"]
-        if dlt >= 5:
-            caution.append("rhr")
-            notes.append(f"Resting HR is {dlt:.0f} bpm above your 4-week average, often an early fatigue sign.")
-        elif dlt <= -2:
-            good.append("rhr")
-    sl = rec.get("sleep")
-    if sl and sl.get("totalSec") and not rec.get("sleepNote"):
-        h = sl["totalSec"] / 3600
-        if h < 6:
-            caution.append("sleep")
-            notes.append(f"Short night: {h:.1f} h of sleep.")
-        elif h >= 7:
-            good.append("sleep")
+SLEEP_TARGET_H = 7      # the check-in's green line
+SLEEP_WEEK_RED_H = 6.5  # the check-in's red line
+
+
+def recovery_verdict(ctx, rec):
+    """The one recovery answer for the whole page: Today's headline, the readiness card and the
+    next-workout cue all read this. A big signal weighs 2 and a small one 1.
+    level: ready (0) | mostly (1) | ease (2-3) | rest (4+) | unknown (nothing synced)."""
+    big, small = [], []
+    rd, hrv, sl = rec.get("readiness") or {}, rec.get("hrv") or {}, rec.get("sleep")
+    score = rd.get("score")
+    if str(rd.get("level") or "").upper() in ("LOW", "POOR", "VERY_LOW") or (score is not None and score < 50):
+        big.append(f"Garmin readiness is low{f' ({score})' if score is not None else ''}")
+    if hrv.get("lastNight") and hrv.get("low") and hrv["lastNight"] < hrv["low"]:
+        big.append(f"HRV is {hrv['lastNight']} ms, below your normal {hrv['low']}–{hrv['high']}")
+    if rec.get("rhr") and rec.get("rhrAvg28") and rec["rhr"] - rec["rhrAvg28"] >= 5:
+        big.append(f"resting HR is {rec['rhr'] - rec['rhrAvg28']:.0f} bpm above your 4-week average")
     acwr = (rec.get("trainingStatus") or {}).get("acwr")
     if acwr and acwr > 1.5:
-        caution.append("load")
-        notes.append(f"Training load is ramping fast (acute:chronic {acwr:.1f}).")
+        big.append(f"training load is ramping fast (acute:chronic {acwr:.1f})")
+    known = bool(sl and sl.get("totalSec") and not rec.get("sleepNote"))
+    if known:
+        m = round(sl["totalSec"] / 60)
+        if m < SLEEP_TARGET_H * 60:
+            (big if m < 360 else small).append(f"you slept {m // 60}h {m % 60:02d}m (target {SLEEP_TARGET_H} h)")
+    if ctx.plan.get("checkin"):
+        # knee, energy and this week's sleep come from the check-in, so the two can't disagree
+        for it in checkin_week(ctx, week_start(ctx.today))["items"]:
+            if it["score"] != "red":
+                continue
+            if it["id"] == "sleep" and it["value"] is not None:
+                small.append(f"sleep averages {it['value']:.1f} h this week")
+            elif it["id"] == "knee":
+                big.append("knee or tendon pain is flagged this week")
+            elif it["id"] == "energy":
+                small.append("energy is flagged this week")
+    weight = 2 * len(big) + len(small)
+    why = big + small
+    if not why and not (known or hrv.get("lastNight") or score is not None):
+        return {"level": "unknown", "word": "No reading yet", "why": [], "text": "Not enough recovery data today. Go by feel."}
+    level = "ready" if weight == 0 else "mostly" if weight == 1 else "ease" if weight <= 3 else "rest"
+    word = {"ready": "Ready", "mostly": "Mostly ready", "ease": "Keep it easy", "rest": "Recover today"}[level]
+    if why:
+        text = why[0] + (", and " + why[1] if len(why) == 2 else "".join(f", {w}" for w in why[1:-1]) + f", and {why[-1]}" if len(why) > 2 else "")
+        text = text[0].upper() + text[1:] + "."
+    else:
+        text = "Nothing is holding you back."
+    return {"level": level, "word": word, "why": why, "text": text}
+
+
+def todays_call(ctx, rec, card, verdict):
+    notes = []
     planned = [p for p in card["planned"] if p["status"] != "done"]
-    base = ctx.plan.get("rhrBaseline")
-    if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
-        caution.append("rhr-plan")
-        notes.insert(0, f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: the plan says run easy instead of the hard session.")
     done = [p for p in card["planned"] if p["status"] == "done"]
     plan_txt = planned[0]["title"] if planned else None
-    hard = any(p.get("intensity") == "hard" for p in planned)
+    hard = any(p.get("intensity") == "hard" or p.get("cat") == "strength" for p in planned)
+    base = ctx.plan.get("rhrBaseline")
+    if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
+        notes.append(f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: the plan says run easy instead of the hard session.")
+    level = verdict["level"]
     if done and not planned:
         headline, tone = "Today's workout is done. Recover well.", "good"
-    elif len(caution) >= 2:
-        headline, tone = (f"Swap “{plan_txt}” for something easy, or rest" if plan_txt else "Keep it easy or rest today"), "caution"
-    elif caution:
-        headline, tone = (f"Go ahead with “{plan_txt}”, but hold back on effort" if plan_txt else "Easy movement only today"), "caution"
-    elif plan_txt:
-        headline = f"Green light for “{plan_txt}”" if good else f"Steady: “{plan_txt}” as planned"
-        tone = "good" if good else "neutral"
-        if hard and good:
-            notes.insert(0, "Recovery signals support a hard session today.")
-    else:
+    elif not plan_txt:
         headline, tone = "Rest day on the plan. A walk counts.", "neutral"
-    if not notes:
-        notes.append("Not enough recovery data today for a detailed read.")
+    elif level == "rest":
+        headline, tone = (f"Swap “{plan_txt}” for something easy, or rest" if hard else f"“{plan_txt}” only if it feels good, or rest"), "caution"
+    elif level == "ease":
+        headline, tone = (f"Go ahead with “{plan_txt}”, but hold back on effort" if hard else f"“{plan_txt}” is right for today. Keep it easy."), "caution" if hard else "neutral"
+    elif level == "unknown":
+        headline, tone = f"“{plan_txt}” as planned", "neutral"
+    else:
+        headline, tone = f"Green light for “{plan_txt}”", "good"
     return {"headline": headline, "tone": tone, "notes": notes}
 
 

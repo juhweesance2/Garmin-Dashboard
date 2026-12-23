@@ -892,22 +892,18 @@ header.top{ padding:0; position:sticky; top:0; z-index:20; background:var(--bg);
 .field{ background:var(--field); color:var(--on-field); border-radius:24px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:56px; padding:36px 40px; margin-top:0; }
 section.field.first{ margin-top:4px; }
 .field :focus-visible{ outline-color:var(--on-field); }
-.now{ display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
-.now-k{ font-weight:650; font-size:15px; color:var(--on-field-2); display:flex; gap:6px; align-items:center; }
+.hello{ min-width:0; align-self:center; } .lanes-k .link{ margin-left:auto; }
 .field svg{ fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; width:16px; height:16px; flex:none; }
 .now-h{ font-size:40px; line-height:1.04; font-weight:800; font-stretch:114%; letter-spacing:-0.025em; margin:6px 0 12px; }
 .now-d, .now-why{ font-size:16px; line-height:1.45; max-width:44ch; color:var(--on-field-2); text-wrap:pretty; } .now-why{ margin-top:8px; } .now-d b, .now-why b{ color:var(--on-field); }
 .now-note{ margin-top:12px; font-size:14px; white-space:pre-wrap; color:var(--on-field-2); } .now .tiny.muted{ color:var(--on-field-2); }
-.now-o{ display:flex; gap:8px; align-items:center; margin-top:10px; min-height:32px; font-weight:600; font-size:14px; text-align:left; } .now-o:hover{ text-decoration:underline; text-underline-offset:3px; }
 .now-a{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:20px 0; }
 .field .btn{ min-height:46px; padding:0 20px; font-size:15px; background:transparent; color:var(--on-field); border:1.5px solid var(--field-line); }
 .field .btn:hover{ border-color:var(--on-field); }
 :root[data-palette] .field .btn.primary{ background:var(--field-btn); color:var(--on-field-btn); border-color:var(--field-btn); } .field .btn.primary:hover{ opacity:.92; }
 .field .link{ color:var(--on-field-2); min-height:44px; padding:0 6px; } .field .link:hover{ color:var(--on-field); text-decoration:underline; text-underline-offset:3px; }
-.now-n{ margin-top:auto; width:100%; display:flex; gap:12px; padding-top:14px; border-top:1.5px solid var(--field-line); text-align:left; font-size:15px; min-height:44px; } .now-n span{ color:var(--on-field-2); } .now-n b{ font-weight:650; } .now-n:hover b{ text-decoration:underline; text-underline-offset:3px; }
 
 .track-box{ min-width:0; display:flex; flex-direction:column; }
-.track-h .link{ white-space:nowrap; } .track-h{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
 .lane{ min-width:0; } .lanes{ list-style:none; display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
 .lane-h{ display:flex; align-items:baseline; gap:10px; margin-bottom:8px; min-height:24px; } .lane-h > b{ font-size:17px; font-weight:750; font-stretch:108%; }
 .lane-g{ color:var(--on-field-2); font-size:14px; min-width:0; }
@@ -922,26 +918,16 @@ section.field.first{ margin-top:4px; }
 .lane-f{ display:flex; align-items:center; justify-content:flex-end; min-width:78px; padding:0 10px; border-left:6px double var(--on-field); font-weight:750; font-size:15px; white-space:nowrap; }
 .lanes-k{ margin-top:16px; font-size:13px; color:var(--on-field-2); display:flex; align-items:center; gap:10px; } .lanes-k i{ height:16px; border-left:2px dashed var(--on-field); }
 
-/* next steps: the first is the biggest gap, and the only thing marked orange */
-.steps{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr); gap:16px; }
-.step{ background:var(--panel); border-radius:var(--radius); padding:20px 22px; display:flex; flex-direction:column; align-items:flex-start; }
-.step h3{ font-size:17px; font-weight:700; line-height:1.25; } .step p{ margin:6px 0 16px; font-size:15px; line-height:1.45; color:var(--muted); max-width:52ch; text-wrap:pretty; }
-.step-f{ margin-top:auto; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; width:100%; } .step-g{ font-size:13px; color:var(--muted); }
-.step .btn{ min-height:44px; background:transparent; }
-.step.lead{ background:var(--fix); color:var(--on-fix); } .step.lead h3{ font-size:22px; font-weight:800; font-stretch:110%; letter-spacing:-0.015em; } .step.lead p, .step.lead .step-g{ color:var(--on-fix); }
-.step.lead .btn{ background:var(--on-fix); color:#fff; border-color:var(--on-fix); }
-
-/* the week: seven columns at every size */
-.wkrow{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); background:var(--panel); border-radius:var(--radius); padding:8px; gap:2px; }
-.wd{ border-radius:12px; padding:10px 6px; text-align:center; min-width:0; } .wd.today{ background:var(--raised); }
-.wd-h{ font-size:13px; color:var(--muted); display:flex; justify-content:center; gap:5px; margin-bottom:4px; } .wd.today .wd-h, .wd.today .wd-h b{ color:var(--acc-text); font-weight:750; } .wd-h b{ font-weight:600; }
-.wd-i{ width:100%; min-height:76px; display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px 0; border-radius:10px; font-size:15px; line-height:1.15; } button.wd-i:hover b{ text-decoration:underline; text-underline-offset:3px; }
-.wd-i b{ font-weight:650; } .wd-s{ font-size:13px; color:var(--muted); }
-.wd-m{ width:26px; height:26px; border-radius:50%; border:2px solid var(--border); display:grid; place-items:center; } .wd-m svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-.wd.today .wd-m{ border-color:var(--acc); }
-.wd-i.done .wd-m{ background:var(--acc); border-color:var(--acc); color:var(--on-acc); } .wd-i.hot .wd-m{ background:var(--fix); border-color:var(--fix); color:var(--on-fix); } .wd-i.hot .wd-s, .wd-i.missed .wd-s{ color:var(--warn); font-weight:650; } .wd-i.missed .wd-m{ border-color:var(--warn); color:var(--warn); }
-.wd-i.rest .wd-m{ visibility:hidden; } .wd-i.rest b{ color:var(--faint); font-weight:500; }
-.wk-line{ margin-top:12px; font-size:15px; color:var(--muted); max-width:75ch; } .wk-line b{ color:var(--text); }
+/* today and one focus: open on the page, no boxes */
+.calm{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; padding:8px 40px; }
+.calm h2, .signs dt{ font-size:15px; font-weight:600; font-stretch:100%; letter-spacing:0; color:var(--muted); margin:0 0 6px; }
+.calm h3{ font-size:24px; font-weight:750; font-stretch:110%; letter-spacing:-0.015em; line-height:1.2; text-wrap:balance; } .calm h3 svg{ width:22px; height:22px; margin-right:8px; vertical-align:-3px; fill:none; stroke:var(--acc); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.calm p{ margin-top:6px; font-size:16px; line-height:1.5; color:var(--muted); max-width:46ch; text-wrap:pretty; } .calm p.now-note{ white-space:pre-wrap; color:var(--text); }
+.now-a{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 8px; } .calm .btn{ min-height:46px; padding:0 22px; font-size:15px; }
+.more-l{ display:block; min-height:44px; text-align:left; font-size:15px; font-weight:600; color:var(--acc-text); } .more-l:hover{ text-decoration:underline; text-underline-offset:3px; }
+.signs{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:24px 56px; } .signs dt{ margin:0; } .signs span{ margin-left:6px; } .signs b{ font-size:28px; font-weight:750; font-stretch:110%; letter-spacing:-0.02em; } .signs span{ color:var(--muted); font-size:15px; }
+.inset{ padding:0 40px; } .inset h2{ margin-bottom:14px; }
+.pillar-now{ font-size:14px; text-align:right; } .pillar-now b{ font-size:22px; font-weight:750; } .pillar-now span{ color:var(--muted); }
 
 /* supporting numbers */
 .nums{ background:var(--panel); border-radius:var(--radius); padding:4px 22px; }
@@ -953,12 +939,12 @@ section.field.first{ margin-top:4px; }
 @media (max-width:900px){ .top-row{ grid-template-columns:1fr auto auto; } .tab{ padding:10px 12px; } .top h1 > span{ display:block; line-height:1.2; } .top-d{ font-size:14px; } .top .chip{ padding:0 12px; } }
 @media (max-width:720px){ .top-row{ grid-template-columns:minmax(0,1fr) auto; } .tab{ padding:6px 8px; } }
 @media (max-width:380px){ .top .head-actions{ gap:4px; } .top .chip{ font-size:12px; gap:5px; padding:0 9px; } .top h1{ font-size:16px; } }
-@media (max-width:980px){ .field{ grid-template-columns:minmax(0,1fr); gap:32px; } .now-n{ margin-top:4px; } .steps{ grid-template-columns:minmax(0,1fr); gap:12px; } }
+@media (max-width:980px){ .field{ grid-template-columns:minmax(0,1fr); gap:32px; } .calm{ gap:32px; padding-inline:0; } .inset{ padding-inline:0; } }
 @media (max-width:620px){
   section{ margin:32px 0; }
   .field{ margin-inline:-16px; border-radius:0; padding:22px 16px 24px; gap:26px; } .now-h{ font-size:34px; } .now-a{ margin:16px 0; }
   .lanes{ gap:14px; } .lane-h{ gap:8px; margin-bottom:6px; } .lane-g{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .lane-t{ height:40px; } .lane-f{ min-width:68px; padding:0 8px; font-size:14px; } .lane-v{ font-size:16px; }
-  .step{ padding:16px; } .wkrow{ margin-inline:-8px; padding:6px 2px; gap:0; } .wd{ padding:8px 1px; } .wd-h{ flex-direction:column; align-items:center; gap:0; font-size:12px; line-height:1.3; } .wd-i{ font-size:13px; } .wd-s{ font-size:12px; }
+  .calm{ grid-template-columns:minmax(0,1fr); gap:36px; padding:0; } .inset{ padding:0; } .signs{ grid-template-columns:minmax(0,1fr); gap:16px; }
   .ci:has(.ci-pick){ grid-template-columns:minmax(0,1fr); } .ci-pick button{ flex:1; } .hist-stats{ grid-template-columns:1fr 1fr; }
   .nums{ padding:2px 16px; } .nr{ grid-template-columns:1fr auto; } .nr-s{ grid-column:1 / -1; font-size:14px; line-height:1.35; } .nums > .fold > summary{ padding:12px 0; }
 }
@@ -997,7 +983,7 @@ section.field.first{ margin-top:4px; }
 
 <dialog id="log-dlg" aria-label="Log today">
   <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h3 id="log-title">Log today</h3>
+  <h3 id="log-title">Check in</h3>
   <p class="tiny muted" style="margin:4px 0 6px">Everything is optional. Fill in what you have; it takes under 30 seconds.</p>
   <div class="lg-f"><label for="lg-weight">Morning weight</label><div class="lg-in"><input id="lg-weight" type="number" inputmode="decimal" step="0.1" min="60" max="500" placeholder="lb"><span class="muted">lb</span></div></div>
   <div class="lg-f"><label>Knee and tendon pain <span class="faint">0 = none, above 3 is a flag</span></label><div class="lg-scale" data-lg="knee" data-min="0"></div></div>
@@ -1508,24 +1494,17 @@ const RECOVERY_NOTE = /^(HRV \d|Short night|Resting HR is |Not enough recovery d
 function renderToday(){
   const T = DATA.today, R = T.recovery, el = $('#view-today'), PS = DATA.training.planStatus, C = DATA.checkin;
   el.innerHTML = `
-  <section class="field first" aria-label="Today and your goals">
-    <div class="now" id="today-workout"></div>
+  <section class="field first" aria-label="Your goals">
+    <div class="hello"><h2 class="now-h">${esc(headline())}</h2><p class="now-d">${esc(subline(PS))}</p></div>
     ${goalLanes(PS)}
   </section>
-  ${C && C.isSunday ? `<section>${checkinCard(C.current)}</section>` : ''}
-  <section>
-    <h2>What moves your goals next</h2>
-    <div class="steps">${nextSteps().map(stepHtml).join('')}</div>
+  <section class="calm">
+    <div id="today-workout"></div>
+    ${focusHtml()}
   </section>
-  <section>
-    <div class="sec-head"><h2>${weekStripTitle()}</h2><button class="link" data-view="training">Full plan in Training</button></div>
-    ${weekRow()}
-    ${weekLine(PS)}
-  </section>
-  <section>
-    <h2>Today’s numbers</h2>
-    <div class="nums">${numberRows(T, R)}</div>
-  </section>`;
+  ${C && C.isSunday ? `<section class="inset">${fold('n-week', '<h3>Look back on your week</h3>', checkinCard(C.current), 'fold-s')}</section>` : ''}
+  ${signsHtml()}
+  <section class="inset">${fold('n-all', '<span>Recovery, food and activity today</span>', `<div class="nums">${numberRows(T, R)}</div>`, 'fold-s')}</section>`;
   renderTodayWorkout();
   fillCharts(el); animateRings(el);
 }
@@ -1536,7 +1515,6 @@ const withUnit = (v, g) => { const u = unitStr(g); return fmtBy(v, g.fmt === '1'
 function evenPace(g){ if(!g.by) return null; const a = dt(g.start).getTime(), b = dt(g.by).getTime(), n = dt(DATA.meta.today).getTime(); return b > a ? Math.max(0, Math.min(1, (n - a) / (b - a))) : null; }
 function goalLanes(PS){
   if(!GOAL_GROUPS.length) return '';
-  const left = PS && !PS.finished ? Math.max(0, Math.round((dt(PS.end) - dt(DATA.meta.today)) / 864e5)) : null;
   const lanes = GOAL_GROUPS.map(gid => {
     const g = leadGoal(gid); if(!g) return '';
     const p = goalPos(g), e = evenPace(g), st = ST[g.status] || ST['no-data'], has = p != null;
@@ -1544,19 +1522,50 @@ function goalLanes(PS){
     const near = e != null && !flip && e*100 > x - 1 && e*100 < x + 26, lx = near || (flip && e != null && e*100 < x && e*100 > x - 32) ? e*100 : x;   // keep the value clear of the dashed line
     const say = !has ? `no reading yet, target ${withUnit(g.target, g)}` : `now ${withUnit(g.current, g)}, target ${withUnit(g.target, g)}, ${Math.round(p*100)}% of the way`;
     return `<li class="lane${has ? '' : ' none'}">
-      <div class="lane-h"><b>${esc(GROUP[gid].label)}</b><span class="lane-g">${esc(/^race_/.test(g.metric) ? `${{race_5k:'5K', race_10k:'10K', race_half:'Half marathon'}[g.metric] || 'Race'} time, Garmin’s prediction` : g.name.replace(/ \(.*\)$/, ''))}</span><span class="lane-s">${has ? st[1] + st[2] : st[2]}</span></div>
+      <div class="lane-h"><b>${esc(GROUP[gid].label)}</b><span class="lane-g">${esc(/^race_/.test(g.metric) ? `${{race_5k:'5K', race_10k:'10K', race_half:'Half marathon'}[g.metric] || 'Race'} time, Garmin’s prediction` : g.name.replace(/ \(.*\)$/, ''))}</span><span class="lane-s">${has ? st[2] : ''}</span></div>
       <div class="lane-t" role="img" aria-label="${esc(GROUP[gid].label)}: ${esc(say)}">
         <span class="lane-run">${e == null ? '' : `<em style="left:${e*100}%"></em>`}${has ? `<i style="width:${x}%"></i><u style="left:${x}%"></u><span class="lane-v${flip ? ' flip' + (lx < x ? ' at-e' : '') : near ? ' near' : ''}" style="left:${lx}%">${withUnit(g.current, g)}</span>` : `<span class="lane-v near" style="left:${(e || 0)*100}%">${g.metric === 'weight' ? 'Needs a weigh-in' : 'Needs data'}</span>`}</span>
         <span class="lane-f">${withUnit(g.target, g)}</span>
       </div></li>`; }).join('');
   return `<div class="track-box">
-    <div class="track-h"><h2>${left == null ? 'Your goals' : left === 0 ? 'Finish line is today' : `${left} days to the finish line`}</h2><button class="link" data-view="progress">All goals</button></div>
     <ol class="lanes">${lanes}</ol>
-    <div class="lanes-k"><i></i>Dashed line: where you’d be today at an even pace</div>
+    <div class="lanes-k"><i></i>Dashed line: an even pace<button class="link" data-view="progress">See progress</button></div>
   </div>`;
 }
 
-/* ---- next steps: one per goal, worst gap first. Each says what to change, why, and when */
+/* ---- the opening line: what is moving, in words. Says less when there is less to say */
+const MOVING = {race_5k:'you’re getting faster', race_10k:'you’re getting faster', race_half:'you’re getting faster', long_run_min:'your long runs are building', long_run_mi:'your long runs are building', weight:'your weight is heading down'};
+const leads = () => GOAL_GROUPS.map(gid => ({gid, g: leadGoal(gid)})).filter(x => x.g).map(x => ({...x, p: goalPos(x.g)}));
+function headline(){
+  const PS = DATA.training.planStatus || {};
+  if(PS.startsInDays > 0) return 'Your plan starts soon';
+  if(PS.finished) return 'You finished the plan';
+  const m = leads().filter(x => x.p > .03).sort((a, b) => b.p - a.p).map(x => MOVING[x.g.metric] || `${GROUP[x.gid].label.toLowerCase()} is moving`).slice(0, 2);
+  if(!m.length) return 'You’re laying the groundwork';
+  const t = m.join(' and '); return t[0].toUpperCase() + t.slice(1);
+}
+function subline(PS){
+  if(!PS || PS.finished) return '';
+  if(PS.startsInDays > 0) return `Week 1 begins ${fmtDow(PS.start)} ${fmtDay(PS.start)}.`;
+  const L = leads(), wait = L.filter(x => x.p == null).map(x => GROUP[x.gid].label), slow = L.filter(x => x.p != null && x.g.status === 'behind').map(x => GROUP[x.gid].label);
+  const left = Math.max(0, Math.round((dt(PS.end) - dt(DATA.meta.today)) / 864e5));
+  return `Week ${PS.week} of ${PS.weeks}, with ${left} day${left === 1 ? '' : 's'} to go.${slow.length ? ` ${slow.join(' and ')} ${slow.length > 1 ? 'are' : 'is'} a little behind an even pace.` : ''}${wait.length ? ` ${wait.join(' and ')} will show up once ${L.find(x => x.p == null).g.metric === 'weight' ? 'you weigh in' : 'there’s data'}.` : ''}`;
+}
+/* ---- one focus: only the biggest gap. The others wait on Progress */
+function focusHtml(){
+  const f = nextSteps()[0]; if(!f) return '';
+  if(f.gap >= .85) return `<div class="focus"><h2>Your focus</h2><h3>Keep doing what you’re doing</h3><p>Nothing needs changing this week.</p></div>`;
+  return `<div class="focus"><h2>Your one focus</h2><h3>${esc(f.title)}</h3><p>${esc(f.why)}</p>${f.btn ? `<button class="more-l" ${f.btn.attr}>${esc(f.btn.label)}</button>` : ''}</div>`;
+}
+/* ---- signs it's working: real changes since the plan began, beyond the three lanes */
+function signsHtml(){
+  const PS = DATA.training.planStatus, C = DATA.progress.consistency || {}; if(!PS || PS.startsInDays > 0) return '';
+  const lead = new Set(leads().map(x => x.g.id)), W = {rhr:'Resting heart rate', strength_week:'Lifts a week', vo2max:'VO2 max', pace_hr150:'Pace at heart rate 150', hr_drift:'Heart-rate drift on long runs', late_cadence:'Late-run cadence', protein_avg:'Protein a day'};
+  const out = DATA.progress.goals.filter(g => !lead.has(g.id) && W[g.metric] && isNum(g.current) && isNum(g.baseline) && g.pct > .05).sort((a, b) => b.pct - a.pct).map(g => [withUnit(g.current, g).replace('/wk', ''), W[g.metric], `from ${withUnit(g.baseline, g).replace('/wk', '')}`]);
+  if(C.weekStreak >= 2) out.splice(1, 0, [`${C.weekStreak} weeks`, 'With 3 or more workouts', 'in a row']);
+  if(!out.length) return '';
+  return `<section class="inset"><h2>Signs it’s working</h2><dl class="signs">${out.slice(0, 3).map(([v, k, f]) => `<div><dt>${esc(k)}</dt><dd><b class="num">${esc(v)}</b> <span>${esc(f)}</span></dd></div>`).join('')}</dl></section>`;
+}
 const allCards = () => { const TR = DATA.training; return [...TR.thisWeek, ...TR.nextWeek].filter((c, i, a) => a.findIndex(x => x.date === c.date) === i).sort((a, b) => a.date < b.date ? -1 : 1); };
 function nextOf(cat){ for(const c of allCards()){ if(c.date < DATA.meta.today) continue; const i = c.planned.findIndex(p => p.cat === cat && dayStatus(c, p) !== 'done'); if(i >= 0) return {c, i, p: c.planned[i]}; } return null; }
 function dayWord(iso){ const d = Math.round((dt(iso) - dt(DATA.meta.today)) / 864e5); return d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : dt(iso).toLocaleDateString('en-US', {weekday:'long'}); }
@@ -1586,28 +1595,6 @@ function nextSteps(){
       why: `${prLow ? `You’re averaging ${fmtInt(pr.current)} g against ${pr.target}. ` : ''}Your 7-day weight is ${fmt1(w.current)} lb${isNum(tgt) ? `; this week’s target is ${tgt}` : ''}.`, btn: logged ? null : log}); }
   return out.sort((a, b) => a.gap - b.gap);
 }
-function stepHtml(s, i){
-  return `<div class="step${i === 0 && s.gap < .85 ? ' lead' : ''}"><h3>${esc(s.title)}</h3><p>${esc(s.why)}</p>
-    <div class="step-f">${s.btn ? `<button class="btn" ${s.btn.attr}>${esc(s.btn.label)}</button>` : ''}${s.gid ? `<span class="step-g">For ${esc(GROUP[s.gid].label)}</span>` : ''}</div></div>`;
-}
-
-/* ---- the week in one row of seven; full cards live on Training */
-function weekRow(){
-  const short = p => p.cat === 'strength' ? (p.title.match(/^Lift \w/) || ['Lift'])[0] : p.cat === 'run' ? (/long/i.test(p.title) ? 'Long run' : 'Run') : p.cat === 'other' ? 'Rest' : (CAT[p.cat] || {}).label || p.title;
-  return `<div class="wkrow">${stripCards().map(c => {
-    const items = c.planned.map((p, i) => { const st = dayStatus(c, p), a = st === 'done' ? runFor(c, p) : null, hot = a && isNum(a.avgHr) && a.avgHr > a.easyCap;
-      const sub = st === 'done' ? (hot ? `HR ${Math.round(a.avgHr)}` : 'Done') : st === 'missed' ? 'Missed' : st === 'skipped' ? 'Skipped' : isNum(p.min) ? `${p.min} min` : p.cat === 'other' ? (/check-in/i.test(p.title) ? 'Check-in' : '') : p.optional ? 'Optional' : '';
-      return `<button class="wd-i ${st}${hot ? ' hot' : ''}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''} aria-label="${fmtDow(c.date)}: ${esc(p.title)}, ${STATUS_TXT[st] || ''}${hot ? `, heart rate ${Math.round(a.avgHr)}, over the easy cap of ${a.easyCap}` : ''}"><span class="wd-m">${st === 'done' ? (hot ? ICON.up : ICON.check) : st === 'missed' ? ICON.x : ''}</span><b>${esc(short(p))}</b><span class="wd-s">${esc(sub)}</span></button>`; }).join('');
-    const extra = c.extra.map(a => `<button class="wd-i done" data-act="${a.id}" aria-label="${fmtDow(c.date)}: ${esc(a.name)}, recorded"><span class="wd-m">${ICON.check}</span><b>${esc((CAT[a.cat] || {}).label || a.name)}</b><span class="wd-s">Extra</span></button>`).join('');
-    return `<div class="wd${c.isToday ? ' today' : ''}" data-drop="${c.date}"><div class="wd-h">${fmtDow(c.date)}<b>${dt(c.date).getDate()}</b></div>${items + extra || '<div class="wd-i rest"><span class="wd-m"></span><b>Rest</b><span class="wd-s"></span></div>'}</div>`; }).join('')}</div>`;
-}
-function weekLine(PS){
-  if(!PS || PS.finished || PS.startsInDays > 0) return '';
-  const M = (DATA.checkin || {}).current && DATA.checkin.current.minimumWeek, left = M && M.items ? M.items.filter(i => !i.done) : [];
-  const min = !M || !M.status ? '' : M.status === 'hit' ? 'Minimum week hit. That counts as a win.' : M.status === 'missed' ? 'The minimum week was missed. Next week, hit at least that.' : `${left.map(i => `${DOW_NAME[i.dow]} ${i.cat === 'strength' ? 'lift' : i.cat}`).join(' and ')} still to do for the minimum week.`;
-  return `<p class="wk-line"><b>Week ${PS.week} of ${PS.weeks}.</b> ${esc(min)}${PS.weekNote ? ` ${esc(PS.weekNote)}` : ''}</p>`;
-}
-
 /* ---- supporting numbers: one readable line each, the full card opens underneath */
 function numberRows(T, R){
   const tile = k => (T.tiles || []).find(t => t.key === k), row = (k, v, say, warn) => `<span class="nr"><b>${k}</b><span class="nr-v num">${v}</span><span class="nr-s${warn ? ' warn' : ''}">${say}</span></span>`;
@@ -1775,11 +1762,10 @@ function goalPillars(expand=false){
     return `<div class="pillar" style="--g:${G.c};--gi:${G.c === 'var(--endurance)' ? 'var(--endurance-ink)' : G.c === 'var(--strengthc)' ? 'var(--strength-ink)' : G.c}">
       <div class="pillar-head">
         <h3>${esc(G.label)}</h3>
-        <div class="pillar-score num">${isNum(r) ? Math.round(r*100) + '<span>%</span>' : `<span class="pillar-wait">${groupWait(gs).head}</span>`}</div>
+        ${(() => { const g = leadGoal(gid); return g && isNum(g.current) ? `<div class="pillar-now num"><b>${withUnit(g.current, g)}</b> <span>of ${withUnit(g.target, g)}</span></div>`.replace('> <span>of', g.better === 'lower' ? '> <span>aiming for' : '> <span>of') : `<div class="pillar-now"><span>${groupWait(gs).head}</span></div>`; })()}
       </div>
       <p class="pillar-say">${esc(say)}</p>
-      ${read.next ? `<p class="pillar-next"><b>Next:</b> ${esc(read.next)}</p>` : ''}
-      ${fold('g-' + gid, `<span>${gs.length} goal${gs.length === 1 ? '' : 's'}${started ? `, ${ok} on track` : ''}</span>`, `${G.habits ? `<div class="tiny muted" style="padding-top:8px">${esc(G.habits)}</div>` : ''}${rows}`, 'fold-in')}
+      ${fold('g-' + gid, `<span>What feeds this goal</span>`, `${G.habits ? `<div class="tiny muted" style="padding-top:8px">${esc(G.habits)}</div>` : ''}${rows}`, 'fold-in')}
     </div>`; }).join('')}</div>`;
 }
 
@@ -1938,21 +1924,17 @@ function renderTodayWorkout(){
   const main = all.find(x => x.st !== 'done') || all[0], done = main && main.st === 'done', rec = card.activities.filter(a => card.planned.some(p => p.cat === a.cat));
   const extra = card.activities.filter(a => !card.planned.some(p => p.cat === a.cat)), others = all.filter(x => x !== main);
   const p = main && main.p, logged = dailyLog(card.date);
-  const why = !p ? '' : done ? '' : V.text ? `<p class="now-why">${V.word && V.level !== 'unknown' ? `<b>${esc(V.word)}.</b> ` : ''}${esc(V.text)}</p>` : '';
   const nx = allCards().find(c => c.date > card.date && c.planned.length);
-  const open = p && p.exercises ? `<button class="btn primary" data-session="${card.date}|${main.i}">${done ? 'See workout' : 'Open workout'}</button>` : '';
-  const mark = p && !done && p.cat !== 'run' && !p.optional ? `<button class="btn" data-manual="${card.date}|${p.cat}|${esc(p.title)}">${ICON.check} Mark done</button>` : '';
   const notes = (T.call.notes || []).filter(n => !RECOVERY_NOTE.test(n));
-  box.innerHTML = `<div class="now-k">${done ? ICON.check + 'Done today' : p && p.optional ? 'Today, optional' : 'Today'}</div>
-    <h2 class="now-h">${p ? esc(p.title).split(' · ').map(x => `<span class="${x.length < 16 ? 'nw' : ''}">${x}</span>`).join('&nbsp;· ') : 'Rest day'}</h2>
-    <p class="now-d">${p ? esc(p.exercises ? (p.detail || '').split(/(?<=\.)\s+/).slice(0, 2).join(' ') : p.detail || '') : 'Nothing planned. Easy walking helps recovery.'}${p && !done && capHint(p) ? ` <b class="nw">${capHint(p)}.</b>` : ''}</p>
-    ${why}
-    ${others.map(x => `<button class="now-o" data-session="${card.date}|${x.i}">${x.st === 'done' ? ICON.check : ICON.plus}${esc(x.p.title)}</button>`).join('')}
-    ${[...rec, ...extra].map(a => `<button class="now-o" data-act="${a.id}">${ICON.check}${esc((CAT[a.cat] || {}).label || a.name)} recorded: ${actLine(a)}${isNum(a.easyCap) && isNum(a.avgHr) ? `, HR ${Math.round(a.avgHr)}${a.avgHr > a.easyCap ? ` (over ${a.easyCap})` : ''}` : ''}</button>`).join('')}
-    ${notes.length ? `<p class="now-d">${notes.map(esc).join(' ')}</p>` : ''}
-    ${note ? `<div class="now-note">${esc(note)}</div>` : ''}${logSummary(card.date)}
-    <div class="now-a">${open}<button class="btn${open ? '' : ' primary'}" data-log="${card.date}">${logged ? 'Edit today’s log' : 'Log today'}</button>${mark}<button class="link" data-note="${card.date}">${note ? 'Edit note' : 'Add note'}</button></div>
-    ${nx ? `<button class="now-n" data-session="${nx.date}|0"><span>${dayWord(nx.date)}</span><b>${esc(nx.planned[0].title)}</b></button>` : ''}`;
+  const short = !p ? 'Nothing planned. Easy walking helps recovery.' : (p.detail || '').split(/(?<=\.)\s+/)[0];
+  box.innerHTML = `<h2>Today</h2>
+    <h3>${done ? ICON.check : ''}${esc(p ? p.title : 'Rest day').replace(/check-in/g, '<span style="white-space:nowrap">check-in</span>')}</h3>
+    <p>${done ? 'Done. Nice work.' : `${p && p.optional ? 'Optional. ' : ''}${esc(short)}${p && capHint(p) ? ` ${capHint(p)}.` : ''}${p && V.text && V.level !== 'unknown' ? ` ${V.level === 'ready' ? 'You’re recovered and ready.' : `${esc(V.word)}: ${esc(V.text[0].toLowerCase() + V.text.slice(1))}` }` : ''}`}</p>
+    ${others.map(x => `<button class="more-l" data-session="${card.date}|${x.i}">${x.st === 'done' ? 'Done: ' : 'Also: '}${esc(x.p.title)}</button>`).join('')}
+    ${[...rec, ...extra].map(a => `<button class="more-l" data-act="${a.id}">${esc((CAT[a.cat] || {}).label || a.name)}: ${actLine(a)}</button>`).join('')}
+    ${notes.length ? `<p>${notes.map(esc).join(' ')}</p>` : ''}${note ? `<p class="now-note">${esc(note)}</p>` : ''}${logSummary(card.date)}
+    <div class="now-a"><button class="btn primary" data-log="${card.date}">${logged ? 'Edit check-in' : 'Check in'}</button>${p && p.exercises ? `<button class="btn" data-session="${card.date}|${main.i}">${done ? 'See workout' : 'Open workout'}</button>` : ''}</div>
+    ${nx ? `<button class="more-l" data-session="${nx.date}|0">${dayWord(nx.date)}: ${esc(nx.planned[0].title)}</button>` : ''}`;
 }
 
 
@@ -1966,7 +1948,7 @@ function logSummary(iso){
 let logDate = null;
 function openLog(iso){
   logDate = iso; const l = dailyLog(iso) || {};
-  $('#log-title').textContent = iso === DATA.meta.today ? 'Log today' : `Log for ${fmtDow(iso)}, ${fmtDay(iso)}`;
+  $('#log-title').textContent = iso === DATA.meta.today ? 'Check in' : `Log for ${fmtDow(iso)}, ${fmtDay(iso)}`;
   $('#lg-weight').value = isNum(l.weightLb) ? l.weightLb : '';
   document.querySelectorAll('#log-dlg .lg-scale').forEach(box => { const k = box.dataset.lg, lo = +box.dataset.min;
     box.style.setProperty('--n', 11 - lo); box.innerHTML = Array.from({length: 11 - lo}, (_, i) => i + lo).map(n => `<button type="button" data-v="${n}" aria-pressed="${l[k] === n}">${n}</button>`).join(''); });

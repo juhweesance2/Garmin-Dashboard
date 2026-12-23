@@ -35,7 +35,8 @@
   "exerciseChecks": {
     "2026-12-22": {
       "strength": [
-        0
+        0,
+        1
       ]
     }
   }

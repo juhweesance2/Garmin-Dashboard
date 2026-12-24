@@ -761,26 +761,28 @@ def todays_call(ctx, rec, card):
     acwr = (rec.get("trainingStatus") or {}).get("acwr")
     if acwr and acwr > 1.5:
         caution.append("load")
-        notes.append(f"Training load is ramping fast (acute:chronic {acwr:.1f}).")
+        notes.append(f"Training load is climbing fast: this past week is {acwr:.1f}x your 4-week average.")
     planned = [p for p in card["planned"] if p["status"] != "done"]
     base = ctx.plan.get("rhrBaseline")
     if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
         caution.append("rhr-plan")
-        notes.insert(0, f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: the plan says run easy instead of the hard session.")
+        notes.insert(0, f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: your plan says to go easy instead of doing the hard workout.")
     done = [p for p in card["planned"] if p["status"] == "done"]
     plan_txt = planned[0]["title"] if planned else None
     hard = any(p.get("intensity") == "hard" for p in planned)
     if done and not planned:
         headline, tone = "Today's workout is done. Recover well.", "good"
+    elif planned and all(p["cat"] == "other" and p["title"].startswith("Rest") for p in planned):
+        headline, tone = "Rest day on the plan. A walk counts.", "neutral"
     elif len(caution) >= 2:
         headline, tone = (f"Swap “{plan_txt}” for something easy, or rest" if plan_txt else "Keep it easy or rest today"), "caution"
     elif caution:
         headline, tone = (f"Go ahead with “{plan_txt}”, but hold back on effort" if plan_txt else "Easy movement only today"), "caution"
     elif plan_txt:
-        headline = f"Green light for “{plan_txt}”" if good else f"Steady: “{plan_txt}” as planned"
+        headline = f"Green light for “{plan_txt}”" if good else f"Do “{plan_txt}” as planned"
         tone = "good" if good else "neutral"
         if hard and good:
-            notes.insert(0, "Recovery signals support a hard session today.")
+            notes.insert(0, "Your recovery looks good enough for a hard workout today.")
     else:
         headline, tone = "Rest day on the plan. A walk counts.", "neutral"
     if not notes:
@@ -861,9 +863,9 @@ def next_target(work, rng):
     top = [w for w in work if (w["lb"] or 0) == lb]
     reps = min(w["reps"] or 0 for w in top)
     if rng and reps >= rng[1]:
-        return {"lb": lb + (10 if lb >= 135 else 5), "reps": rng[0], "why": f"all sets hit {rng[1]}: add weight"}
+        return {"lb": lb + (10 if lb >= 135 else 5), "reps": rng[0], "why": f"Every set hit {rng[1]}, so add weight"}
     goal = min(reps + 1, rng[1]) if rng else reps + 1
-    return {"lb": lb, "reps": goal, "why": f"same weight, aim for {goal} reps" + (f" (range {rng[0]}–{rng[1]})" if rng else "")}
+    return {"lb": lb, "reps": goal, "why": f"Same weight, {goal} reps in every set" + (f" (range {rng[0]}–{rng[1]})" if rng else "")}
 
 
 def build_progress(ctx, goals_cfg):
@@ -1153,10 +1155,10 @@ def checkin_week(ctx, ws):
             if vals:
                 if it["id"] == "knee":   # plan: any pain above 3/10 is a flag
                     val = max(vals); score = "red" if val > 3 else "yellow" if val == 3 else "green"
-                    detail = f"From Log today: worst pain {val:g}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
+                    detail = f"From your daily logs: worst pain {val:g}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
                 else:
                     val = sum(vals) / len(vals); score = "green" if val >= 7 else "yellow" if val >= 5 else "red"
-                    detail = f"From Log today: average {val:.1f}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
+                    detail = f"From your daily logs: average {val:.1f}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
         m = manual.get(it["id"])
         if m in ("green", "yellow", "red"):
             score = m  # your own call always wins

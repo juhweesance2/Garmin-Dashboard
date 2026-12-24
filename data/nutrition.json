@@ -64,7 +64,7 @@
 "sugar": 11.3
 }
 },
-"lastError": null,
+"lastError": "RuntimeError: login refused: Too Many Attempts. Please try again later.",
 "lastSync": "2026-12-23",
 "source": "cronometer",
 "weight": {}

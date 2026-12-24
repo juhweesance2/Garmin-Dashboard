@@ -883,33 +883,59 @@ h1{ font-size:clamp(26px,3vw,34px); letter-spacing:-.02em; } h2{ font-size:21px;
 .jg-s{ display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:650; margin-top:10px; min-height:21px; } .jg-s svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; } .jg-s.good{ color:var(--good); } .jg-s.warn{ color:var(--warn); } .jg:not(:has(.jg-s)){ padding-bottom:31px; } .jg:hover .jg-h{ text-decoration:underline; text-underline-offset:4px; }
 @media (max-width:980px){ .status{ grid-template-columns:minmax(0,1fr); } } @media (max-width:760px){ .journey{ grid-template-columns:minmax(0,1fr); gap:32px; } .jg:not(:has(.jg-s)){ padding-bottom:0; } }
 @media (max-width:620px){ .status, .journey{ padding:20px; } .st-w{ font-size:31px; } .sigs{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px 20px; } .sg b{ font-size:26px; } }
+/* ---- soft rings: the page itself. Everything above still styles the dialogs. */
+:root[data-palette="soft"]{ --sr-walk:#CFC6BB; --sr-on-walk:#2B2622; } :root[data-palette="soft"][data-theme="dark"]{ --sr-walk:#5A524A; --sr-on-walk:#F5F0EA; }
+.sr-top{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding-top:28px; padding-bottom:0; } .sr-top .sr-date{ font-size:16px; font-weight:650; } #mock-banner{ grid-column:1/-1; }
+.sr-top .head-actions{ justify-self:end; gap:2px; align-items:center; } .sr-top .head-actions :is(.chip,.icon-btn){ background:none; border:none; box-shadow:none; color:var(--muted); font-weight:500; font-size:15px; } .sr-top .chip:not(.stale) .dot{ display:none; } .sr-top .icon-btn svg{ width:18px; height:18px; }
+.sr-tabs{ display:grid; grid-template-columns:repeat(3,1fr); background:var(--panel); border-radius:99px; padding:5px; } .sr-tabs .tab{ justify-content:center; padding:10px 26px; min-height:46px; font-size:15px; font-weight:600; color:var(--muted); border-radius:99px; } :root[data-palette="soft"] .sr-tabs .tab[aria-selected="true"]{ background:var(--bar-empty); color:var(--text); }
+.sr-sub{ font-size:16px; color:var(--muted); margin:28px 0 0; } .sr-sub.phone{ display:none; } .sr-h1{ font-size:38px; font-weight:750; letter-spacing:-.025em; line-height:1.15; margin:2px 0 24px; } .sr-sub.phone + .sr-h1{ margin-top:28px; }
+.sr-c{ display:block; width:100%; min-width:0; text-align:left; background:var(--panel); border-radius:28px; padding:24px 26px; } .sr-k{ font-size:15px; font-weight:400; line-height:1.4; color:var(--muted); margin:0; } .sr-t{ display:block; font-size:21px; font-weight:700; letter-spacing:-.01em; line-height:1.3; margin:2px 0; color:var(--text); text-align:left; } .link-t{ min-height:0; } .link-t:hover{ text-decoration:underline; text-underline-offset:4px; } .sr-big{ font-size:32px; font-weight:750; letter-spacing:-.02em; line-height:1.25; margin:0; }
+.sr-btn{ background:var(--text); color:var(--bg); border-radius:99px; padding:12px 24px; min-height:46px; font-size:15px; font-weight:650; margin-top:16px; } .sr-btn:hover{ opacity:.88; }
+.sr-today{ display:grid; grid-template-columns:repeat(20,minmax(0,1fr)); gap:16px; } .sr-hero{ grid-column:span 11; grid-row:span 2; display:flex; align-items:center; justify-content:center; gap:56px; padding:32px; } .sr-hero .sr-rings{ width:min(290px,50%); } .sr-hero ~ .sr-c{ grid-column:span 9; } .sr-today .sr-a, .sr-today .sr-b{ grid-column:span 5; } .sr-today .sr-w{ grid-column:span 10; }
+.sr-focus{ align-self:stretch; } .sr-key{ display:grid; gap:26px; } .sr-key > span{ display:flex; gap:12px; } .sr-key i{ width:14px; height:14px; border-radius:50%; margin-top:9px; flex:none; } .sr-key b{ display:block; font-size:24px; font-weight:700; letter-spacing:-.015em; line-height:1.3; } .sr-key small{ display:block; font-size:16px; color:var(--muted); }
+.sr-rings{ display:block; flex:none; height:auto; } .sr-spark{ margin:6px 0; } .sr-spark svg{ max-width:100%; } .sr-more summary b{ color:var(--text); } .sr-dots{ display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; } .sr-dots i{ width:30px; height:30px; border-radius:50%; background:var(--strengthc); } .sr-dots .o{ background:var(--bar-empty); }
+.sr-week{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; gap:6px; } .sr-w .sr-week{ margin-top:12px; } .sr-week small, .sr-grid small{ font-size:14px; color:var(--muted); } .sr-week :is(button,span){ display:grid; place-items:center; width:100%; max-width:48px; aspect-ratio:1; min-height:0; padding:0; margin:6px auto 0; border-radius:50%; border:3px solid var(--c); font-size:15px; font-weight:650; color:var(--text); } .sr-week .full{ background:var(--c); color:var(--on); } .sr-week .now, .sr-grid .now{ box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--text); }
+.sr-leg{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--muted); margin-top:18px; } .sr-leg span{ display:flex; align-items:center; gap:7px; } .sr-leg i{ width:12px; height:12px; border-radius:50%; }
+.sr-cols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; } .sr-cols > div:not(.sr-c){ display:grid; gap:16px; min-width:0; }
+.sr-row{ display:flex; gap:12px; width:100%; text-align:left; padding:14px 0; border-bottom:1px solid var(--bar-empty); border-radius:0; } .sr-row:last-child{ border:0; padding-bottom:0; } .sr-row > i{ width:13px; height:13px; border-radius:50%; margin-top:7px; flex:none; } .sr-row > span{ min-width:0; } .sr-row b{ display:block; font-size:18px; font-weight:650; line-height:1.4; } .sr-row small{ display:block; font-size:15px; color:var(--muted); line-height:1.4; } .sr-row em{ font-style:normal; margin-left:auto; font-size:16px; font-weight:600; line-height:25px; white-space:nowrap; } button.sr-row:hover b{ text-decoration:underline; text-underline-offset:4px; }
+.sr-plan{ display:grid; grid-template-columns:repeat(12,1fr); gap:6px; margin:14px 0 12px; } .sr-plan i{ height:13px; border-radius:7px; background:linear-gradient(90deg,var(--strengthc) var(--f),var(--bar-empty) var(--f)); }
+.sr-line, .sr-more summary{ display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:18px; } .sr-line span, .sr-more .op{ font-size:15px; color:var(--muted); } .sr-more summary{ cursor:pointer; list-style:none; min-height:28px; } .sr-more summary::-webkit-details-marker, .sr-more summary::before, .sr-more summary::after{ display:none; } .op::after{ content:"Open"; } [open] > summary .op::after{ content:"Close"; } .sr-more b, .sr-line b{ font-weight:650; }
+.sr-goals{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:16px; } .sr-goals .sr-c{ display:flex; align-items:center; gap:22px; } .sr-goals .sr-rings{ width:92px; } .sr-goals .sr-t{ font-size:20px; }
+.sr-grid{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px; text-align:center; margin-top:18px; } .sr-grid :is(button,span){ display:grid; place-items:center; width:100%; max-width:58px; margin:auto; aspect-ratio:1; min-height:0; padding:0; border-radius:50%; font-size:15px; font-weight:600; color:var(--muted); } .sr-ends{ display:flex; justify-content:space-between; font-size:15px; color:var(--muted); margin-top:4px; } .sr-c > .cslot{ margin-top:10px; }
+.sr-facts{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:24px 20px; margin:22px 0 4px; } .sr-facts dt{ font-size:15px; color:var(--muted); } .sr-facts dd{ margin:0; } .sr-facts dd b{ display:block; font-size:24px; font-weight:700; letter-spacing:-.015em; } .sr-facts small{ font-size:14px; color:var(--muted); }
+.view :is(button,summary):focus-visible, .sr-top button:focus-visible{ outline:3px solid var(--strengthc); outline-offset:3px; }
+#footer{ font-size:13px; }
+#mock-banner:empty{ display:none; } .sr-rings{ overflow:visible; } .sr-date{ white-space:nowrap; } .sr-goals .sr-k, .sr-t{ text-wrap:balance; }
+@media (max-width:980px){ .sr-top .sync-word{ display:none; } .sr-today .sr-hero, .sr-today .sr-hero ~ .sr-c:not(.sr-a,.sr-b,.sr-w){ grid-row:auto; } .sr-today .sr-hero{ grid-column:1/-1; } .sr-hero ~ .sr-c{ grid-column:span 10; } .sr-today .sr-a, .sr-today .sr-b{ grid-column:span 10; } .sr-today .sr-w{ grid-column:1/-1; } .sr-hero .sr-rings{ width:240px; } }
+@media (max-width:980px) and (min-width:721px){ .sr-goals .sr-c{ flex-direction:column; align-items:flex-start; } .sr-hero{ gap:24px; } }
+@media (max-width:720px){
+  .sr-top{ display:block; position:relative; padding-top:0; } .sr-top .sr-date{ display:none; } .sr-top .head-actions{ position:absolute; z-index:2; right:6px; top:-11px; margin:0; gap:0; } .sr-top .icon-btn{ width:40px; min-width:40px; } .sr-top .chip{ font-size:14px; padding:0 4px; }
+  #mock-banner{ padding-top:44px; }
+  .sr-tabs{ position:fixed; z-index:20; left:16px; right:16px; bottom:calc(12px + env(safe-area-inset-bottom)); box-shadow:0 0 0 6px var(--bg); border-radius:99px; } .sr-tabs .tab{ flex-direction:row; font-size:15px; padding:10px; }
+  .sr-sub, .sr-sub.phone{ display:block; font-size:15px; margin:26px 0 0; } .sr-h1, .sr-sub.phone + .sr-h1{ font-size:28px; margin:4px 0 18px; }
+  .sr-c{ padding:18px; border-radius:26px; } .sr-k{ font-size:15px; } .sr-t, .sr-goals .sr-t{ font-size:19px; }
+  .sr-today{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .sr-today .sr-hero, .sr-today .sr-hero ~ .sr-c{ grid-column:1/-1; grid-row:auto; } .sr-today .sr-a, .sr-today .sr-b{ grid-column:span 1 !important; } .sr-focus{ order:3; } .sr-today .sr-w{ display:none; } .sr-hero{ gap:18px; padding:18px; } .sr-hero .sr-rings{ width:min(150px,44%); } .sr-key{ gap:12px; } .sr-key > span{ gap:9px; } .sr-key i{ width:12px; height:12px; margin-top:6px; } .sr-key b{ font-size:17px; } .sr-key small{ font-size:14px; line-height:1.35; } .sr-dots{ gap:8px; } .sr-dots i{ width:22px; height:22px; }
+  .sr-cols, .sr-goals{ grid-template-columns:minmax(0,1fr); gap:12px; } .sr-cols > div:not(.sr-c){ display:contents !important; } .sr-cols .sr-more{ order:2; } .sr-cols .sr-line{ order:2; } .sr-goals{ margin-bottom:12px; } .sr-goals .sr-rings{ width:82px; } .sr-grid{ gap:7px; }
+}
 </style>
 </head>
 <body>
 <script id="data" type="application/json">__DATA_JSON__</script>
 
-<header class="wrap">
-  <div class="head-row">
-    <div>
-      <h1 id="greeting">Hello</h1>
-      <div class="date-line" id="date-line"></div>
-    </div>
-    <div class="head-actions">
+<header class="wrap sr-top">
+  <div class="sr-date" id="date-line"></div>
+  <nav class="sr-tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" data-view="today" aria-selected="true">Today</button>
+    <button class="tab" role="tab" data-view="training" aria-selected="false">Training</button>
+    <button class="tab" role="tab" data-view="progress" aria-selected="false">Progress</button>
+  </nav>
+  <div class="head-actions">
       <button class="chip" id="sync-chip" title="Sync status"><span class="dot"></span><span id="sync-text">Synced</span></button>
       <button class="icon-btn" id="edit-setup" aria-label="Set up saving notes" title="Set up saving notes"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
       <button class="icon-btn" id="theme-toggle" aria-label="Switch light/dark theme" title="Switch light/dark theme"><svg class="ic-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     </div>
-  </div>
   <div id="mock-banner"></div>
 </header>
-
-<nav class="tabs" aria-label="Views">
-  <div class="wrap" role="tablist">
-    <button class="tab" role="tab" data-view="today" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Today</button>
-    <button class="tab" role="tab" data-view="training" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11"/><path d="M3 9v6M21 9v6M6.5 5v14M17.5 5v14"/></svg>Training</button>
-    <button class="tab" role="tab" data-view="progress" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Progress</button>
-  </div>
-</nav>
 
 <main class="wrap">
   <div class="view active" id="view-today" role="tabpanel"></div>
@@ -1431,27 +1457,92 @@ function actLine(a){
 // notes that only restate a readiness metric (the readiness card already shows those)
 const RECOVERY_NOTE = /^(HRV \d|Short night|Resting HR is |Not enough recovery data)/;
 const activityLine = ts => { const v = l => (ts.find(t => t.label === l) || {}), s = v('Steps'), m = v('Intensity minutes'); return [isNum(s.value) ? `${fmtInt(s.value)} steps today` : '', isNum(m.value) ? `${fmtInt(m.value)} of ${fmtInt(m.goal)} intensity minutes this week` : ''].filter(Boolean).join(', ') || 'Fills in as your watch syncs'; };
+/* ---- soft rings: small shared pieces */
+const PSX = () => DATA.training.planStatus || null;
+const allCards = () => { const TR = DATA.training; return [...TR.thisWeek, ...TR.nextWeek].filter((c, i, a) => a.findIndex(x => x.date === c.date) === i).sort((a, b) => a.date < b.date ? -1 : 1); };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const longDay = iso => dt(iso).toLocaleDateString('en-US', {month:'long', day:'numeric'});
+const cap1 = t => t ? t[0].toUpperCase() + t.slice(1) : '';
+const catC = c => c === 'run' ? 'var(--speed)' : c === 'strength' ? 'var(--strengthc)' : 'var(--sr-walk)';
+const catOn = c => c === 'run' ? 'var(--on-run)' : c === 'strength' ? 'var(--on-str)' : 'var(--sr-on-walk)';
+const headLine = (sub, title, cls='') => `<p class="sr-sub ${cls}">${esc(sub)}</p><h1 class="sr-h1">${esc(title)}</h1>`;
+const leads = () => ['stronger', 'faster', 'lighter'].filter(g => GOAL_GROUPS.includes(g)).map(gid => ({gid, G: GROUP[gid], g: leadGoal(gid)})).filter(x => x.g);
+const srRow = ({c, name, sub, end, attr}) => `<${attr ? `button ${attr}` : 'div'} class="sr-row"><i style="background:${c}"></i><span><b>${esc(name)}</b><small>${esc(sub)}</small></span>${end ? `<em>${esc(end)}</em>` : ''}</${attr ? 'button' : 'div'}>`;
+const planMin = p => isNum(p.min) ? p.min : +((/(\d+)\s*min/.exec(p.detail || '') || [])[1] || 0);
+const planName = p => p.title.split(' · ')[0].split(':')[0];
+/* concentric rings; each is how far a goal has come from its starting point */
+function srRings(items, {size=200, w=20, gap=5} = {}){
+  const say = items.map(x => `${x.label} ${x.p == null ? 'no reading yet' : Math.round(x.p * 100) + ' percent of the way'}`).join(', ');
+  return `<svg class="sr-rings" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(say)}">${items.map((x, i) => {
+    const r = size / 2 - w / 2 - i * (w + gap), L = 2 * Math.PI * r, v = x.p == null || x.p <= 0 ? 0 : Math.min(1, Math.max(.02, x.p));
+    return `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bar-empty)" stroke-width="${w}"/>${v ? `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${x.c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(v * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>` : ''}`; }).join('')}</svg>`;
+}
+/* daily readings wobble: average neighbours so a long line stays calm, keeping the first and last as they are */
+function calmLine(v, n=14){ if(v.length <= n + 4) return v; const k = v.length / n; return [v[0], ...Array.from({length: n}, (_, i) => { const p = v.slice(Math.floor(i * k), Math.floor((i + 1) * k)); return p.reduce((a, b) => a + b, 0) / p.length; }), v[v.length - 1]]; }
+/* one smooth line with a dot on the latest point; never overshoots the data */
+function srLine(vals, {h=60, c='var(--strengthc)', w=3.5, flip=false, span=0, W=0} = {}){
+  const draw = W => { const mid = (Math.min(...vals) + Math.max(...vals)) / 2, lo = Math.min(mid - span / 2, ...vals), hi = Math.max(mid + span / 2, ...vals), pad = 8, X = i => pad + i * (W - 2 * pad) / (vals.length - 1), Y = v => { const t = hi === lo ? .5 : (v - lo) / (hi - lo); return pad + (flip ? t : 1 - t) * (h - 2 * pad); };
+    const P = vals.map((v, i) => [X(i), Y(v)]), d = P.slice(1).map((p, i) => Math.abs(p[0] - P[i][0]) < 1e-6 ? 0 : (p[1] - P[i][1]) / (p[0] - P[i][0]));
+    const m = P.map((_, i) => i === 0 ? d[0] : i === P.length - 1 ? d[i - 1] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+    let path = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`; for(let i = 1; i < P.length; i++){ const k = (P[i][0] - P[i-1][0]) / 3; path += `C${(P[i-1][0] + k).toFixed(1)} ${(P[i-1][1] + m[i-1] * k).toFixed(1)} ${(P[i][0] - k).toFixed(1)} ${(P[i][1] - m[i] * k).toFixed(1)} ${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)}`; }
+    const e = P[P.length - 1]; return `<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" aria-hidden="true" style="display:block"><path d="${path}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="${w + 2.5}" fill="${c}"/></svg>`; };
+  return W ? `<div class="sr-spark">${draw(W)}</div>` : slot(draw);
+}
+/* this week as seven circles: filled is done, outlined is planned */
+function weekTally(){ const ps = DATA.training.thisWeek.flatMap(c => c.planned.filter(p => !p.optional).map(p => dayStatus(c, p) === 'done')), A = (DATA.training.weeks.find(w => w.weekStart === DATA.training.thisWeek[0].date) || {}).adherence || {}; return {done: Math.max(ps.filter(Boolean).length, A.hit || 0), all: ps.length}; }
+const tallyText = () => { const t = weekTally(); return t.all ? `${t.done} of ${plural(t.all, 'workout')} done` : 'No workouts planned this week'; };
+function weekDots(){
+  return `<div class="sr-week">${DATA.training.thisWeek.map(c => {
+    const i = Math.max(0, c.planned.findIndex(p => !p.optional)), p = c.planned[i], done = p && dayStatus(c, p) === 'done', act = c.activities[0], cat = done || (p && !p.optional && !c.isPast) ? p.cat : act ? act.cat : null, full = done || !!act;
+    const word = full ? `${CAT[cat]?.label || 'Workout'} done` : p ? `${planName(p)}${p.optional ? ', optional' : c.isPast ? ', missed' : ', planned'}` : 'Rest';
+    return `<div><small>${fmtDow(c.date)[0]}</small><${p ? `button data-session="${c.date}|${i}"` : 'span'} class="${full ? 'full' : ''}${c.isToday ? ' now' : ''}" style="--c:${cat ? catC(cat) : 'var(--bar-empty)'};--on:${catOn(cat)}" aria-label="${fmtDow(c.date)} ${fmtDay(c.date)}: ${esc(word)}">${dt(c.date).getDate()}</${p ? 'button' : 'span'}></div>`; }).join('')}</div>`;
+}
+const srLegend = items => `<div class="sr-leg">${items.map(([c, t]) => `<span>${c ? `<i style="background:${c}"></i>` : ''}${t}</span>`).join('')}</div>`;
+/* the one thing most worth doing this week, from the goal furthest behind */
+function weekFocus(){
+  const by = m => DATA.progress.goals.find(g => g.metric === m), PS = PSX(), low = g => g && isNum(g.current) && g.current < g.target;
+  if(PS && PS.startsInDays > 0) return ['Rest up before the plan', `Week 1 starts ${longDay(PS.start)}.`];
+  const easy = by('z2_share'), lift = by('strength_week'), pro = by('protein_avg'), w = by('weight');
+  const zone = ((PS && PS.zones || []).find(z => /easy/i.test(z.name)) || {hr:[0, 152]}).hr[1], c = [];
+  if(low(easy)) c.push([easy.current / easy.target, 'Slow your easy runs down', `Aim for heart rate ${zone} or lower.`]);
+  if(low(lift)) c.push([lift.current / lift.target, 'Get both lifts in', `You’re averaging ${fmt1(lift.current)} a week.`]);
+  if(low(pro)) c.push([pro.current / pro.target, `Eat ${fmtInt(pro.target - pro.current)} g more protein a day`, `You’re averaging ${fmtInt(pro.current)} g.`]);
+  if(!c.length && w && !isNum(w.current)) c.push([1, 'Weigh in one morning', 'It starts your Lighter ring.']);
+  return c.length ? c.sort((a, b) => a[0] - b[0])[0].slice(1) : ['Keep doing what you’re doing', 'Everything measured is on target.'];
+}
+function planWord(){
+  const has = leads().filter(x => isNum(x.g.current)), ok = has.filter(x => ['achieved', 'ahead', 'on-track'].includes(x.g.status)).length;
+  return !has.length ? 'getting started' : ok * 2 >= has.length ? 'going well' : 'room to catch up';
+}
+function planTitle(){ const PS = PSX(); return !PS ? 'How you’re doing' : PS.startsInDays > 0 ? `Your plan starts ${fmtDow(PS.start) === fmtDow(DATA.meta.today) || PS.startsInDays > 6 ? longDay(PS.start) : dt(PS.start).toLocaleDateString('en-US', {weekday:'long'})}` : PS.finished ? 'You finished the 12 weeks' : `Week ${PS.week}, ${planWord()}`; }
+/* ring legend: the number that matters, then what it is and where it's headed */
+function ringText({G, g}){
+  const has = isNum(g.current), what = {long_run_min:'long run', race_5k:'5K goal', weight:'goal'}[g.metric] || g.name;
+  if(!has) return [g.metric === 'weight' ? 'No weigh-in' : 'No reading yet', `${G.label}, goal ${withUnit(g.target, g)}`];
+  if(g.better === 'lower') return [g.metric === 'race_5k' ? `${withUnit(g.current, g)} 5K` : withUnit(g.current, g), `${G.label}, goal ${withUnit(g.target, g)}`];
+  return [`${fmtBy(g.current, g.fmt)} of ${withUnit(g.target, g)}`, `${G.label}, ${what}`];
+}
+function todayCard(){
+  const c = DATA.today.workout, V = DATA.today.verdict || {}, p = c.planned.find(x => !x.optional) || c.planned.find(x => !/^rest/i.test(x.title)), act = c.activities[0], done = p && dayStatus(c, p) === 'done', log = dailyLog(c.date);
+  const why = (V.why || [])[0] ? cap1(V.why[0].replace(/\s*\([^)]*\)/g, '')) : '';
+  const body = V.level === 'ease' ? (why ? `${why}, so keep it easy.` : 'Keep it easy.') : V.level === 'rest' ? (why ? `${why}, so recovery comes first.` : 'Recovery comes first today.') : V.level === 'ready' ? 'Your body looks ready.' : V.level === 'mostly' ? 'You’re mostly recovered.' : 'No recovery reading yet, so go by feel.';
+  const title = done || !p && act ? 'Done for today' : p ? planName(p) : 'Rest day';
+  const text = act ? `${planName({title: actName(act)})}, ${actSub(act)}.` : done ? `${planName(p)} is checked off.` : p ? `${planMin(p) ? `${planMin(p)} minutes${p.optional ? ', optional' : ''}. ` : p.optional ? 'Optional. ' : ''}${body}` : `Nothing planned. ${body}`;
+  return `<div class="sr-c"><p class="sr-k">Today</p>${p && !done ? `<button class="sr-t link-t" data-session="${c.date}|${c.planned.indexOf(p)}">${esc(title)}</button>` : `<h2 class="sr-t">${esc(title)}</h2>`}<p class="sr-k">${esc(text)}</p><button class="sr-btn" data-log="${c.date}">${log ? 'Edit check-in' : 'Check in'}</button>${log ? logSummary(c.date) : ''}</div>`;
+}
 function renderToday(){
-  const T = DATA.today, R = T.recovery, el = $('#view-today'); const PS = DATA.training.planStatus;
-  el.innerHTML = `
-  <section class="first"><div class="sec-head"><h2>How you’re doing</h2><span class="sec-note">${R.sleepNote ? esc(R.sleepNote) : 'This morning, from your watch.'}</span></div>
-    ${statusCard(R, T.verdict)}
-    <details class="more" id="rec-details"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
-  </section>
-  ${PS ? `<section><div class="sec-head"><h2>How you’re progressing</h2><span class="sec-note">${PS.startsInDays > 0 ? `Your plan starts ${fmtDow(PS.start)} ${fmtDay(PS.start)}.` : `Since you started on ${fmtDay(PS.start)}.`}</span></div>${journeyCard(PS)}</section>` : ''}
-  <section><div class="sec-head"><h2>Today and this week</h2></div>
-    <div class="card today-card tone-${esc(T.call.tone || 'neutral')}" id="call-card">
-      <div class="call-head">${esc(T.call.headline)}</div>
-      <div id="today-workout"></div>
-      ${(() => { const ns = T.call.notes.filter(n => !RECOVERY_NOTE.test(n)); return ns.length ? `<ul class="call-notes">${ns.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''; })()}
-    </div>
-    <div style="margin-top:16px">${PS ? planTimeline(PS) : weekStrip()}</div>
-  </section>
-  ${DATA.checkin && DATA.checkin.isSunday ? `<section class="tight">${checkinCard(DATA.checkin.current)}</section>` : ''}
-  <section>${fold('today-act', foldHead('Daily activity and food', activityLine(T.tiles)), `${activityCard(T.tiles)}<div style="margin-top:16px">${fuelCard()}</div>`, '', innerWidth > 760)}</section>
-  `;
-  renderTodayWorkout();
-  fillCharts(el); animateRings(el);
+  const el = $('#view-today'), P = DATA.progress, L = leads(), rh = P.series.rhr.slice(-12).map(x => x.v).filter(isNum), rg = P.goals.find(g => g.metric === 'rhr'), rNow = rg && isNum(rg.current) ? rg.current : rh[rh.length - 1], avg = DATA.today.recovery.rhrAvg28, dR = isNum(avg) && isNum(rNow) ? Math.round(rNow) - Math.round(avg) : null;
+  const wk = P.consistency.weekStreak || 0, F = weekFocus();
+  el.innerHTML = `${headLine(dt(DATA.meta.today).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}), planTitle(), 'phone')}
+  <div class="sr-today">
+    <button class="sr-c sr-hero" data-view="progress" aria-label="See progress">${srRings(L.map(x => ({label: x.G.label, p: goalPos(x.g), c: x.G.c})))}<span class="sr-key">${L.map(x => { const [a, b] = ringText(x); return `<span><i style="background:${isNum(x.g.current) ? x.G.c : 'var(--sr-walk)'}"></i><span><b>${esc(a)}</b><small>${esc(b)}</small></span></span>`; }).join('')}</span></button>
+    ${todayCard()}
+    <div class="sr-c sr-focus"><p class="sr-k">This week’s focus</p><h2 class="sr-t">${esc(F[0])}</h2><p class="sr-k">${esc(F[1])}</p></div>
+    <div class="sr-c sr-a"><p class="sr-k">Resting heart rate</p><p class="sr-big">${isNum(rNow) ? Math.round(rNow) : '—'}</p>${rh.length > 2 ? srLine(rh.map((v, i, a) => (a[Math.max(0, i - 1)] + v + a[Math.min(a.length - 1, i + 1)]) / 3), {W: 136, h: 52, span: 6}) : ''}<p class="sr-k">${dR == null ? 'no reading yet' : Math.abs(dR) <= 2 ? `steady near ${Math.round(avg)}` : dR < 0 ? `down from ${Math.round(avg)}` : `up from ${Math.round(avg)}`}</p></div>
+    <div class="sr-c sr-b"><p class="sr-k">Active weeks</p><p class="sr-big">${wk}</p><p class="sr-dots" aria-hidden="true">${'<i></i>'.repeat(Math.min(wk, 12)) || '<i class="o"></i>'}</p><p class="sr-k">${wk ? 'in a row' : 'your next workout starts a streak'}</p></div>
+    <div class="sr-c sr-w"><p class="sr-k">This week</p><h2 class="sr-t">${tallyText()}</h2>${weekDots()}</div>
+  </div>`;
+  fillCharts(el);
 }
 
 const leadGoal = gid => { const gs = DATA.progress.goals.filter(g => g.group === gid); return gs.find(g => g.lead) || gs.find(g => g.by) || gs[0]; };
@@ -1756,22 +1847,7 @@ function recoveryCards(R){
   return out.join('');
 }
 
-function renderTodayWorkout(){
-  const card = DATA.today.workout, box = $('#today-workout'); if(!box) return;
-  const planned = card.planned.map(p => { const st = dayStatus(card, p); return `<div class="wo"><span class="cat-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><div style="flex:1"><div class="wo-title">${esc(p.title)} <span class="pill ${st === 'done' ? 'good' : 'neutral'}">${st === 'done' ? ICON.check + 'Done' : ICON.clock + 'To do'}</span></div><div class="wo-detail">${esc(p.detail || '')}${st !== 'done' && capHint(p) ? ` <b class="nw">${capHint(p)}.</b>` : ''}</div>
-    <div class="wo-actions">${p.exercises ? `<button class="btn" data-session="${card.date}|${card.planned.indexOf(p)}">See exercises</button>` : ''}
-    ${st !== 'done' && p.cat !== 'run' && !p.optional ? `<button class="btn" data-manual="${card.date}|${p.cat}|${esc(p.title)}">${ICON.check} Mark done</button>` : ''}</div></div></div>`; }).join('');
-  const extra = card.activities.filter(a => !card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo"><span class="cat-dot" style="background:${CAT[a.cat].c}"></span><div><div class="wo-title">${esc(a.name)} <span class="pill good">${ICON.check}Recorded</span></div><div class="wo-detail">${actLine(a)}</div></div></div>`).join('');
-  const done = card.activities.filter(a => card.planned.some(p => p.cat === a.cat)).map(a => `<div class="wo-detail" style="margin-left:22px">Recorded: ${esc(a.name)} · ${actLine(a)}${easyCheck(a)}</div>`).join('');
-  const note = manualNote(card.date);
-  // what's next, so a rest day still points forward
-  const TR = DATA.training; const nxt = [...TR.thisWeek, ...TR.nextWeek].filter((c, i, a) => c.date > card.date && c.planned.length && a.findIndex(x => x.date === c.date) === i).sort((a, b) => a.date < b.date ? -1 : 1)[0];
-  box.innerHTML = `${planned || (extra ? '' : `<div class="wo"><span class="cat-dot" style="background:var(--faint)"></span><div><div class="wo-title">Rest day</div><div class="wo-detail">Nothing planned. Easy walking helps recovery.</div></div></div>`)}${done}${extra}
-    ${nxt ? `<div class="up-next"><span class="eyebrow">Up next · ${fmtDow(nxt.date)} ${fmtDay(nxt.date)}</span><button class="link" data-session="${nxt.date}|0">${esc(nxt.planned[0].title)}</button>${coachCue(nxt.planned[0])}</div>` : ''}
-    ${note ? `<div class="day-note" style="margin-top:10px">${esc(note)}</div>` : ''}
-    ${logSummary(card.date)}
-    <div class="wo-actions today-act" style="margin-top:12px"><button class="btn primary" data-log="${card.date}">${ICON.check} ${dailyLog(card.date) ? 'Edit today’s log' : 'Log today'}</button>${dailyLog(card.date) ? '' : '<span class="tiny muted">Not logged yet</span>'}<button class="link" data-note="${card.date}">${note ? 'Edit note' : 'Add note'}</button></div>`;
-}
+function renderTodayWorkout(){ renderToday(); }
 
 
 /* ------------------------------------------------------------ Log today -> manual_data.json "dailyLog" (+ manualLogs for extra workouts) */
@@ -1983,66 +2059,24 @@ function nutritionSection(){
 
 /* ------------------------------------------------------------ TRAINING */
 let logFilter = 'all', logLimit = 15;
+/* a watch activity by its planned name, so "Strength" reads as "Lift A" */
+function actName(a){ const c = DATA.training.thisWeek.find(c => c.date === a.date), p = c && c.planned.find(p => p.cat === a.cat); return p ? planName(p) : a.cat === 'run' ? 'Run' : a.cat === 'strength' ? 'Lift' : CAT[a.cat]?.label || a.name; }
+function actSub(a){ return [['run', 'walk', 'cycle'].includes(a.cat) && a.distanceM ? `${fmt1(mi(a.distanceM))} mi` : '', fmtDur(a.durationSec), a.cat === 'strength' && a.sets ? `${a.sets} sets` : '', a.cat === 'run' && isNum(a.avgHr) ? `heart rate ${Math.round(a.avgHr)}` : ''].filter(Boolean).join(', '); }
+function dayLabel(iso){ const n = Math.round((dt(iso) - dt(DATA.meta.today)) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : Math.abs(n) < 7 ? fmtDow(iso) : fmtDay(iso); }
 function renderTraining(){
-  const TR = DATA.training, el = $('#view-training');
-  const weekCards = TR.thisWeek.map(c => dayCardHtml(c)).join('');
-  const weeks = TR.weeks;
-  const curAdh = weeks[weeks.length-1].adherence;
-  const lastFull = weeks.slice(-5, -1).map(w => w.adherence).filter(a => a.planned);
-  const avgAdh = lastFull.length ? lastFull.reduce((s, a) => s + a.hit, 0) / lastFull.reduce((s, a) => s + a.planned, 0) : null;
-
-  const cats = ['run','strength','walk','cycle','climb','cardio','other'];
-  const usedCats = cats.filter(c => weeks.some(w => w.minutes[c] > 0));
-  const runMi = barChart(weeks.map(w => ({label: weekLabel(w.weekStart), v: w.runMi, color:'var(--s-run)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmt1(w.runMi)} mi in ${w.runs} run${w.runs === 1 ? '' : 's'}${w.partial ? ' (so far)' : ''}`})), {height:150, fmt: v => fmtInt(v) + ' mi'});
-  const thisWk = weeks[weeks.length-1], prev4 = weeks.slice(-5, -1);
-  const avgMin = prev4.reduce((s, w) => s + Object.values(w.minutes).reduce((a, b) => a + b, 0), 0) / 4;
-  const curMin = Object.values(thisWk.minutes).reduce((a, b) => a + b, 0);
-
-  const plan = TR.plan || {}; const PS = TR.planStatus;
-  const preStart = PS && PS.startsInDays > 0 && PS.startsInDays <= 7;
-  const cards = preStart ? TR.nextWeek.map(c => dayCardHtml(c)).join('') : weekCards;
-  el.innerHTML = `
-  <section class="first">
-    <div class="sec-head"><h2>${preStart ? 'Week 1 (starts Monday)' : 'This week'}</h2><span class="sec-note">${PS && !preStart ? planBrief(PS) : ''}${preStart ? 'Your first plan week.' : 'Your plan against what Garmin recorded.'} Drag a session to another day to move it, or tap it for details and Move to. Use Mark done for sessions you didn't record on the watch, or add a note to any day.</span></div>
-    ${plan.suggested ? `<div class="small muted" style="margin-bottom:10px"><span class="tag">Suggested routine</span> ${esc(plan.note || '')} Edit <code>plan.json</code> in the repo to change it.</div>` : ''}
-    <div class="week-row">${cards}</div>
-    ${PS && PS.missedRule ? `<div class="small muted" style="margin-top:10px">${esc(PS.missedRule)}</div>` : ''}
-  </section>
-  ${DATA.checkin ? `<section>
-    <div class="sec-head"><h2>Weekly check-in</h2><span class="sec-note">Every Sunday, score six things green, yellow or red. Four score themselves from Garmin and Cronometer; tap to set knee and energy (or override any).</span></div>
-    <div class="grid g2">${checkinCard(DATA.checkin.current, {title: DATA.checkin.isSunday ? 'Sunday check-in' : 'This week so far'})}
-      <div class="card"><h3>Plan rules</h3><ul class="call-notes" style="margin-top:8px">${(PS && PS.rules || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-      ${PS && PS.source ? `<div class="tiny muted" style="margin-top:10px">Full plan: <a href="${esc(PS.source)}" target="_blank" rel="noopener">12-Week Calendar</a></div>` : ''}</div>
-    </div>
-    ${DATA.checkin.history.length ? `<div style="margin-top:16px">${checkinHistory(DATA.checkin.history)}</div>` : ''}
-  </section>` : ''}
-  <section>
-    <div class="sec-head"><h2>Week by week</h2><span class="sec-note">${isNum(avgAdh) ? `Last 4 weeks: <b class="num">${Math.round(avgAdh*100)}%</b> of planned sessions done. ` : ''}Each dot is a workout. Tap a week to see its workouts below.</span></div>
-    <div class="card" style="padding:8px 14px">${weekList(weeks)}</div>
-  </section>
-  <section>
-    <div class="sec-head" id="hist-head"><h2>Workout history</h2><span class="sec-note">Tap a workout for its map, charts, splits or sets.</span></div>
-    <div class="card">
-      <div class="hist-tools">
-        <div class="seg" role="group" aria-label="Workout type">${LOG_TYPES.map(([k, l]) => `<button data-filter="${k}" aria-pressed="${logFilter === k}">${l}</button>`).join('')}</div>
-        <select class="hist-sel" id="log-period" aria-label="Period">${logPeriodOptions()}</select>
-        <input type="search" id="log-q" class="hist-q" placeholder="Search names, notes, exercises" aria-label="Search workouts" value="${esc(logQuery)}">
-        <span class="hist-exp"><button class="btn" data-export="csv">Export CSV</button><button class="btn" data-export="json">JSON</button></span>
-      </div>
-      <div id="log-list"></div>
-    </div>
-  </section>
-  <section>
-    <div class="sec-head"><h2>Running detail</h2><span class="sec-note">Is running getting faster at the same effort?</span></div>
-    <div class="grid g2">
-      <div class="card"><h3>Weekly running distance <span class="h-unit">miles</span></h3>${runMi}</div>
-      <div class="card"><h3>Pace of every run</h3><div class="small muted">Each dot is one run. Higher on the chart is faster. Races are the blue dots.</div>${paceChart(TR.running.pace)}</div>
-      <div class="card"><h3>Aerobic efficiency <span class="h-unit">meters per heartbeat</span></h3><div class="small muted">Distance covered per heartbeat on steady runs, 4-week rolling. Up means you're faster at the same heart rate.</div>${lineChart(TR.running.efficiency.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : p.v.toFixed(2) + ' m/beat'}`})), {height:150, color:'var(--s-run)', fmt: v => v.toFixed(2), xLabels: xl(TR.running.efficiency)})}</div>
-      <div class="card"><h3>Cadence</h3><div class="small muted">Average steps per minute on runs, 4-week rolling. Easy-run target 165–170 spm.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:165, refLabel:'165 target', xLabels: xl(TR.running.cadence)})}</div>
-    </div>
-    ${zonesHtml((TR.planStatus || {}).zones, TR.z2Weekly)}
-  </section>`;
-  renderLog();
+  const TR = DATA.training, PS = PSX(), el = $('#view-training'), today = DATA.meta.today;
+  const next = allCards().filter(c => c.date >= today).flatMap(c => c.planned.map((p, i) => ({c, p, i}))).filter(x => !x.p.optional && dayStatus(x.c, x.p) !== 'done').slice(0, 3);
+  const nextSub = p => [(/\d+\s*x\s*[\d–-]+/.exec(p.detail || p.title) || [''])[0], planMin(p) ? `${planMin(p)} min` : '', isNum(p.easyCap) ? `heart rate ${p.easyCap} or lower` : ''].filter(Boolean).join(', ');
+  const on = PS && !(PS.startsInDays > 0) && !PS.finished, left = PS ? Math.round((dt(PS.end) - dt(today)) / 864e5) : 0, W = (DATA.checkin || {}).current, sun = DATA.checkin && DATA.checkin.isSunday;
+  const block = {1:'building your base', 2:'adding speed', 3:'going long'}[PS && PS.block && PS.block.n] || '';
+  el.innerHTML = `${headLine(on && PS.weekNote ? PS.weekNote.split(':')[0].replace(/\.$/, '') : on ? `Week ${PS.week} of ${PS.weeks}` : 'This week', tallyText())}
+  <div class="sr-cols">
+    <div><div class="sr-c">${weekDots()}${srLegend([['var(--speed)', 'Run'], ['var(--strengthc)', 'Lift'], ['', 'Filled means done']])}</div>
+      <div class="sr-c"><h2 class="sr-k">Coming up</h2>${next.map(({c, p, i}) => srRow({c: catC(p.cat), name: planName(p), sub: nextSub(p), end: dayLabel(c.date), attr: `data-session="${c.date}|${i}"`})).join('') || '<p class="sr-t">Nothing planned</p>'}</div>
+      ${W ? sun ? `<details class="sr-c sr-more" open><summary><b>Weekly check-in</b></summary>${checkinItems(W, true)}</details>` : '<div class="sr-c sr-line"><b>Weekly check-in</b><span>Opens on Sunday</span></div>' : ''}</div>
+    <div>${PS ? `<div class="sr-c"><p class="sr-k">Your ${PS.weeks}-week plan</p><h2 class="sr-t">${on ? `Week ${PS.week}${block ? `, ${block}` : ''}` : planTitle()}</h2><div class="sr-plan" aria-hidden="true">${Array.from({length: PS.weeks}, (_, i) => { const d = (dt(today) - dt(PS.start)) / 864e5 + 1 - i * 7; return `<i style="--f:${Math.max(0, Math.min(1, d / 7)) * 100}%"></i>`; }).join('')}</div><p class="sr-k">${PS.finished ? `Ended ${longDay(PS.end)}` : on ? `${plural(left, 'day')} to go, ends ${longDay(PS.end)}` : `Starts ${longDay(PS.start)}`}</p></div>` : ''}
+      <div class="sr-c"><h2 class="sr-k">Recent workouts</h2>${TR.activities.slice(0, 3).map(a => srRow({c: catC(a.cat), name: actName(a), sub: actSub(a), end: dayLabel(a.date), attr: `data-act="${a.id}"`})).join('') || '<p class="sr-t">None yet</p>'}</div></div>
+  </div>`;
   fillCharts(el);
 }
 function zonesHtml(zones, z2){
@@ -2622,200 +2656,37 @@ const ST = { achieved:['good', ICON.star, 'Achieved'], ahead:['good', ICON.up, '
 const READ = { improving:['improving', ICON.up, 'Improving'], declining:['declining', ICON.down, 'Declining'], flat:['flat', ICON.flat, 'Steady'] };
 function unitStr(g){ return g.fmt === 'time' || g.fmt === 'pct' ? '' : g.unit === '/mi' ? '/mi' : g.unit; }
 
+/* the last four weeks, one circle per day */
+function fourWeeks(){
+  const H = DATA.progress.consistency.heatmap.slice(-28), today = DATA.meta.today, n = H.filter(d => d.cats.length).length;
+  return `<div class="sr-c sr-cal"><p class="sr-k">Last four weeks</p><h2 class="sr-t">${plural(n, 'active day')}</h2><div class="sr-grid">${H.slice(0, 7).map(d => `<small>${fmtDow(d.date)[0]}</small>`).join('')}${H.map(d => {
+    const cs = [...new Set(d.cats.map(c => c === 'run' || c === 'strength' ? c : 'walk'))], a = DATA.training.activities.find(x => x.date === d.date), two = cs.length > 1;
+    return `<${a ? `button data-act="${a.id}"` : 'span'} class="${cs.length ? 'full' : ''}${d.date === today ? ' now' : ''}" ${cs.length ? `style="background:${two ? `linear-gradient(135deg,${catC(cs[0])} 50%,${catC(cs[1])} 50%)` : catC(cs[0])};color:${catOn(cs[0])}"` : ''} aria-label="${fmtDay(d.date)}: ${cs.length ? cs.map(c => c === 'run' ? 'run' : c === 'strength' ? 'lift' : 'walk or other').join(' and ') : 'no workout'}">${dt(d.date).getDate()}</${a ? 'button' : 'span'}>`; }).join('')}</div>${srLegend([['var(--speed)', 'Run'], ['var(--strengthc)', 'Lift'], ['var(--sr-walk)', 'Walk or other']])}</div>`;
+}
+function goalLine({g}){
+  const nb = v => withUnit(v, g).replace(' ', '\u00a0'), now = withUnit(g.current, g), was = nb(g.baseline), goal = `Goal is ${nb(g.target)}.`;
+  if(!isNum(g.current)) return [g.metric === 'weight' ? 'No weigh-in yet' : 'No reading yet', goal];
+  const name = {long_run_min:`${now} long run`, race_5k:`${now} 5K forecast`}[g.metric] || now, d = g.current - g.baseline;
+  return [name, `${!isNum(g.baseline) || Math.abs(d) < .05 ? '' : `${d > 0 ? 'Up' : 'Down'} from ${was}. `}${goal}`];
+}
 function renderProgress(){
-  const P = DATA.progress, el = $('#view-progress');
-  const rings = P.rings;
-  const anySuggested = P.goals.some(g => g.suggested);
-
-  // speed
-  const preds = P.series.predictions;
-  const predChart = preds.length >= 2 ? lineChart(preds.map(p => ({v:p['5K'], tip:`${fmtDay(p.date)}\n5K ${fmtTime(p['5K'])} · 10K ${fmtTime(p['10K'])} · Half ${fmtTime(p.Half)}`})), {height:170, color:'var(--speed)', fmt:fmtTime, invert:true, dots:false, xLabels: xl(preds)}) : empty('Prediction history starts with the next sync', 'Garmin only gives today’s prediction, so the dashboard saves one per day from now on.');
-  const lastPred = preds[preds.length-1];
-  const prCards = P.prs.filter(p => p.isTime).map(p => `<div class="card" style="padding:16px"><div class="eyebrow">${esc(p.label)}${p.isNew ? ' <span class="badge-pr">NEW</span>' : ''}</div><div class="rec-big num" style="font-size:26px">${fmtTime(p.value)}</div>${p.date ? `<div class="tiny muted">${fmtDay(p.date)}, ${dt(p.date).getFullYear()}</div>` : ''}${lastPred && ({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label] && lastPred[({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label]] ? `<div class="tiny muted">Predicted now: ${fmtTime(lastPred[({'5K':'5K','10K':'10K','Half Marathon':'Half','Marathon':'Marathon'})[p.label]])}</div>` : ''}</div>`).join('');
-
-  // strength
-  const S = P.strength;
-  let strengthHtml;
-  if(!S.hasData){
-    strengthHtml = empty('No strength sessions on Garmin yet', 'When you lift, start a <b style="display:inline">Strength</b> activity on your watch, then add weights per set in Garmin Connect. Sessions per week, lifting volume and each lift’s progress will fill in here.');
-  } else {
-    const setsTxt = w => w && w.length ? (w.every(x => x.lb === w[0].lb) && w[0].lb ? `${w[0].lb} × ${w.map(x => x.reps).join(', ')}` : w.map(x => `${x.lb ? x.lb + '×' : ''}${x.reps}`).join(', ')) : '—';
-    const exRows = S.exercises.map(e => { const pts = e.points; const last = pts[pts.length-1], prev = pts.length > 1 ? pts[pts.length-2] : null;
-      const d = last.e1rm && prev && prev.e1rm ? last.e1rm - prev.e1rm : null;
-      return `<tr data-lg-group="${e.group}"><td><b>${esc(e.name)}</b><div class="tiny muted">${e.sessions} session${e.sessions === 1 ? '' : 's'} · ${LIFT_G[e.group] || 'Other'}</div></td>
-        <td class="num">${setsTxt(last.work)}<div class="tiny muted">${fmtDay(last.date)}${prev ? ` · before: ${setsTxt(prev.work)}` : ' · first session'}</div></td>
-        <td class="num"><b>${e.next ? `${e.next.lb} lb × ${e.next.reps}` : '—'}</b>${e.next ? `<div class="tiny muted">${esc(e.next.why)}</div>` : ''}</td>
-        <td class="r num hide-sm">${last.e1rm ? `${fmtInt(last.e1rm)} lb` : '—'}<div class="tiny">${d == null ? '<span class="faint">vs last: —</span>' : `<span style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d > 0 ? '+' : ''}${fmtInt(d)} lb vs last</span>`}</div></td></tr>`; }).join('');
-    const groups = ['push', 'pull', 'legs'].filter(g => S.exercises.some(e => e.group === g));
-    const liftCharts = `<div class="grid g2">
-      <div class="card"><h3>Strength sessions per week</h3>${barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.sessions, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${w.sessions} session${w.sessions === 1 ? '' : 's'}`})), {height:150, ref:2, refLabel:'2/wk'})}</div>
-      <div class="card"><h3>Lifting volume <span class="h-unit">lb</span></h3><div class="small muted">Weight × reps across all sets, per week.</div>${S.hasWeights ? barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.volumeLb, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmtInt(w.volumeLb)} lb lifted`})), {height:150, fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No weights logged yet', 'Add weights to your sets in Garmin Connect to see volume.')}</div>
-    </div>`;
-    strengthHtml = `<div class="card"><div class="sec-head" style="margin:0"><h3>What to lift next</h3>${groups.length > 1 ? `<div class="seg" role="group" aria-label="Movement">${[['all', 'All'], ...groups.map(g => [g, LIFT_G[g]])].map(([k, l], i) => `<button data-liftg="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>` : ''}</div>
-      <div class="small muted" style="margin:4px 0 8px">Your last working sets, and what to beat next time.</div>
-      <div class="table-wrap"><table class="lift-t"><thead><tr><th>Exercise</th><th>Last time</th><th>Next target</th><th class="r hide-sm">Est. 1RM</th></tr></thead><tbody>${exRows}</tbody></table></div>
-      ${fold('lift-how', '<span>How targets work</span>', `<div class="small muted" style="max-width:65ch">Add a rep each session, then add weight once every set hits the top of the range${S.exercises[0] && S.exercises[0].repRange ? ` (${S.exercises[0].repRange[0]}–${S.exercises[0].repRange[1]} reps this week)` : ''}. Warm-ups under 80% of your top weight are left out. Est. 1RM is the most you could probably lift once, estimated with the Epley formula from sets of 12 reps or fewer.</div>`, 'fold-in')}</div>
-      ${fold('lift-charts', '<h3>Sessions and volume by week</h3>', liftCharts, 'fold-s')}`;
-  }
-
-  // health trends small multiples
-  const ser = P.series;
-  const sm = (title, pts, color, fmt, unit, invert=false, note='') => `<div class="card"><h3>${title}</h3>${note ? `<div class="tiny muted">${note}</div>` : ''}${lineChart(pts, {height:130, color, fmt, invert, dots:false, xLabels: pts.length > 2 && pts[0].date ? [[0, fmtDay(pts[0].date)], [pts.length-1, fmtDay(pts[pts.length-1].date)]] : null})}</div>`;
-  const wk = (s, f, u) => s.map(p => ({date:p.date, v:p.v, tip:`7 days to ${fmtDay(p.date)}: ${p.v == null ? 'no data' : f(p.v) + u}`}));
-  const vo2 = ser.vo2.map(p => ({date:p.date, v:p.v, tip:`${fmtDay(p.date)}: VO2 max ${fmt1(p.v)}`}));
-  const weight = ser.weight.map(p => ({date:p.date, v:p.v, tip:`${fmtDay(p.date)}: ${fmt1(p.v)} lb`}));
-  const sc = P.sleepConsistency;
-  const bed = isNum(sc.avgBedtimeMin) ? (() => { const m = Math.round(sc.avgBedtimeMin) % 1440; const h = Math.floor(m/60), mm = m%60; return `${((h+11)%12)+1}:${String(mm).padStart(2,'0')} ${h < 12 ? 'AM' : 'PM'}`; })() : null;
-
-  // consistency
-  const C = P.consistency;
-  // calendar map: one row per week (oldest on top, newest at the bottom), Monday on the left, the date in each
-  // square and the month name beside the week it starts in. Hover or tap a square for details.
-  const PSt = DATA.training.planStatus;
-  const pm = PSt ? dt(PSt.start).getTime() - ((dt(PSt.start).getDay() + 6) % 7) * 864e5 : 0;
-  const lvl = m => m >= 60 ? 100 : m >= 30 ? 82 : 64;
-  const mix = (c, k) => `color-mix(in srgb, ${c} ${k}%, var(--panel))`;
-  const weeks = []; for(let i = 0; i < C.heatmap.length; i += 7) weeks.push(C.heatmap.slice(i, i + 7));
-  // other daily habits (steps, protein, sleep) for the optional extra layer on the calendar
-  const PHIT = DATA.nutrition && DATA.nutrition.hit, PTGT = DATA.nutrition && DATA.nutrition.proteinTarget, SLEEP_H = 7;
-  const habitsOf = h => { if(h.future) return null;
-    const g = h.stepGoal || 8000, r = (v, t) => Math.max(0, Math.min(1, v / t));
-    return {
-      s: isNum(h.steps) ? {hit: h.steps >= g, r: r(h.steps, g), txt: `${fmtInt(h.steps)} steps${h.steps >= g ? ' (goal hit)' : ` of ${fmtInt(g)}`}`} : null,
-      p: isNum(h.protein) && PHIT ? {hit: h.protein >= PHIT, r: r(h.protein, PTGT), txt: `${fmtInt(h.protein)} g protein${h.protein >= PHIT ? ' (target hit)' : ` of ${PTGT}`}`} : null,
-      z: isNum(h.sleepH) ? {hit: h.sleepH >= SLEEP_H, r: r(h.sleepH, SLEEP_H), txt: `${fmt1(h.sleepH)} h sleep${h.sleepH >= SLEEP_H ? '' : ' (under 7 h)'}`} : null }; };
-  const layerBg = x => !x ? 'var(--bar-empty)' : x.hit ? 'var(--good)' : `color-mix(in srgb, var(--good) ${Math.round(12 + x.r * 38)}%, var(--panel))`;
-  const ringC = x => !x ? 'transparent' : x.hit ? 'var(--text)' : 'var(--border)';
-  const heatRows = weeks.map(w => {
-    const ws = w[0].date, done = w.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
-    const wn = PSt && dt(ws) <= dt(PSt.end) && dt(w[6].date) >= dt(PSt.start) ? Math.round((dt(ws).getTime() - pm) / (7 * 864e5)) + 1 : null;
-    const wk = `Week of ${fmtDay(ws)}${wn ? ` (plan week ${wn})` : ''}: ${done.length ? `${done.length} workout day${done.length === 1 ? '' : 's'}, ${fmtHM(mins * 60)}` : 'no workouts'}`;
-    const first = w.find(h => dt(h.date).getDate() === 1) || (w === weeks[0] ? w[0] : null);
-    const mon = first ? dt(first.date).toLocaleDateString('en-US', {month:'short'}) : '';
-    return `<div class="hv-row"><span class="hv-mon">${mon}</span><div class="hv-days">${w.map(h => {
-      const day = `${fmtDow(h.date)} ${fmtDay(h.date)}`, isT = h.date === DATA.meta.today;
-      const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : 'rest';
-      const t = `${day}${isT ? ' (today)' : ''}: ${what}\n${wk}`;
-      let bg = '', cls = '';
-      if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
-        cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : '');
-        bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
-      const d1 = dt(h.date).getDate() === 1;
-      const x = CONS_EXTRA !== 'none' ? habitsOf(h) : null;
-      const tt = x && !h.future ? `${t}\n${['s', 'p', 'z'].map(k => x[k] && x[k].txt || {s:'no steps synced', p:'protein not logged', z:'no sleep synced'}[k]).join(' · ')}` : t;
-      let st = bg ? `background:${bg};` : '', hx = '';
-      if(CONS_EXTRA === 'layers') st = `--wb:${bg || 'var(--bar-empty)'};` + (x ? `--sb:${layerBg(x.s)};--pb:${layerBg(x.p)};--zb:${layerBg(x.z)};` : '');
-      if(CONS_EXTRA === 'rings' && x) st += `--r1:${ringC(x.s)};--r2:${ringC(x.p)};--r3:${ringC(x.z)};`;
-      if(CONS_EXTRA === 'dots' && x) hx = `<span class="hx">${['s', 'p', 'z'].map(k => `<b class="${!x[k] ? 'no' : x[k].hit ? 'on' : ''}"></b>`).join('')}</span>`;
-      if(CONS_EXTRA === 'arcs'){
-        // one ring split into three arcs (steps, protein, sleep), each filling toward its goal
-        const r = 20.6, C = 2 * Math.PI * r, seg = C * 108 / 360;
-        const arc = (k, i) => { const off = -(C * (i * 120 + 6) / 360), f = x && x[k] ? (x[k].hit ? 1 : x[k].r) : 0;
-          return `<circle class="tr" cx="22" cy="22" r="${r}" stroke-dasharray="${seg.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>${f > 0.02 ? `<circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(seg * f).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>` : ''}`; };
-        const core = `<span class="core" style="${bg ? `background:${bg}` : ''}">${dt(h.date).getDate()}</span>`;
-        return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}" tabindex="0" data-hv="${esc(tt)}" data-tip="${esc(tt)}">${h.future ? '' : `<svg viewBox="0 0 44 44" aria-hidden="true">${['s', 'p', 'z'].map(arc).join('')}</svg>`}${core}</i>`; }
-      if(CONS_EXTRA === 'activity'){
-        const R = [21, 17.4, 13.8], arc = (k, i) => { const r = R[i], c = 2 * Math.PI * r, f = x && x[k] ? (x[k].hit ? 1 : x[k].r) : 0;
-          return `<circle class="tr" cx="22" cy="22" r="${r}"/>${f > 0 ? `<circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/>` : ''}`; };
-        const core = `<span class="core" style="${bg ? `background:${bg}` : ''}">${dt(h.date).getDate()}</span>`;
-        return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}" tabindex="0" data-hv="${esc(tt)}" data-tip="${esc(tt)}">${h.future ? '' : `<svg viewBox="0 0 44 44" aria-hidden="true">${['s', 'p', 'z'].map(arc).join('')}</svg>`}${core}</i>`; }
-      const hits = x ? ['s', 'p', 'z'].filter(k => x[k] && x[k].hit).map(k => ' h' + k).join('') : '';
-      return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}${d1 ? ' d1' : ''}${hits}" tabindex="0" data-hv="${esc(tt)}" data-tip="${esc(tt)}"${st ? ` style="${st}"` : ''}><span class="dn">${dt(h.date).getDate()}</span>${hx}</i>`; }).join('')}</div></div>`; }).join('');
-  const cellOf = (h, extra='') => { const day = `${fmtDow(h.date)} ${fmtDay(h.date)}`, isT = h.date === DATA.meta.today;
-    const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : 'rest';
-    let bg = '', cls = '';
-    if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
-      cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : '');
-      bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
-    const t = `${day}${isT ? ' (today)' : ''}: ${what}${extra}`;
-    return `<i class="${h.future ? 'f' : ''}${isT ? ' now' : ''} ${cls}" tabindex="0" data-hv="${esc(t)}" data-tip="${esc(t)}"${bg ? ` style="background:${bg}"` : ''}>${dt(h.date).getDate()}</i>`; };
-  const DOW = `<div class="hv-days hv-dowrow">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div>`;
-  let heat;
-  if(CONS_STYLE === 'months'){
-    // B: one mini calendar per month, newest at the bottom
-    const months = []; C.heatmap.forEach(h => { const k = h.date.slice(0, 7); if(!months.length || months[months.length-1].k !== k) months.push({k, days: []}); months[months.length-1].days.push(h); });
-    heat = `<div class="hv-scroll hv-months">${months.map(m => { const d0 = dt(m.days[0].date), lead = (d0.getDay() + 6) % 7;
-      const done = m.days.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
-      return `<div class="hv-month"><div class="hv-mh"><b>${d0.toLocaleDateString('en-US', {month:'long', year:'numeric'})}</b><span>${done.length} workout day${done.length === 1 ? '' : 's'} · ${fmtHM(mins * 60)}</span></div>${DOW}<div class="hv-days">${'<i class="blank"></i>'.repeat(lead)}${m.days.map(h => cellOf(h)).join('')}</div></div>`; }).join('')}</div>`;
-  } else if(CONS_STYLE === 'weeks'){
-    // C: week list: date range, 7 day dots, and a bar of that week's training time
-    const maxW = Math.max(60, ...weeks.map(w => w.reduce((a, h) => a + (h.future ? 0 : h.min), 0)));
-    let lastM = '';
-    heat = `<div class="hv-scroll hv-wl">${weeks.map(w => { const ws = w[0].date, we = w[6].date, done = w.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
-      const wn = PSt && dt(ws) <= dt(PSt.end) && dt(we) >= dt(PSt.start) ? Math.round((dt(ws).getTime() - pm) / (7 * 864e5)) + 1 : null;
-      const mk = dt(we).toLocaleDateString('en-US', {month:'long'}); const head = mk !== lastM ? `<div class="hv-wl-m">${mk}</div>` : ''; lastM = mk;
-      return `${head}<div class="hv-wl-row"><span class="hv-wl-d">${fmtDay(ws)}–${dt(we).getDate()}${wn ? `<em>Plan wk ${wn}</em>` : ''}</span><div class="hv-days">${w.map(h => cellOf(h)).join('')}</div><span class="hv-wl-t"><span class="track thin"><i style="width:${mins / maxW * 100}%"></i></span><span class="tiny muted">${done.length ? `${done.length}d · ${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}` : 'rest'}</span></span></div>`; }).join('')}</div>`;
-  } else {
-    const last = C.heatmap.filter(h => !h.future).slice(-28).map(habitsOf);
-    const cnt = k => { const xs = last.filter(x => x && x[k]); return xs.length ? `${xs.filter(x => x[k].hit).length}/${xs.length}` : '—'; };
-    const chips = CONS_EXTRA === 'layers' ? `<div class="hv-layers" role="tablist">${[['w', 'Workouts', ''], ['s', 'Steps', cnt('s')], ['p', 'Protein', cnt('p')], ['z', 'Sleep', cnt('z')]].map(([k, l, c], i) => `<button data-layer="${k}" aria-pressed="${i === 0}">${l}${c ? ` <small>${c}</small>` : ''}</button>`).join('')}</div><div class="tiny muted hv-lnote" id="hv-lnote">Tap a layer. Numbers are goal days in the last 4 weeks.</div>` : '';
-    const key = CONS_EXTRA === 'dots' ? `<div class="tiny muted hv-lnote">Dots under each date, left to right: <b>steps goal</b>, <b>protein target</b>, <b>7 h+ sleep</b>. Solid = hit, faint = missed, none = no data.</div>`
-      : CONS_EXTRA === 'arcs' ? (() => { const r = 20.6, C = 2 * Math.PI * r, seg = C * 108 / 360, fr = [0.8, 0.55, 1];
-          const a = [0, 1, 2].map(i => { const off = -(C * (i * 120 + 6) / 360); return `<circle class="tr" cx="22" cy="22" r="${r}" stroke-dasharray="${seg.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/><circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(seg * fr[i]).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>`; }).join('');
-          return `<div class="hv-akey"><svg viewBox="0 0 44 44" aria-hidden="true">${a}</svg><div class="tiny muted"><b>Center</b>: workout, as before<br><i style="background:var(--ring-s)"></i><b>Top right</b>: steps toward your goal<br><i style="background:var(--ring-p)"></i><b>Bottom</b>: protein toward ${PTGT || 150} g<br><i style="background:var(--ring-z)"></i><b>Top left</b>: sleep toward 7 h<br>Each arc fills as you get closer. Full = goal hit.</div></div>`; })()
-      : CONS_EXTRA === 'activity' ? `<div class="hv-akey"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="21"/><circle class="ar a0" cx="22" cy="22" r="21" stroke-dasharray="132 132"/><circle class="tr" cx="22" cy="22" r="17.4"/><circle class="ar a1" cx="22" cy="22" r="17.4" stroke-dasharray="72 109.3"/><circle class="tr" cx="22" cy="22" r="13.8"/><circle class="ar a2" cx="22" cy="22" r="13.8" stroke-dasharray="44 86.7"/></svg><div class="tiny muted"><b>Center</b>: workout, as before<br><i style="background:var(--ring-s)"></i><b>Outer</b>: steps toward your goal<br><i style="background:var(--ring-p)"></i><b>Middle</b>: protein toward ${PTGT || 150} g<br><i style="background:var(--ring-z)"></i><b>Inner</b>: sleep toward 7 h<br>A full ring means the goal was hit.</div></div>`
-      : CONS_EXTRA === 'rings' ? `<div class="tiny muted hv-lnote">Ring around each date, clockwise from the top: <b>steps goal</b>, <b>protein target</b>, <b>7 h+ sleep</b>. Dark arc = hit, light arc = missed.</div>` : '';
-    heat = `${chips}<div class="hv-cal${CONS_DOTS ? ' dots' : ''} ex-${CONS_EXTRA} L-w"><div class="hv-row hv-dow"><span class="hv-mon"></span><div class="hv-days">${['M','T','W','T','F','S','S'].map(d => `<b>${d}</b>`).join('')}</div></div><div class="hv-scroll">${heatRows}</div></div>${key}`;
-  }
-  const sw = (c, k) => mix(c, k);
-  const lastV = s => { const x = (s || []).filter(p => isNum(p.v)).slice(-1)[0]; return x ? x.v : null; };
-  const healthSum = [[lastV(vo2), v => `VO2 max ${fmt1(v)}`], [lastV(ser.rhr), v => `resting HR ${fmtInt(v)}`], [lastV(ser.hrv), v => `HRV ${fmtInt(v)} ms`], [lastV(ser.sleep), v => `sleep ${fmt1(v)} h`]].filter(x => x[0] != null).map(([v, f]) => f(v)).join(' · ') || 'No recent readings';
-
-  el.innerHTML = `
-  <nav class="jump" aria-label="Jump to a section">${[['p-cons', 'Consistency'], ['p-speed', 'Speed'], ['p-strength', 'Strength'], ['p-health', 'Health'], ...(DATA.nutrition ? [['p-food', 'Food']] : [])].map(([id, l]) => `<button data-jump="${id}">${l}</button>`).join('')}</nav>
-  <section class="first">
-    <div class="sec-head"><h2>Where you stand</h2>${P.scoreboard && P.scoreboard.next ? `<span class="sec-note">Next check-in <b>${fmtDow(P.scoreboard.next)} ${fmtDay(P.scoreboard.next)}</b></span>` : ''}</div>
-    ${goalPillars(true)}
-    ${anySuggested ? '<div class="tiny faint" style="margin-top:8px">Goals tagged Suggested are starting points.</div>' : ''}
-  </section>
-  <section id="p-cons">
-    <div class="sec-head"><h2>Consistency</h2><span class="sec-note">Last 26 weeks, newest at the bottom.</span></div>
-    <div class="card hv-card">
-      <div class="kv hv-kv">
-        <div><b class="num">${C.active28}</b><span>active days in the last 4 weeks</span></div>
-        <div><b class="num">${C.weekStreak}</b><span>week${C.weekStreak === 1 ? '' : 's'} in a row with 3+ workouts</span></div>
-        <div><b class="num">${C.planStreak}</b><span>week${C.planStreak === 1 ? '' : 's'} in a row hitting 80% of the plan</span></div>
-      </div>
-      <div class="hv-map">
-        <div class="hv" aria-label="Workout calendar, one row per week, newest at the bottom, Monday on the left">${heat}</div>
-        <div class="hv-info tiny muted" id="hv-info">Tap or hover a square for the day and its week.</div>
-      </div>
-      <div class="hv-legend">
-        <span><i style="background:${sw('var(--s-run)', 100)}"></i>Run</span>
-        <span><i style="background:${sw('var(--s-strength)', 100)}"></i>Strength</span>
-        <span><i style="background:linear-gradient(135deg, ${sw('var(--s-run)', 100)} 50%, ${sw('var(--s-strength)', 100)} 50%)"></i>Both</span>
-        <span><i style="background:${sw('var(--s-walk)', 100)}"></i>Walk / other</span>
-        <span><i></i>Rest</span>
-        <span class="hv-shades">Shorter ${[64, 82, 100].map(k => `<i style="background:${sw('var(--s-run)', k)}"></i>`).join('')} Longer</span>
-      </div>
-    </div>
-  </section>
-  <section id="p-speed">
-    <div class="sec-head"><h2>Speed</h2><span class="sec-note">Higher on these charts is faster.</span></div>
-    <div class="grid g2">
-      <div class="card"><h3>5K prediction</h3>${lastPred ? `<div class="small muted">Now: 5K ${fmtTime(lastPred['5K'])} · 10K ${fmtTime(lastPred['10K'])} · Half ${fmtTime(lastPred.Half)}</div>` : ''}${predChart}</div>
-      <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">4-week rolling average.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
-    </div>
-    ${fold('prs', '<h3>Personal records</h3>', prCards ? `<div class="grid g-pr">${prCards}</div>` : empty('No personal records from Garmin yet', ''), 'fold-s')}
-  </section>
-  <section id="p-strength">
-    <div class="sec-head"><h2>Strength</h2></div>
-    ${strengthHtml}
-  </section>
-  <section id="p-health">${fold('health', foldHead('Health trends', healthSum), `
-    <div class="tiny muted" style="margin-bottom:12px">Weekly averages over the last 16 weeks.</div>
-    <div class="grid g3">
-      ${sm('VO2 max', vo2, 'var(--ink-blue)', fmt1, '', false, 'Garmin’s estimate of aerobic capacity. Up is better.')}
-      ${sm('Resting heart rate', wk(ser.rhr, fmt1, ' bpm'), 'var(--ink-violet)', fmtInt, ' bpm', false, 'Down over time is better.')}
-      ${sm('Overnight HRV' + covBadge('hrv.lastNight', 'nights'), wk(ser.hrv, fmtInt, ' ms'), 'var(--ink-violet)', fmtInt, ' ms', false, 'Up over time is better.')}
-      ${sm('Sleep' + covBadge('sleep.totalSec', 'nights'), wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, usually within ±${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
-      ${sm('Daily steps', wk(ser.steps, fmtInt, ' steps'), 'var(--ink-slate)', v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v), '')}
-      ${loadBalanceCard(P.loadBalance, DATA.today.recovery.trainingStatus)}
-    </div>`)}
-  </section>
-  ${nutritionSection()}
-`;
-  fillCharts(el); animateRings(el);
+  const el = $('#view-progress'), P = DATA.progress, PS = PSX(), L = leads(), R = DATA.today.recovery, N = DATA.nutrition;
+  const won = L.filter(x => (goalPos(x.g) || 0) > 0).length, five = P.series.predictions.filter(x => isNum(x['5K']) && (!PS || PS.startsInDays > 0 || x.date >= PS.start)), g5 = P.goals.find(g => g.metric === 'race_5k');
+  const lifts = P.strength.exercises.filter(e => e.next && isNum(e.next.lb)).sort((a, b) => b.points[b.points.length - 1].topLb - a.points[a.points.length - 1].topLb || 0).slice(0, 3);
+  const vo2 = P.goals.find(g => g.metric === 'vo2max'), last = (P.series.weight || []).slice(-1)[0];
+  const pr = P.prs.filter(p => p.isTime && /^(Mile|5K|10K|Half Marathon)$/.test(p.label));
+  const facts = [['Sleep', isNum(R.sleepAvg7) ? fmtHM(R.sleepAvg7 * 3600) : '—', '7-day average'], ['Overnight HRV', R.hrv && isNum(R.hrv.weeklyAvg) ? R.hrv.weeklyAvg + ' ms' : '—', '7-day average'], ['VO2 max', vo2 && isNum(vo2.current) ? fmt1(vo2.current) : '—', vo2 ? `Goal ${withUnit(vo2.target, vo2)}` : ''],
+    ['Weight', last ? fmt1(last.v) + ' lb' : '—', last ? fmtDay(last.date) : 'No weigh-in yet'], ['Protein', N && isNum(N.avgProtein7) ? fmtInt(N.avgProtein7) + ' g' : '—', N && isNum(N.avgProtein7) ? 'Average on logged days' : 'No full days logged this week'], ...pr.map(p => [`${p.label} record`, fmtTime(p.value), p.date ? dt(p.date).toLocaleDateString('en-US', {month:'short', year:'numeric'}) : ''])];
+  const drop = five.length > 2 ? five[0]['5K'] - five[five.length - 1]['5K'] : null;
+  el.innerHTML = `${headLine(PS && !(PS.startsInDays > 0) ? `Since ${longDay(PS.start)}` : 'Your goals', won * 2 >= L.length ? 'You’re moving forward' : won ? 'You’ve made a start' : 'Your starting point')}
+  <div class="sr-goals">${L.map(x => { const [a, b] = goalLine(x); return `<div class="sr-c">${srRings([{label: x.G.label, p: goalPos(x.g), c: x.G.c}], {size: 100, w: 15})}<div><p class="sr-k">${esc(x.G.label)}</p><h2 class="sr-t">${esc(a)}</h2><p class="sr-k">${esc(b)}</p></div></div>`; }).join('')}</div>
+  <div class="sr-cols">
+    <div>${fourWeeks()}
+      <details class="sr-c sr-more"><summary><b>Health, food and records</b><span class="op"></span></summary><dl class="sr-facts">${facts.map(([k, v, s]) => `<div><dt>${esc(k)}</dt><dd><b>${esc(v)}</b><small>${esc(s)}</small></dd></div>`).join('')}</dl></details></div>
+    <div>${drop != null ? `<div class="sr-c"><p class="sr-k">5K forecast, higher is faster</p><h2 class="sr-t">${Math.abs(drop) < 1 ? 'Holding steady' : `${Math.abs(drop) >= 90 ? fmtTime(Math.abs(drop)) : plural(Math.round(Math.abs(drop)), 'second')} ${drop > 0 ? 'faster' : 'slower'}`}</h2>${srLine(calmLine(five.map(x => x['5K'])), {h: 120, c: 'var(--speed)', w: 4, flip: true})}<div class="sr-ends"><span>${fmtDay(five[0].date)}, ${fmtTime(five[0]['5K'])}</span><span>Now ${fmtTime(five[five.length - 1]['5K'])}</span></div></div>` : ''}
+      ${lifts.length ? `<div class="sr-c"><h2 class="sr-k">Next time you lift</h2>${lifts.map(e => srRow({c: 'var(--strengthc)', name: cap1(e.name.toLowerCase()), sub: `last time ${fmtInt(e.points[e.points.length - 1].topLb)} lb`, end: `${fmtInt(e.next.lb)} lb × ${e.next.reps}`})).join('')}</div>` : ''}</div>
+  </div>`;
+  fillCharts(el);
 }
 function loadBalanceCard(lb, ts){
   const status = ts && ts.status ? String(ts.status).replace(/_\d+$/, '').replace(/_/g, ' ').toLowerCase() : null;
@@ -2831,8 +2702,6 @@ function loadBalanceCard(lb, ts){
 }
 /* ------------------------------------------------------------ boot */
 function renderHeader(){
-  const h = new Date().getHours();
-  $('#greeting').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   $('#date-line').textContent = dt(DATA.meta.today).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
   renderSyncChip();
   if(DATA.meta.mock) $('#mock-banner').innerHTML = '<div class="mock-banner">Preview with made-up data. Numbers are illustrative, not yours.</div>';

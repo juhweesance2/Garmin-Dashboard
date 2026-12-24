@@ -44,7 +44,7 @@ compares your progress so far with how much of the time has passed (±10%). With
 ### Your 12-week plan
 
 `goals.json` and `plan.json` hold your plan, *Stronger, Lighter, Faster* (Dec 7 to Feb 28). That covers the three goals with
-their Feb 28 targets, the Scoreboard check-ins (Dec 28, Jan 25, Feb 22), the weekly template, the three 4-week blocks,
+their Feb 28 targets, the goal checkpoints (Dec 28, Jan 25, Feb 22), the weekly template, the three 4-week blocks,
 each week's Thursday session and the HR zones. Measures computed from your runs:
 
 - **Pace at HR 150**: a fit of pace against average HR across your last 4 weeks of runs, read at 150 bpm.
@@ -75,7 +75,7 @@ each device, and it stays in that browser.
 2. Repository access: **Only select repositories** → `Garmin-Dashboard`.
 3. Permissions → Repository → **Contents: Read and write**. Nothing else.
 4. Pick an expiration date (put a reminder in your calendar).
-5. On the dashboard, tap the **pencil** icon at the top, paste the token, then tap **Save & test**.
+5. On the dashboard, tap the **pencil** icon at the top, paste the token, then tap **Save and test**.
 
 You can remove the old `DASHBOARD_EDIT_TOKEN` Actions secret. v20 doesn't use it.
 
@@ -83,10 +83,10 @@ You can remove the old `DASHBOARD_EDIT_TOKEN` Actions secret. v20 doesn't use it
 
 | You see | Means | Fix |
 |---|---|---|
-| "Saving isn't set up on this device yet" | No token in this browser | Do the steps above on this device |
-| "token is expired or wrong (401)" | Token expired or mistyped | Make a new token and paste it again |
-| "isn't allowed to write (403)" | Token lacks Contents: write | Edit the token's permissions |
-| "can't see this repo (404)" | Token was made for another repo | Re-create it for Garmin-Dashboard |
+| "Saving isn't set up on this device" | No token in this browser | Do the steps above on this device |
+| "token has expired or is wrong (401)" | Token expired or mistyped | Make a new token and paste it again |
+| "isn't allowed to make changes (403)" | Token lacks Contents: write | Edit the token's permissions |
+| "can't open this repo (404)" | Token was made for another repo | Re-create it for Garmin-Dashboard |
 | A card says "No data yet" | Garmin returned nothing for that metric | Normal for a day or two after setup. See "About this data" at the bottom of the page for coverage |
 | "Synced …" chip at the top is amber | A scheduled sync ran late or was skipped by GitHub | Tap the chip, then **Sync now** (token needs Actions: read & write), or Actions → Update Garmin Dashboard → Run workflow |
 | Page didn't change after a sync | Browser or Pages cache | Pull to refresh, or wait a minute. Pages can lag ~1 min behind the commit |
@@ -146,7 +146,7 @@ It is unofficial, so a Cronometer site update can break it. When that happens th
 "Cronometer sync failed", the page keeps the last numbers, and nothing else is affected. If Cronometer changes
 its web build, update `CRONOMETER_GWT_PERMUTATION` / `CRONOMETER_GWT_HEADER` (env overrides) in the workflow.
 
-Where it shows: **Today** has a Fuel card (protein vs 150 g, calories, carb day). **Progress** has Food & weight
+Where it shows: **Today** has a Food card (protein vs 150 g, calories, carb day). **Progress** has Food & weight
 (weight vs the plan's weekly targets, protein and calories for 14 days, meal defaults). **Training** has the
 Sunday check-in: sleep, training, protein and weight score themselves; knee/tendon and energy are tapped in
 (saved to `manual_data.json` like notes). Days you didn't log are blank, not zero.

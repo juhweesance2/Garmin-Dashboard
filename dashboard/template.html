@@ -463,7 +463,7 @@ section.first{ margin-top:8px; }
 :root{ --ring-s:#C98A12; --ring-p:#0F766E; --ring-z:#2F55D4; } [data-theme="dark"]{ --ring-s:#FFD56B; --ring-p:#5EEAD4; --ring-z:#8DB0FF; }
 :root[data-palette] .hv-days i.c-run{ color:var(--on-run); } :root[data-palette] .hv-days i.c-str{ color:var(--on-str); } :root[data-palette] .hv-days i.c-walk{ color:var(--on-walk); }
 /* the shortest workouts use the palest circle, so their date needs the opposite ink */
-:root[data-palette] .hv-days i:is(.c-run, .c-str, .c-walk).pale{ color:var(--on-pale); } :root[data-palette][data-theme="light"] .hv-days i.c-run.mid{ color:var(--on-pale); }
+:root[data-palette] .hv-days i:is(.c-run, .c-str, .c-walk).pale{ color:var(--on-pale); } :root[data-palette][data-theme="dark"] .hv-days i.c-walk.pale{ color:#000; } :root[data-palette][data-theme="light"] .hv-days i.c-run.mid{ color:var(--on-pale); }
 :root[data-palette][data-theme="light"] .hv-days i.c-both{ text-shadow:0 0 2px #071C3B, 0 0 3px #071C3B; }
 :root[data-palette][data-theme="dark"] .hv-days i.c-both{ color:#000; }
 svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ stroke:var(--ring-z); }

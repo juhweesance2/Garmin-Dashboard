@@ -837,7 +837,7 @@ def recovery_verdict(ctx, rec):
         big.append(f"resting HR is {rec['rhr'] - rec['rhrAvg28']:.0f} bpm above your 4-week average")
     acwr = (rec.get("trainingStatus") or {}).get("acwr")
     if acwr and acwr > 1.5:
-        big.append(f"training load is ramping fast (acute:chronic {acwr:.1f})")
+        big.append(f"training load is climbing fast (this past week is {acwr:.1f}x your 4-week average)")
     known = bool(sl and sl.get("totalSec") and not rec.get("sleepNote"))
     if known:
         m = round(sl["totalSec"] / 60)
@@ -876,11 +876,11 @@ def todays_call(ctx, rec, card, verdict):
     hard = any(p.get("intensity") == "hard" or p.get("cat") == "strength" for p in planned)
     base = ctx.plan.get("rhrBaseline")
     if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
-        notes.append(f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: the plan says run easy instead of the hard session.")
+        notes.append(f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: your plan says to go easy instead of doing the hard workout.")
     level = verdict["level"]
     if done and not planned:
         headline, tone = "Today's workout is done. Recover well.", "good"
-    elif not plan_txt:
+    elif not plan_txt or all(p["cat"] == "other" and p["title"].startswith("Rest") for p in planned):
         headline, tone = "Rest day on the plan. A walk counts.", "neutral"
     elif level == "rest":
         headline, tone = (f"Swap “{plan_txt}” for something easy, or rest" if hard else f"“{plan_txt}” only if it feels good, or rest"), "caution"

@@ -2,98 +2,98 @@
  "sets": [
   {
    "durSec": 60.712,
-   "exercise": "Weighted Squat",
+   "exercise": "Squat",
    "reps": 6,
    "weightKg": 61.2
   },
   {
    "durSec": 64.817,
-   "exercise": "Weighted Squat",
+   "exercise": "Squat",
    "reps": 7,
    "weightKg": 79.4
   },
   {
    "durSec": 59.508,
-   "exercise": "Weighted Squat",
+   "exercise": "Squat",
    "reps": 8,
    "weightKg": 79.4
   },
   {
    "durSec": 98.007,
-   "exercise": "Weighted Squat",
+   "exercise": "Squat",
    "reps": 8,
    "weightKg": 79.4
   },
   {
    "durSec": 64.175,
-   "exercise": "Romanian Deadlift",
+   "exercise": "Unknown",
    "reps": 10,
    "weightKg": 34.0
   },
   {
    "durSec": 56.621,
-   "exercise": "Romanian Deadlift",
+   "exercise": "Straight Leg Deadlift",
    "reps": 10,
    "weightKg": 34.0
   },
   {
    "durSec": 51.1,
-   "exercise": "Romanian Deadlift",
+   "exercise": "Straight Leg Deadlift",
    "reps": 10,
    "weightKg": 34.0
   },
   {
    "durSec": 47.228,
-   "exercise": "Dumbbell Bench Press",
+   "exercise": "Bench Press",
    "reps": 8,
    "weightKg": 27.2
   },
   {
    "durSec": 55.083,
-   "exercise": "Dumbbell Bench Press",
+   "exercise": "Bench Press",
    "reps": 10,
    "weightKg": 27.2
   },
   {
    "durSec": 75.095,
-   "exercise": "Dumbbell Bench Press",
+   "exercise": "Lat Pulldown",
    "reps": 10,
    "weightKg": 27.2
   },
   {
    "durSec": 45.534,
-   "exercise": "Dumbbell Bench Press",
+   "exercise": "Lat Pulldown",
    "reps": 10,
    "weightKg": 27.2
   },
   {
    "durSec": 79.009,
-   "exercise": "Back Foot Elevated Dumbbell Split Squat",
+   "exercise": "Barbell Deadlift",
    "reps": 20,
    "weightKg": 22.7
   },
   {
    "durSec": 84.863,
-   "exercise": "Back Foot Elevated Dumbbell Split Squat",
+   "exercise": "Barbell Deadlift",
    "reps": 20,
    "weightKg": 22.7
   },
   {
    "durSec": 41.002,
-   "exercise": "Calf Raise",
+   "exercise": "Unknown",
    "reps": 15,
    "weightKg": 22.7
   },
   {
    "durSec": 35.179,
-   "exercise": "Calf Raise",
-   "reps": 10,
+   "exercise": "Unknown",
+   "reps": 0,
    "weightKg": 22.7
   },
   {
    "durSec": 36.443,
-   "exercise": "Calf Raise",
-   "reps": 10,
+   "exercise": "Unknown",
+   "reps": 8,
    "weightKg": 22.7
   }
  ]

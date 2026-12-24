@@ -4,6 +4,7 @@ Every metric is a function metric(ctx, as_of, window_days) so the same code
 gives "today", "4 weeks ago", a 12-week sparkline, and a goal baseline, and
 every module degrades to None (an honest empty state) when data is missing.
 """
+import re
 import math
 import statistics
 from datetime import date, datetime, timedelta
@@ -77,18 +78,21 @@ UNKNOWN_EX = {"Unknown", "Exercise", ""}
 
 def name_sets(details, overrides):
     """Garmin labels sets it couldn't recognise "Unknown". Your own names (manual_data.json
-    setNames = {"<activity id>": {"<set index>": "Squat"}}) win; otherwise the set takes the
-    name of the next named set in the session (else the previous one) and is marked as a guess,
-    so it counts toward volume but never toward the 1-rep-max progression."""
+    setNames = {"<activity id>": {"<set index>": "Squat"}}) fill those in, until the set is named
+    in Garmin Connect, which then wins; otherwise the set takes the name of the next named set in
+    the session (else the previous one) and is marked as a guess, so it counts toward volume but
+    never toward the 1-rep-max progression."""
     for aid, det in details.items():
         sets = det.get("sets") or []
         ov = overrides.get(str(aid)) or {}
         for i, st in enumerate(sets):
             st.pop("guessed", None)
             st["raw"] = st.get("raw") or st.get("exercise")
+            if st["raw"] not in UNKNOWN_EX:
+                continue
             if ov.get(str(i)):
                 st["exercise"], st["named"] = ov[str(i)], True
-            elif st["raw"] in UNKNOWN_EX:
+            else:
                 nxt = next((x.get("raw") or x.get("exercise") for x in sets[i + 1:] if (x.get("raw") or x.get("exercise")) not in UNKNOWN_EX), None)
                 prv = next((x["exercise"] for x in reversed(sets[:i]) if x.get("raw") not in UNKNOWN_EX), None)
                 st["exercise"] = nxt or prv or "Unnamed set"
@@ -483,7 +487,9 @@ def eval_goals(ctx, goals_cfg):
                 else:
                     status = "on-track"
             else:
-                status = "on-track" if trend == "improving" else "behind"
+                # no deadline: "on track" has to mean close to the target, not just moving toward it
+                near = (current / target if better == "higher" else target / current) if target and current else 0
+                status = "behind" if trend != "improving" else "on-track" if near >= 0.8 else "building"
             if just_started and status not in ("achieved",):
                 status = "started"
         if start > ctx.today:
@@ -522,6 +528,70 @@ def rings(goals, groups):
         ps = [g["pct"] for g in goals if g["group"] == grp and g["pct"] is not None]
         out[grp] = rnd(mean(ps), 3) if ps else None
     return out
+
+
+def _next_planned(ctx, cat, easy=False):
+    for i in range(0, 8):
+        d = ctx.today + timedelta(days=i)
+        for p in plan_for(ctx, d):
+            if p.get("cat") == cat and (not easy or easy_cap(p)) and not (i == 0 and ctx.acts_in(d, d, cat)):
+                return ("today" if i == 0 else "tomorrow" if i == 1 else d.strftime("%A")), (p.get("title") or "").split(":")[0].split(" · ")[0]
+    return None
+
+
+def group_reads(ctx, goals, groups):
+    """One plain sentence per goal group for the top of Progress: what is going well, what is not, and the
+    next step. Only words around numbers eval_goals already worked out; a group with no data says so."""
+    def t(v):
+        v = int(round(v)); return f"{v // 3600}:{v % 3600 // 60:02d}:{v % 60:02d}" if v >= 3600 else f"{v // 60}:{v % 60:02d}"
+
+    def pace(v): return t(v * 60)
+    def num1(v): return f"{v:.1f}".rstrip("0").rstrip(".")
+    moved = lambda g, f: f", down from {f(g['baseline'])}" if g["baseline"] and g["current"] < g["baseline"] and f(g["current"]) != f(g["baseline"]) else ""
+    good = {
+        "race_5k": lambda g: f"your 5K prediction is {t(g['current'])}{moved(g, t)}",
+        "long_run_min": lambda g: f"your longest recent run is {g['current']:.0f} min, building to {g['target']}",
+        "strength_week": lambda g: f"you're lifting {num1(g['current'])} times a week",
+        "weight": lambda g: f"your weight averages {g['current']:.1f} lb, heading for {g['target']}",
+        "protein_avg": lambda g: f"protein averages {g['current']:.0f} g on logged days",
+        "pace_hr150": lambda g: f"you run {pace(g['current'])}/mi at HR 150{moved(g, pace)}",
+        "rhr": lambda g: f"your resting HR is {g['current']:.0f}",
+        "z2_share": lambda g: f"{g['current'] * 100:.0f}% of your recent miles were easy",
+    }
+    bad = {
+        "strength_week": lambda g: f"you're lifting {num1(g['current'])} times a week, not {num1(g['target'])}",
+        "z2_share": lambda g: ("none" if g["current"] < 0.005 else f"only {g['current'] * 100:.0f}%") + " of your miles in the last 2 weeks were easy",
+        "weight": lambda g: f"your weight averages {g['current']:.1f} lb, behind the plan for {g['target']}",
+        "protein_avg": lambda g: f"protein averages {g['current']:.0f} g on logged days, under {g['target']}",
+        "long_run_min": lambda g: f"your longest recent run is {g['current']:.0f} min, behind the build to {g['target']}",
+        "race_5k": lambda g: f"your 5K prediction is {t(g['current'])}, behind the pace for {t(g['target'])}",
+        "hr_drift": lambda g: f"your heart rate drifted {g['current']:.0f}% on the last long run",
+        "vo2max": lambda g: f"VO2 max is {g['current']:.1f}, short of {num1(g['target'])}",
+    }
+    out = {}
+    for grp in [g["id"] for g in groups]:
+        gs = [g for g in goals if g["group"] == grp]
+        ups = [g for g in gs if g["status"] in ("achieved", "ahead", "on-track")]
+        downs = [g for g in gs if g["status"] in ("behind", "building")]
+        pick = lambda xs, words: next((g for k in words for g in xs if g["metric"] == k), xs[0] if xs else None)
+        up, down = pick(ups, good), pick(downs, bad)
+        say = lambda g, words, end: words[g["metric"]](g) if g["metric"] in words else f"{g['name']} is {end}"
+        parts = ([say(up, good, "on track")] if up else []) + ([say(down, bad, "behind")] if down else [])
+        text = ", but ".join(parts)
+        step = None
+        waiting = {g["metric"] for g in gs if g["status"] == "no-data"}
+        if down and down["metric"] == "strength_week":
+            n = _next_planned(ctx, "strength")
+            step = f"{n[1]} is {n[0] if n[0] in ('today', 'tomorrow') else 'on ' + n[0]}." if n else None
+        elif down and down["metric"] in ("z2_share", "hr_drift"):
+            n = _next_planned(ctx, "run", easy=True)
+            step = f"Keep {n[0]}’s run at HR {Z2_MAX_HR} or lower." if n else None
+        elif waiting & {"weight", "protein_avg"}:
+            step = " and ".join(x for x in ("weigh in" if "weight" in waiting else "", "log one full day of food" if "protein_avg" in waiting else "") if x) + "."
+            step = step[0].upper() + step[1:]
+        out[grp] = {"text": (text[0].upper() + text[1:] + ".") if text else None, "next": step}
+    return out
+
 
 # ------------------------------------------------------------------ plan
 
@@ -594,6 +664,25 @@ def plan_status(ctx):
             "missedRule": ctx.plan.get("missedRule"), "flags": ctx.plan.get("flags") or [], "zones": ctx.plan.get("zones") or []}
 
 
+NOT_EASY = re.compile(r"tempo|threshold|interval|time trial|race|hill", re.I)
+
+
+def easy_cap(p):
+    """Heart-rate cap for a planned run, or None when the plan asks for harder running that day."""
+    if p.get("cat") != "run" or NOT_EASY.search(f"{p.get('title') or ''} {p.get('detail') or ''}"):
+        return None
+    return Z2_MAX_HR
+
+
+def with_easy_cap(ctx, b):
+    """Tag a finished run with the plan's easy cap, so the page can show whether it stayed easy."""
+    if b["cat"] == "run":
+        caps = [easy_cap(p) for p in plan_for(ctx, parse_date(b["date"])) if p.get("cat") == "run"]
+        if caps and all(caps):
+            b["easyCap"] = caps[0]
+    return b
+
+
 def day_card(ctx, d):
     ds = d.isoformat()
     planned = plan_for(ctx, d)
@@ -604,9 +693,9 @@ def day_card(ctx, d):
     for p in planned:
         hit = p.get("cat") in done_cats
         st = "done" if hit else ("today" if d == ctx.today else ("skipped" if p.get("optional") and d < ctx.today else ("missed" if d < ctx.today else "upcoming")))
-        items.append({**p, "status": st})
+        items.append({**p, "status": st, "easyCap": easy_cap(p)})
     extra = [a for a in done if a["cat"] not in {p.get("cat") for p in planned}]
-    return {"date": ds, "dow": DOW[d.weekday()], "planned": items, "activities": [act_brief(a) for a in done],
+    return {"date": ds, "dow": DOW[d.weekday()], "planned": items, "activities": [with_easy_cap(ctx, act_brief(a)) for a in done],
             "manual": manual, "extra": [act_brief(a) for a in extra],
             "note": (ctx.manual.get("notes") or {}).get(ds), "isToday": d == ctx.today, "isPast": d < ctx.today}
 
@@ -642,7 +731,7 @@ def act_brief(a):
 
 
 def act_full(ctx, a):
-    b = act_brief(a)
+    b = with_easy_cap(ctx, act_brief(a))
     det = ctx.details.get(str(a["id"])) or {}
     if det.get("splits"):
         b["splits"] = [{"mi": rnd((s.get("distM") or 0) / M_PER_MI, 2),
@@ -721,72 +810,86 @@ def build_today(ctx):
         "trainingStatus": ctx.fit.get("trainingStatus"),
     }
     card = day_card(ctx, t)
+    verdict = recovery_verdict(ctx, recovery)
     return {"date": t.isoformat(), "tiles": tiles, "recovery": recovery, "workout": card,
-            "call": todays_call(ctx, recovery, card),
+            "verdict": verdict, "call": todays_call(ctx, recovery, card, verdict),
             "last7": [{"date": r["date"], "steps": r.get("steps"), "stepGoal": r.get("stepGoal"),
                        "sleepH": rnd((r.get("sleep") or {}).get("totalSec", 0) / 3600, 2) if r.get("sleep") else None,
                        "sleepScore": (r.get("sleep") or {}).get("score")} for r in last7]}
 
 
-def todays_call(ctx, rec, card):
-    caution, good, notes = [], [], []
-    rd = rec.get("readiness") or {}
-    if rd.get("level"):
-        lvl = str(rd["level"]).upper()
-        (caution if lvl in ("LOW", "POOR", "VERY_LOW") else good if lvl in ("HIGH", "PRIME") else []).append("readiness")
-        # the score itself is shown in the Readiness panel right below, so it isn't repeated here
-    hrv = rec.get("hrv") or {}
-    if hrv.get("lastNight") and hrv.get("low"):
-        if hrv["lastNight"] < hrv["low"]:
-            caution.append("hrv")
-            notes.append(f"HRV {hrv['lastNight']} ms is below your normal range ({hrv['low']}–{hrv['high']}).")
-        else:
-            good.append("hrv")
-            notes.append(f"HRV {hrv['lastNight']} ms is within or above your normal range.")
-    if rec.get("rhr") and rec.get("rhrAvg28"):
-        dlt = rec["rhr"] - rec["rhrAvg28"]
-        if dlt >= 5:
-            caution.append("rhr")
-            notes.append(f"Resting HR is {dlt:.0f} bpm above your 4-week average, often an early fatigue sign.")
-        elif dlt <= -2:
-            good.append("rhr")
-    sl = rec.get("sleep")
-    if sl and sl.get("totalSec") and not rec.get("sleepNote"):
-        h = sl["totalSec"] / 3600
-        if h < 6:
-            caution.append("sleep")
-            notes.append(f"Short night: {h:.1f} h of sleep.")
-        elif h >= 7:
-            good.append("sleep")
+SLEEP_TARGET_H = 7      # the check-in's green line
+SLEEP_WEEK_RED_H = 6.5  # the check-in's red line
+
+
+def recovery_verdict(ctx, rec):
+    """The one recovery answer for the whole page: Today's headline, the readiness card and the
+    next-workout cue all read this. A big signal weighs 2 and a small one 1.
+    level: ready (0) | mostly (1) | ease (2-3) | rest (4+) | unknown (nothing synced)."""
+    big, small = [], []
+    rd, hrv, sl = rec.get("readiness") or {}, rec.get("hrv") or {}, rec.get("sleep")
+    score = rd.get("score")
+    if str(rd.get("level") or "").upper() in ("LOW", "POOR", "VERY_LOW") or (score is not None and score < 50):
+        big.append(f"Garmin readiness is low{f' ({score})' if score is not None else ''}")
+    if hrv.get("lastNight") and hrv.get("low") and hrv["lastNight"] < hrv["low"]:
+        big.append(f"HRV is {hrv['lastNight']} ms, below your normal {hrv['low']}–{hrv['high']}")
+    if rec.get("rhr") and rec.get("rhrAvg28") and rec["rhr"] - rec["rhrAvg28"] >= 5:
+        big.append(f"resting HR is {rec['rhr'] - rec['rhrAvg28']:.0f} bpm above your 4-week average")
     acwr = (rec.get("trainingStatus") or {}).get("acwr")
     if acwr and acwr > 1.5:
-        caution.append("load")
-        notes.append(f"Training load is climbing fast: this past week is {acwr:.1f}x your 4-week average.")
+        big.append(f"training load is ramping fast (acute:chronic {acwr:.1f})")
+    known = bool(sl and sl.get("totalSec") and not rec.get("sleepNote"))
+    if known:
+        m = round(sl["totalSec"] / 60)
+        if m < SLEEP_TARGET_H * 60:
+            (big if m < 360 else small).append(f"you slept {m // 60}h {m % 60:02d}m (target {SLEEP_TARGET_H} h)")
+    if ctx.plan.get("checkin"):
+        # knee, energy and this week's sleep come from the check-in, so the two can't disagree
+        for it in checkin_week(ctx, week_start(ctx.today))["items"]:
+            if it["score"] != "red":
+                continue
+            if it["id"] == "sleep" and it["value"] is not None:
+                small.append(f"sleep averages {it['value']:.1f} h this week")
+            elif it["id"] == "knee":
+                big.append("knee or tendon pain is flagged this week")
+            elif it["id"] == "energy":
+                small.append("energy is flagged this week")
+    weight = 2 * len(big) + len(small)
+    why = big + small
+    if not why and not (known or hrv.get("lastNight") or score is not None):
+        return {"level": "unknown", "word": "No reading yet", "why": [], "text": "Not enough recovery data today. Go by feel."}
+    level = "ready" if weight == 0 else "mostly" if weight == 1 else "ease" if weight <= 3 else "rest"
+    word = {"ready": "Ready", "mostly": "Mostly ready", "ease": "Keep it easy", "rest": "Recover today"}[level]
+    if why:
+        text = why[0] + (", and " + why[1] if len(why) == 2 else "".join(f", {w}" for w in why[1:-1]) + f", and {why[-1]}" if len(why) > 2 else "")
+        text = text[0].upper() + text[1:] + "."
+    else:
+        text = "Nothing is holding you back."
+    return {"level": level, "word": word, "why": why, "text": text}
+
+
+def todays_call(ctx, rec, card, verdict):
+    notes = []
     planned = [p for p in card["planned"] if p["status"] != "done"]
-    base = ctx.plan.get("rhrBaseline")
-    if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
-        caution.append("rhr-plan")
-        notes.insert(0, f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: your plan says to go easy instead of doing the hard workout.")
     done = [p for p in card["planned"] if p["status"] == "done"]
     plan_txt = planned[0]["title"] if planned else None
-    hard = any(p.get("intensity") == "hard" for p in planned)
+    hard = any(p.get("intensity") == "hard" or p.get("cat") == "strength" for p in planned)
+    base = ctx.plan.get("rhrBaseline")
+    if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
+        notes.append(f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: the plan says run easy instead of the hard session.")
+    level = verdict["level"]
     if done and not planned:
         headline, tone = "Today's workout is done. Recover well.", "good"
-    elif planned and all(p["cat"] == "other" and p["title"].startswith("Rest") for p in planned):
+    elif not plan_txt:
         headline, tone = "Rest day on the plan. A walk counts.", "neutral"
-    elif len(caution) >= 2:
-        headline, tone = (f"Swap “{plan_txt}” for something easy, or rest" if plan_txt else "Keep it easy or rest today"), "caution"
-    elif caution:
-        headline, tone = (f"Go ahead with “{plan_txt}”, but hold back on effort" if plan_txt else "Easy movement only today"), "caution"
-    elif plan_txt:
-        headline = f"Green light for “{plan_txt}”" if good else f"Do “{plan_txt}” as planned"
-        tone = "good" if good else "neutral"
-        if hard and good:
-            notes.insert(0, "Your recovery looks good enough for a hard workout today.")
+    elif level == "rest":
+        headline, tone = (f"Swap “{plan_txt}” for something easy, or rest" if hard else f"“{plan_txt}” only if it feels good, or rest"), "caution"
+    elif level == "ease":
+        headline, tone = (f"Go ahead with “{plan_txt}”, but hold back on effort" if hard else f"“{plan_txt}” is right for today. Keep it easy."), "caution" if hard else "neutral"
+    elif level == "unknown":
+        headline, tone = f"“{plan_txt}” as planned", "neutral"
     else:
-        headline, tone = "Rest day on the plan. A walk counts.", "neutral"
-    if not notes:
-        notes.append("Not enough recovery data today for a detailed read.")
+        headline, tone = f"Green light for “{plan_txt}”", "good"
     return {"headline": headline, "tone": tone, "notes": notes}
 
 
@@ -868,6 +971,18 @@ def next_target(work, rng):
     return {"lb": lb, "reps": goal, "why": f"Same weight, {goal} reps in every set" + (f" (range {rng[0]}–{rng[1]})" if rng else "")}
 
 
+ODD_JUMP = 0.3  # strength doesn't move this much between two sessions; how a weight was entered does
+
+
+def odd_jump(points):
+    """True when a lift's last session is 30%+ away from the one before: worth checking, not a gain or a loss."""
+    if len(points) < 2:
+        return False
+    prev, last = points[-2], points[-1]
+    a, b = (prev["e1rm"], last["e1rm"]) if prev["e1rm"] and last["e1rm"] else (prev["topLb"], last["topLb"])
+    return bool(a and b and abs(b - a) / a >= ODD_JUMP)
+
+
 def build_progress(ctx, goals_cfg):
     t = ctx.today
     goals = eval_goals(ctx, goals_cfg)
@@ -899,6 +1014,7 @@ def build_progress(ctx, goals_cfg):
     for e in ex.values():
         e["next"] = next_target(e["points"][-1]["work"], rep_hi)
         e["repRange"] = rep_hi
+        e["check"] = odd_jump(e["points"])
     exercises = sorted(ex.values(), key=lambda e: -e["sessions"])[:12]
     ws = week_start(t)
     strength_weeks = []
@@ -934,8 +1050,8 @@ def build_progress(ctx, goals_cfg):
         streak += 1
     adh = [week_adherence(ctx, ws - timedelta(days=7 * i)) for i in range(1, 13)]
     plan_streak = 0
-    for a in adh:
-        if a["pct"] is None or a["pct"] < 0.8:
+    for a in adh:  # the plan counts a minimum week as a win, so the streak does too
+        if a["pct"] is None or (a["pct"] < 0.8 and minimum_week_hit(ctx, parse_date(a["weekStart"]))["status"] != "hit"):
             break
         plan_streak += 1
     active28 = len({x["date"] for x in ctx.acts_in(t - timedelta(days=27), t)} | {m["date"] for m in ctx.manual_sessions if m["date"] >= (t - timedelta(days=27)).isoformat()})
@@ -962,7 +1078,7 @@ def build_progress(ctx, goals_cfg):
     bed_sd = rnd(statistics.pstdev(beds), 0) if len(beds) >= 5 else None
     bed_avg = mean(beds)
     return {
-        "goals": goals, "groups": groups, "rings": rings(goals, groups), "improvements": improvements,
+        "goals": goals, "groups": groups, "rings": rings(goals, groups), "reads": group_reads(ctx, goals, groups), "improvements": improvements,
         "scoreboard": scoreboard(ctx, goals_cfg, goals), "planName": goals_cfg.get("plan"),
         "strength": {"weeks": strength_weeks, "exercises": exercises, "hasData": bool(sess), "hasWeights": any(s["volumeKg"] for s in sess)},
         "consistency": {"heatmap": heat, "weekStreak": streak, "planStreak": plan_streak, "active28": active28, "adherence": list(reversed(adh))},

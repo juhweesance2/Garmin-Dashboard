@@ -121,6 +121,8 @@ and add the `DASHBOARD_EDIT_TOKEN` and `CARTO_API_KEY` env lines back. v19 is un
 - Goals live in `goals.json`, and the weekly routine lives in `plan.json`, so nothing is hard-coded.
 - Garmin data is cached in `data/`. Each run refreshes the last 3 days and backfills missing older days
   (up to 60 per run), so trends survive API hiccups.
+- Edits made in Garmin Connect to workouts from the last 60 days (names, exercises, sets, reps, weights)
+  show up at the next sync.
 - All rolling stats (7-day, 4-week, 12-week) are computed in Python. Every card shows a comparison, and
   missing data shows an honest empty state.
 - Notes and check-off token moved out of the public page into per-device browser storage. Error messages

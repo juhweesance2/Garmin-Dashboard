@@ -375,14 +375,6 @@ section.first{ margin-top:8px; }
 .exl-done b{ color:var(--good); }
 .up-next{ display:flex; flex-direction:column; gap:2px; margin-top:12px; padding:12px 16px; background:var(--raised); border-radius:var(--radius-sm); }
 .up-next .link{ color:var(--text); text-align:left; font-size:15px; padding:0; }
-.ready-top{ display:flex; gap:16px; align-items:center; padding-bottom:16px; border-bottom:1px solid var(--border); }
-.ready-word{ font-size:22px; font-weight:700; letter-spacing:-0.02em; line-height:1.2; }
-.ready-list{ display:grid; }
-.rl{ display:grid; grid-template-columns:1fr auto 76px; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
-.rl:last-child{ border-bottom:none; padding-bottom:0; }
-.rl-k{ display:flex; flex-direction:column; font-weight:600; font-size:14px; line-height:1.3; }
-.rl-v{ font-size:18px; font-weight:700; text-align:right; }
-.rl-b{ text-align:right; }
 .lv{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:650; }
 .lv::before{ content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
 .lv.good{ color:var(--good); } .lv.ok{ color:var(--muted); } .lv.warn{ color:var(--warn); }
@@ -737,9 +729,6 @@ table.splits td{ padding:8px 8px; } table.splits th{ padding:8px 8px; }
 .h-unit{ font-size:12px; font-weight:550; color:var(--faint); margin-left:4px; letter-spacing:0; }
 .g-pr{ grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); }
 @media (max-width:420px){ .g-pr{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; } }
-.rl-off{ margin:2px -12px; padding:8px 12px; border-radius:10px; border-bottom-color:transparent; box-shadow:inset 3px 0 0 var(--c); background:color-mix(in srgb, var(--c) 9%, transparent); }
-.rl-off.warn{ --c:var(--warn); } .rl-off.good{ --c:var(--good); }
-.rl-why{ font-style:normal; font-size:11.5px; font-weight:650; color:var(--c); margin-left:8px; }
 @media (min-width:1100px){
   .hv-card{ width:auto; grid-template-columns:200px 400px minmax(0,1fr); grid-template-rows:auto auto auto 1fr; gap:16px 40px; }
   .hv-card .hv-map, .hv-card .hv{ display:contents; }
@@ -798,10 +787,6 @@ td.nw, .nw{ white-space:nowrap; }
 
 /* Gestalt proximity: nested tiles inside a card use a tonal surface + spacing, not more borders */
 :root{ --tile:rgba(7,28,59,0.035); } [data-theme="dark"]{ --tile:rgba(255,255,255,0.045); }
-.ready-top{ border-bottom:none; padding-bottom:8px; }
-.ready-list{ gap:4px; }
-.rl, .rl:last-child{ border-bottom:none; background:var(--tile); border-radius:12px; padding:8px 12px; }
-.rl.rl-off{ margin:0; background:color-mix(in srgb, var(--c) 9%, transparent); }
 .act-card{ gap:8px; padding:8px; }
 .act-card .ac, .act-card .ac:nth-child(n){ border:none; background:var(--tile); border-radius:12px; }
 .act-mains{ gap:8px; padding:8px 8px 0; }
@@ -820,8 +805,6 @@ td.nw, .nw{ white-space:nowrap; }
 @media (max-width:760px){ .act-main + .act-main{ border:none; } }
 .strip.cards .sd.today .si{ box-shadow:inset 0 0 0 1.5px var(--acc-line, var(--text)); }
 @media (max-width:700px){ .gl, .gl:first-child{ border:none; } }
-.ready-rest{ margin-top:12px; line-height:1.45; }
-.ready-why{ margin:12px 0; font-size:14px; line-height:1.45; }
 /* easy-run check: icon + words, so it never relies on color */
 .easy-chk{ display:flex; gap:4px; align-items:flex-start; font-size:12px; font-weight:600; line-height:1.35; margin-top:2px; }
 .easy-chk svg{ width:13px; height:13px; flex:none; margin-top:1px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
@@ -853,10 +836,9 @@ section > .fold[open]:not(.fold-s) > summary{ margin-bottom:12px; }
 @media (prefers-reduced-motion:reduce){ .fold > summary::after{ transition:none; } }
 /* one wide element must never widen the page: that pushes the phone tab bar off screen */
 main.wrap{ overflow-x:clip; }
-.ready-more{ margin-top:8px; font-size:13px; }
 .today-act{ align-items:center; }
 .today-act .link{ margin-left:auto; font-size:13px; }
-@media (max-width:760px), (pointer:coarse){ .today-act .link, .ready-more{ min-height:44px; display:inline-flex; align-items:center; } }
+@media (max-width:760px), (pointer:coarse){ .today-act .link{ min-height:44px; display:inline-flex; align-items:center; } }
 /* ================================================================
    Soft style: warm paper, white rounded cards, Figtree, navy + amber + pale blue.
    Navy = Stronger and lifts, amber = Faster and runs, pale blue = Lighter and walks. They also differ by
@@ -887,6 +869,17 @@ h1{ font-size:clamp(26px,3vw,34px); letter-spacing:-.02em; } h2{ font-size:21px;
 .up-next{ border-radius:18px; }
 .tabs .wrap{ width:max-content; max-width:100%; }
 @media (min-width:721px){ .tabs .wrap{ background:var(--panel); border-radius:99px; padding:5px; margin-left:max(24px, calc((100vw - 1240px) / 2 + 24px)); gap:0; } .tab{ padding:10px 20px; } }
+/* status */
+:root[data-palette="soft"]{ --band:#EFE8DE; --sig:#B3A799; } :root[data-palette="soft"][data-theme="dark"]{ --band:#2A2521; --sig:#7D7268; }
+.status{ display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:28px 48px; padding:28px 32px; } .status + .more{ margin-top:14px; }
+.st-l{ display:flex; flex-direction:column; min-width:0; } .st-w{ font-size:34px; font-weight:750; letter-spacing:-.025em; line-height:1.1; text-wrap:balance; } .st-t{ font-size:16px; line-height:1.45; margin-top:8px; color:var(--muted); text-wrap:pretty; } .st-w + .st-t{ color:var(--text); }
+.st-r{ margin-top:auto; padding-top:24px; } .st-s{ display:flex; align-items:center; gap:12px; } .st-s b{ font-size:44px; font-weight:750; letter-spacing:-.03em; line-height:1; } .st-s span{ font-size:14px; line-height:1.35; color:var(--muted); max-width:27ch; } .sg svg{ display:block; }
+.st-b{ display:flex; align-items:flex-end; gap:5px; height:72px; margin-top:14px; } .st-b i{ flex:1; border-radius:99px; background:var(--dial-rest); min-width:0; } .st-b i.on{ background:var(--text); } .st-b i.no{ background:var(--bar-empty); } .st-x{ display:flex; justify-content:space-between; font-size:12px; color:var(--faint); margin-top:6px; } .st-x span:last-child{ color:var(--text); font-weight:650; }
+.sigs{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:28px 32px; min-width:0; } .sg{ min-width:0; } .sg-h span{ display:block; font-size:14px; color:var(--muted); } .sg-h em{ font-style:normal; font-size:14px; font-weight:650; display:flex; align-items:center; gap:4px; } .sg-h{ display:flex; flex-direction:column-reverse; }
+.sg-h{ flex-direction:column; } .sg-h em svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; } .sg-h em.good{ color:var(--good); } .sg-h em.warn{ color:var(--warn); } .sg-h em.none{ color:var(--faint); }
+.sg-v{ font-size:28px; font-weight:750; letter-spacing:-.025em; line-height:1.25; } .sg-v span{ font-size:15px; font-weight:500; color:var(--muted); margin-left:4px; letter-spacing:0; } .sg-s{ font-size:13px; color:var(--muted); margin-top:4px; line-height:1.35; }
+.ldb{ position:relative; height:16px; margin:19px 0; border-radius:8px; background:var(--tile); } .ldb .b{ position:absolute; top:0; bottom:0; border-radius:8px; background:var(--band); } .ldb .d{ position:absolute; top:2px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--text); }
+@media (max-width:980px){ .status{ grid-template-columns:minmax(0,1fr); } } @media (max-width:620px){ .status{ padding:20px 16px; gap:24px; } .sigs{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px 18px; } .st-w{ font-size:30px; } .sg-v{ font-size:25px; } }
 /* journey */
 .journey{ display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); gap:20px 48px; padding:28px 32px; align-items:center; }
 .jd{ display:flex; flex-direction:column; align-items:center; }
@@ -1061,8 +1054,8 @@ function niceMax(v){ if(!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Ma
 
 /* mini bars for tiles: last 7 days, today emphasised, missing days as faint stubs */
 const CHARTS = {}; let chartN = 0;
-function slot(fn){ const id = 'c' + (++chartN); CHARTS[id] = fn; return `<div class="cslot" data-c="${id}"></div>`; }
-function fillCharts(root){ root.querySelectorAll('.cslot').forEach(el => { const w = Math.round(el.clientWidth); if(!w || el.dataset.w == w) return; el.dataset.w = w; try{ el.innerHTML = CHARTS[el.dataset.c](Math.max(240, w)); }catch(e){ el.innerHTML = '<div class="empty">Chart error</div>'; errors.push(e.message); } }); }
+function slot(fn, min=240){ const id = 'c' + (++chartN); CHARTS[id] = fn; return `<div class="cslot" data-c="${id}" data-min="${min}"></div>`; }
+function fillCharts(root){ root.querySelectorAll('.cslot').forEach(el => { const w = Math.round(el.clientWidth); if(!w || el.dataset.w == w) return; el.dataset.w = w; try{ el.innerHTML = CHARTS[el.dataset.c](Math.max(+el.dataset.min || 240, w)); }catch(e){ el.innerHTML = '<div class="empty">Chart error</div>'; errors.push(e.message); } }); }
 let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => fillCharts(document.querySelector('.view.active')), 150); });
 const barChart = (a, o={}) => slot(W => _barChart(a, {...o, W}));
 const stackedBars = (a, c, o={}) => slot(W => _stackedBars(a, c, {...o, W}));
@@ -1448,31 +1441,25 @@ function actLine(a){
 /* ------------------------------------------------------------ TODAY */
 // notes that only restate a readiness metric (the readiness card already shows those)
 const RECOVERY_NOTE = /^(HRV \d|Short night|Resting HR is |Not enough recovery data)/;
+const activityLine = ts => { const v = l => (ts.find(t => t.label === l) || {}), s = v('Steps'), m = v('Intensity minutes'); return [isNum(s.value) ? `${fmtInt(s.value)} steps today` : '', isNum(m.value) ? `${fmtInt(m.value)} of ${fmtInt(m.goal)} intensity minutes this week` : ''].filter(Boolean).join(', ') || 'Fills in as your watch syncs'; };
 function renderToday(){
   const T = DATA.today, R = T.recovery, el = $('#view-today'); const PS = DATA.training.planStatus;
   el.innerHTML = `
-  ${PS ? `<section class="first">${journeyCard(PS)}</section>` : ''}
-  <section class="${PS ? 'tight' : 'first'}">
-    <div class="today-grid">
-      <div class="card today-card tone-${esc(T.call.tone || 'neutral')}" id="call-card">
-        <div class="eyebrow">Today</div>
-        <div class="call-head">${esc(T.call.headline)}</div>
-        <div id="today-workout"></div>
-        ${(() => { const ns = T.call.notes.filter(n => !RECOVERY_NOTE.test(n)); return ns.length ? `<ul class="call-notes">${ns.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''; })()}
-      </div>
-      <div class="card ready-card">${readinessPanel(R, T.verdict)}</div>
-    </div>
-  </section>
-  ${PS ? `<section class="tight">${planTimeline(PS)}</section>` : `<section class="tight"><div class="sec-head"><h2>${weekStripTitle()}</h2></div>${weekStrip()}</section>`}
-  <section class="tight">${fuelCard()}</section>
-  ${DATA.checkin && DATA.checkin.isSunday ? `<section class="tight">${checkinCard(DATA.checkin.current)}</section>` : ''}
-  <section class="tight">
+  <section class="first"><div class="sec-head"><h2>How you’re doing</h2><span class="sec-note">${R.sleepNote ? esc(R.sleepNote) : 'This morning against your own usual range.'}</span></div>
+    ${statusCard(R, T.verdict)}
     <details class="more" id="rec-details"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
   </section>
-  <section>
-    <div class="sec-head"><h2>Daily activity</h2><span class="sec-note">Today so far. Numbers fill in as your watch syncs.</span></div>
-    ${activityCard(T.tiles)}
+  ${PS ? `<section><div class="sec-head"><h2>How you’re progressing</h2><span class="sec-note">${PS.startsInDays > 0 ? `Your plan starts ${fmtDow(PS.start)} ${fmtDay(PS.start)}.` : `Since you started on ${fmtDay(PS.start)}.`}</span></div>${journeyCard(PS)}</section>` : ''}
+  <section><div class="sec-head"><h2>Today and this week</h2></div>
+    <div class="card today-card tone-${esc(T.call.tone || 'neutral')}" id="call-card">
+      <div class="call-head">${esc(T.call.headline)}</div>
+      <div id="today-workout"></div>
+      ${(() => { const ns = T.call.notes.filter(n => !RECOVERY_NOTE.test(n)); return ns.length ? `<ul class="call-notes">${ns.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''; })()}
+    </div>
+    <div style="margin-top:16px">${PS ? planTimeline(PS) : weekStrip()}</div>
   </section>
+  ${DATA.checkin && DATA.checkin.isSunday ? `<section class="tight">${checkinCard(DATA.checkin.current)}</section>` : ''}
+  <section>${fold('today-act', foldHead('Daily activity and food', activityLine(T.tiles)), `${activityCard(T.tiles)}<div style="margin-top:16px">${fuelCard()}</div>`, '', innerWidth > 760)}</section>
   `;
   renderTodayWorkout(); bindJourney(PS);
   fillCharts(el); animateRings(el);
@@ -1514,8 +1501,8 @@ function dialSvg(PS, days){
 function dialRest(PS){
   if(PS.finished) return ['Plan complete', 'Time to pick the next goal'];
   if(PS.startsInDays > 0) return ['Starts soon', `${fmtDow(PS.start)} ${fmtDay(PS.start)}`];
-  const left = Math.max(0, Math.round((dt(PS.end) - dt(DATA.meta.today)) / 864e5));
-  return [`Week ${PS.week}`, `${left} day${left === 1 ? '' : 's'} to go`];
+  const n = dialDays.filter(d => d.did).length;
+  return [`${n} day${n === 1 ? '' : 's'}`, 'trained so far'];
 }
 function dialDay(d){
   const when = `${fmtDow(d.iso)} ${fmtDay(d.iso)}`;
@@ -1540,12 +1527,28 @@ function goalPath(g, W){
 const leadGoal = gid => { const gs = DATA.progress.goals.filter(g => g.group === gid); return gs.find(g => g.lead) || gs.find(g => g.by) || gs[0]; };
 const withUnit = (v, g) => { const u = unitStr(g); return fmtBy(v, g.fmt === '1' && v % 1 === 0 ? '0' : g.fmt) + (u ? (u.startsWith('/') || u === '%' ? '' : ' ') + u : ''); };
 const LEAD_NAME = {long_run_min:'longest recent run', long_run_mi:'longest recent run', weight:'7-day average', race_5k:'5K, Garmin’s prediction', race_10k:'10K, Garmin’s prediction', race_half:'half marathon, Garmin’s prediction'};
+/* the headline of each goal is the change since the plan began */
+function goalChange(g){
+  if(!isNum(g.current) || !isNum(g.baseline)) return null;
+  const d = g.current - g.baseline, better = g.better === 'lower' ? d < 0 : d > 0, a = Math.abs(d);
+  if(g.fmt === 'time') return a < 1 ? 'Same as your start' : `${a >= 60 ? fmtTime(a) : `${Math.round(a)} seconds`} ${better ? 'faster' : 'slower'}`;
+  if(g.metric === 'long_run_min') return Math.round(a) < 1 ? 'Same as your start' : `${Math.round(a)} minutes ${better ? 'longer' : 'shorter'}`;
+  if(g.metric === 'weight') return a < .1 ? 'Same as your start' : `${fmt1(a)} lb ${d < 0 ? 'lighter' : 'heavier'}`;
+  return `${withUnit(a, g)} ${d > 0 ? 'up' : 'down'}`;
+}
+/* a second sign of progress for each group: the last four weeks against the four before */
+function alsoMoving(gid){
+  const I = k => (DATA.progress.improvements || []).find(x => x.key === k) || {}, was = (x, f) => isNum(x.current) && isNum(x.prev) ? `${f(x.current)} in the last 4 weeks, ${f(x.prev)} in the 4 before` : '';
+  if(gid === 'faster'){ const t = was(I('run_pace'), fmtPace); return t && `Average pace per mile: ${t}.`; }
+  if(gid === 'stronger'){ const t = was(I('strength_week'), fmt1); return t && `Lifts a week: ${t}.`; }
+  return '';
+}
 function journeyGoal(gid){
-  const g = leadGoal(gid); if(!g) return ''; const G = GROUP[gid], gs = DATA.progress.goals.filter(x => x.group === gid), st = ST[g.status] || ST['no-data'], has = isNum(g.current);
-  const ok = gs.filter(x => ['achieved','ahead','on-track'].includes(x.status)).length, behind = gs.filter(x => x.status === 'behind').length;
+  const g = leadGoal(gid); if(!g) return ''; const G = GROUP[gid], gs = DATA.progress.goals.filter(x => x.group === gid), st = ST[g.status] || ST['no-data'], has = isNum(g.current), ch = g.status === 'not-started' ? null : goalChange(g);
+  const sub = has ? `${ch ? 'Now ' : ''}${withUnit(g.current, g)}, ${esc(LEAD_NAME[g.metric] || g.name)}` : '';
   return `<button class="jg" data-view="progress" style="--g:${G.c}"><span class="jg-h"><b>${esc(G.label)}</b><span class="pill ${st[0]}">${st[1]}${st[2]}</span></span>
-    <span class="jg-v"><b class="num">${has ? withUnit(g.current, g) : g.metric === 'weight' ? 'No weigh-in yet' : 'No data yet'}</b><span>${has ? esc(LEAD_NAME[g.metric] || g.name) : ''}</span><em class="num">Goal ${withUnit(g.target, g)}</em></span>
-    ${g.by ? slot(W => goalPath(g, W)) : ''}<span class="jg-f">${has || ok || behind ? `${ok} of ${gs.length} goals on track${behind ? `, ${behind} behind` : ''}` : esc(groupWait(gs).sub)}</span></button>`;
+    <span class="jg-v"><b>${ch || (has ? withUnit(g.current, g) : g.metric === 'weight' ? 'No weigh-in yet' : 'No data yet')}</b><span class="num">${sub}</span><em class="num">Goal ${withUnit(g.target, g)}</em></span>
+    ${g.by ? slot(W => goalPath(g, W)) : ''}<span class="jg-f">${has ? alsoMoving(gid) : esc(groupWait(gs).sub)}</span></button>`;
 }
 let dialDays = [];
 function journeyCard(PS){
@@ -1601,53 +1604,50 @@ function planLine(PS){
   return `<section class="first"><div class="plan-line"><b>${esc(head)}</b>${b && !PS.finished ? `<span>Block ${b.n}: ${esc(b.focus)}</span>` : ''}${sb.next && !PS.finished ? `<span class="muted">Next check-in ${fmtDay(sb.next)}</span>` : ''}${PS.startsInDays === 0 && isNum(PS.runMiThisWeek) ? `<span class="muted">${fmt1(PS.runMiThisWeek)} mi run this week${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''}</span>` : ''}</div></section>`;
 }
 
-/* readiness: progressive disclosure. Only metrics that moved off your baseline show here;
-   the full set lives in Recovery details so the card answers "how recovered am I?" without repeating it. */
-const READY_FOCUS = true;
-const readyRow = ([k, v, sub, badge], flagOf) => { const f = flagOf(k); return `<div class="rl${f ? ' rl-off ' + f[1] : ''}"><span class="rl-k">${k}${f ? `<em class="rl-why">${esc(f[2])}</em>` : ''}<span class="tiny faint">${esc(sub)}</span></span><span class="rl-v num">${v}</span><span class="rl-b">${badge}</span></div>`; };
-function readyFocus(rows, flagOf, sleepShort){
-  const shown = rows.filter(r => flagOf(r[0])), rest = rows.filter(r => !flagOf(r[0]) && r[1] !== '—');
-  const missing = rows.filter(r => r[1] === '—').map(r => r[0].toLowerCase());
-  const restTxt = rest.length ? `${shown.length || sleepShort ? 'Everything else' : `All ${rest.length} metrics`} in your normal range: ${rest.map(r => r[0]).join(', ')}.` : '';
-  return `${shown.length ? `<div class="ready-list">${shown.map(r => readyRow(r, flagOf)).join('')}</div>` : ''}
-    <div class="ready-rest tiny muted">${esc(restTxt)}${missing.length ? ` No ${esc(missing.join(' or '))} reading yet.` : ''}</div>
-    <button class="link ready-more" data-open-rec>Recovery details →</button>`;
+/* The opening card: how your body is doing today. Each signal sits on its last 14 days, with the shaded band
+   showing your usual range, so "normal for you" can be seen rather than read. */
+function signalChart(pts, band, W, tone){
+  const H = 54, L = 6, Rr = 8, T = 7, B = 7, vs = pts.map(p => p.v).filter(isNum); if(!vs.length) return '';
+  const all = band ? [...vs, ...band] : vs; let lo = Math.min(...all), hi = Math.max(...all); if(hi - lo < 1){ hi += .5; lo -= .5; }
+  const x = i => L + i * (W - L - Rr) / (pts.length - 1), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B), n = pts.length - 1;
+  let d = '', pen = false; pts.forEach((p, i) => { if(!isNum(p.v)) return; d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`; pen = true; });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${band ? `<rect x="0" y="${y(band[1]).toFixed(1)}" width="${W}" height="${Math.max(3, y(band[0]) - y(band[1])).toFixed(1)}" rx="8" fill="var(--band)"/>` : ''}
+    <path d="${d}" fill="none" stroke="var(--sig)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p, i) => isNum(p.v) && i < n ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="2.4" fill="var(--sig)"/>` : '').join('')}
+    ${isNum(pts[n].v) ? `<circle cx="${x(n)}" cy="${y(pts[n].v)}" r="6" fill="${tone === 'warn' ? 'var(--warn)' : 'var(--text)'}" stroke="var(--panel)" stroke-width="2"/>` : ''}</svg>`;
 }
-function readinessPanel(R, V){
+function bodySignals(R){
+  const U = R.usual || {}, h = R.hrv || {}, bb = R.bb || {}, st = R.stress || {}, s = R.sleep, tl = R.trainingStatus || {}, out = [];
+  const rng = (a, u) => a ? `Usual ${fmtBy(a[0], u === 'h' ? '1' : '0')} to ${fmtBy(a[1], u === 'h' ? '1' : '0')}${u ? ' ' + u : ''}` : 'Still learning your usual range';
+  const add = (k, name, val, unit, tone, word, sub, band) => out.push({k, name, val, unit, tone, word, sub, band});
+  if(s){ const H = s.totalSec / 3600; add('sleep', R.sleepNote ? 'Sleep, night before' : 'Sleep', fmtHM(s.totalSec), '', H >= 7 ? 'good' : 'warn', H >= 7 ? 'Full night' : H >= 6 ? 'A bit short' : 'Short', `Target 7 h. ${rng(U.sleep, 'h')}${s.score ? `, score ${s.score}` : ''}`, U.sleep); }
+  else add('sleep', 'Sleep', '—', '', 'none', 'Not synced', rng(U.sleep, 'h'), U.sleep);
+  const hb = isNum(h.low) ? [h.low, h.high] : U.hrv;
+  if(isNum(h.lastNight)) add('hrv', 'HRV overnight', fmtInt(h.lastNight), 'ms', hb && h.lastNight < hb[0] ? 'warn' : 'good', !hb ? 'Recorded' : h.lastNight < hb[0] ? 'Below usual' : h.lastNight > hb[1] ? 'Above usual' : 'Normal', rng(hb, 'ms'), hb);
+  else add('hrv', 'HRV overnight', '—', '', 'none', 'No reading', rng(hb, 'ms'), hb);
+  if(isNum(R.rhr)){ const d = isNum(R.rhrAvg28) ? R.rhr - R.rhrAvg28 : 0; add('rhr', 'Resting heart rate', String(R.rhr), 'bpm', d >= 5 ? 'warn' : 'good', d >= 5 ? 'Higher than usual' : d <= -3 ? 'Lower than usual' : 'Normal', rng(U.rhr, 'bpm'), U.rhr); }
+  else add('rhr', 'Resting heart rate', '—', '', 'none', 'Not synced', rng(U.rhr, 'bpm'), U.rhr);
+  if(isNum(bb.bbWake)) add('bb', 'Body Battery', String(bb.bbWake), '', bb.bbWake < 40 ? 'warn' : 'good', bb.bbWake >= 70 ? 'Charged' : bb.bbWake >= 40 ? 'Partly charged' : 'Low', `On waking. ${rng(U.bb, '')}${isNum(bb.bbNow) ? `, now ${bb.bbNow}` : ''}`, U.bb);
+  else add('bb', 'Body Battery', '—', '', 'none', 'Not synced', isNum(bb.bbNow) ? `Now ${bb.bbNow}` : rng(U.bb, ''), U.bb);
+  if(isNum(st.avg)) add('stress', 'Stress today', String(st.avg), '', st.avg > 50 ? 'warn' : 'good', st.avg <= 25 ? 'Calm' : st.avg <= 50 ? 'Moderate' : 'High', rng(U.stress, ''), U.stress);
+  if(isNum(tl.acwr)) add('load', 'Training load', fmtInt(tl.acuteLoad), '', tl.acwr > 1.5 ? 'warn' : 'good', tl.acwr > 1.5 ? 'High jump' : tl.acwr > 1.3 ? 'Climbing' : tl.acwr >= .8 ? 'Steady' : 'Lighter', isNum(tl.chronicLoad) ? `Last 7 days. Your 4-week level is ${fmtInt(tl.chronicLoad)}` : '', null);
+  return out;
+}
+function loadBar(tl){ const a = tl.acuteLoad, c = tl.chronicLoad; if(!isNum(a) || !isNum(c) || c <= 0) return ''; const max = Math.max(a, c * 1.5), p = v => (v / max * 100).toFixed(1) + '%';
+  return `<div class="ldb"><i class="b" style="left:${p(c * .8)};width:${((Math.min(max, c * 1.3) - c * .8) / max * 100).toFixed(1)}%"></i><i class="d" style="left:${p(a)}"></i></div>`; }
+function statusCard(R, V){
   V = V || {level:'unknown', word:'No reading yet', text:''};
-  const rows = [];
-  const lv = (k, t) => `<span class="lv ${k}">${t}</span>`;
-  const rd = R.readiness;
-  const score = rd && isNum(rd.score) ? rd.score : null;
-  const sc = score == null ? null : score >= 75 ? 'good' : score >= 50 ? 'ok' : 'warn';
-  const s = R.sleep;
-  if(s) rows.push(['Sleep', `${fmtHM(s.totalSec)}`, s.score ? `score ${s.score} · 7-night avg ${fmt1(R.sleepAvg7)}h` : `7-night avg ${fmt1(R.sleepAvg7)}h`, s.totalSec >= 7*3600 ? lv('good','Full') : s.totalSec >= 6*3600 ? lv('ok','Short') : lv('warn','Low')]);
-  else rows.push(['Sleep', '—', 'Not synced yet', '']);
-  const h = R.hrv;
-  if(h && isNum(h.lastNight)){ const inR = isNum(h.low) ? (h.lastNight < h.low ? 'below' : h.lastNight > h.high ? 'above' : 'within') : null;
-    rows.push(['HRV', `${fmtInt(h.lastNight)}<span class="u">ms</span>`, isNum(h.low) ? `normal ${h.low}–${h.high}` : 'range still being learned', inR === 'below' ? lv('warn','Low') : inR ? lv('good','Normal') : '']); }
-  else rows.push(['HRV', '—', 'No reading last night', '']);
-  if(isNum(R.rhr)){ const d = isNum(R.rhrAvg28) ? R.rhr - R.rhrAvg28 : 0; rows.push(['Resting HR', `${R.rhr}<span class="u">bpm</span>`, isNum(R.rhrAvg28) ? `this morning · 4-wk avg ${fmtInt(R.rhrAvg28)}` : 'this morning', d >= 5 ? lv('warn','High') : lv('good','Normal')]); }
-  const bb = R.bb || {};
-  if(isNum(bb.bbNow) || isNum(bb.bbWake)) rows.push(['Body Battery', `${bb.bbNow ?? '—'}`, isNum(bb.bbWake) ? `woke at ${bb.bbWake}` : '', (bb.bbWake ?? bb.bbHigh ?? 0) >= 70 ? lv('good','Charged') : lv('ok','Low')]);
-  const st = R.stress || {};
-  if(isNum(st.avg)) rows.push(['Stress', `${st.avg}`, isNum(st.avg7) ? `7-day avg ${fmtInt(st.avg7)}` : '', st.avg <= 25 ? lv('good','Calm') : st.avg <= 50 ? lv('ok','Moderate') : lv('warn','High')]);
-  // flag at most two rows that moved meaningfully from your baseline, warnings first
-  const flags = [];
-  const sleepShort = s && !R.sleepNote && s.totalSec < 7*3600;   // already said in the verdict line, so no row of its own
-  if(s && !sleepShort && isNum(R.sleepAvg7)){ const d = s.totalSec / 3600 - R.sleepAvg7; if(Math.abs(d) >= 1) flags.push(['Sleep', d < 0 ? 'warn' : 'good', `${d > 0 ? '+' : '−'}${fmt1(Math.abs(d))}h vs avg`]); }
-  if(h && isNum(h.lastNight) && isNum(h.low) && (h.lastNight < h.low || h.lastNight > h.high)) flags.push(['HRV', h.lastNight < h.low ? 'warn' : 'good', h.lastNight < h.low ? 'below normal' : 'above normal']);
-  if(isNum(R.rhr) && isNum(R.rhrAvg28)){ const d = R.rhr - R.rhrAvg28; if(d >= 5 || d <= -3) flags.push(['Resting HR', d >= 5 ? 'warn' : 'good', `${d > 0 ? '+' : '−'}${fmtInt(Math.abs(d))} vs avg`]); }
-  if(isNum(st.avg) && isNum(st.avg7) && st.avg - st.avg7 >= 10) flags.push(['Stress', 'warn', `+${fmtInt(st.avg - st.avg7)} vs avg`]);
-  if(isNum(bb.bbWake) && bb.bbWake < 40) flags.push(['Body Battery', 'warn', 'low on waking']);
-  const top = flags.sort((a, b) => (a[1] === 'warn' ? 0 : 1) - (b[1] === 'warn' ? 0 : 1)).slice(0, 2);
-  const flagOf = k => top.find(f => f[0] === k);
-  return `<div class="ready-top">
-      ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc === 'good' ? 'var(--good)' : sc === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
-      <div><div class="eyebrow">Readiness</div><div class="ready-word">${esc(V.word)}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Garmin morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
+  const rd = R.readiness, score = rd && isNum(rd.score) ? rd.score : null, S = bodySignals(R), t14 = (R.trend || {}).readiness || [], n = t14.length - 1;
+  const rec = S.filter(x => x.tone !== 'none' && x.k !== 'load'), ok = rec.filter(x => x.tone === 'good').length;
+  const latest = R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` It was ${R.readinessLatest.score} after your workout.` : '';
+  return `<div class="card status"><div class="st-l">
+      <div class="st-w">${esc(V.word)}</div>
+      ${V.text ? `<p class="st-t">${esc(V.text)}</p>` : ''}${rec.length ? `<p class="st-t">${ok === rec.length ? `All ${ok} body signals look good.` : `${ok} of ${rec.length} body signals look good.`}</p>` : ''}
+      <div class="st-r"><div class="st-s"><b class="num">${score == null ? '—' : score}</b><span>${score == null ? 'No readiness score yet. Garmin gives one after a recorded night.' : `Garmin readiness out of 100.${latest}`}</span></div>
+      ${t14.some(p => isNum(p.v)) ? `<div class="st-b" role="img" aria-label="Readiness on the last 14 mornings: ${t14.filter(p => isNum(p.v)).map(p => `${fmtDay(p.date)} ${p.v}`).join(', ')}">${t14.map((p, i) => `<i class="${i === n ? 'on' : ''} ${isNum(p.v) ? '' : 'no'}" style="height:${isNum(p.v) ? Math.max(8, p.v) : 6}%" data-tip="${fmtDow(p.date)} ${fmtDay(p.date)}: ${isNum(p.v) ? p.v : 'no score'}"></i>`).join('')}</div><div class="st-x"><span>${fmtDay(t14[0].date)}</span><span>Today</span></div>` : ''}</div>
     </div>
-    ${V.text ? `<div class="ready-why">${esc(V.text)}</div>` : ''}
-    ${READY_FOCUS ? readyFocus(sleepShort ? rows.filter(r => r[0] !== 'Sleep') : rows, flagOf, sleepShort) : `<div class="ready-list">${rows.map(r => readyRow(r, flagOf)).join('')}</div>`}`;
+    <div class="sigs">${S.map(x => `<div class="sg"><div class="sg-h"><span>${x.name}</span><em class="${x.tone}">${x.tone === 'warn' ? ICON.down.replace('M5 9l7 7 7-7', 'M12 7v6M12 17v.01') : x.tone === 'good' ? ICON.check : ''}${x.word}</em></div>
+      <div class="sg-v num">${x.val}${x.unit ? `<span>${x.unit}</span>` : ''}</div>${x.k === 'load' ? loadBar(R.trainingStatus) : slot(W => signalChart((R.trend || {})[x.k] || [], x.band, W, x.tone), 80)}<div class="sg-s">${x.sub}</div></div>`).join('')}</div>
+  </div>`;
 }
 
 /* goal pillars: one column per thing you're training for */

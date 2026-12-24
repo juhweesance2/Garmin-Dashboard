@@ -671,6 +671,19 @@ def easy_cap(p):
     return Z2_MAX_HR
 
 
+GENERIC_NAME = re.compile(r"(^|\s)(running|strength|strength training|walking|cycling|cardio)$", re.I)
+
+
+def with_plan_name(ctx, b):
+    """Garmin's stock names ("Richmond Running", "Strength") say little, so a finished session also carries
+    the plan's short name ("Easy run", "Lift A"). Names you typed yourself in Garmin are left alone."""
+    if GENERIC_NAME.search(b.get("name") or ""):
+        p = next((p for p in plan_for(ctx, parse_date(b["date"])) if p.get("cat") == b["cat"]), None)
+        if p and p.get("title"):
+            b["planName"] = re.split(r":| · ", p["title"])[0]
+    return b
+
+
 def with_easy_cap(ctx, b):
     """Tag a finished run with the plan's easy cap, so the page can show whether it stayed easy."""
     if b["cat"] == "run":
@@ -692,7 +705,7 @@ def day_card(ctx, d):
         st = "done" if hit else ("today" if d == ctx.today else ("skipped" if p.get("optional") and d < ctx.today else ("missed" if d < ctx.today else "upcoming")))
         items.append({**p, "status": st, "easyCap": easy_cap(p)})
     extra = [a for a in done if a["cat"] not in {p.get("cat") for p in planned}]
-    return {"date": ds, "dow": DOW[d.weekday()], "planned": items, "activities": [with_easy_cap(ctx, act_brief(a)) for a in done],
+    return {"date": ds, "dow": DOW[d.weekday()], "planned": items, "activities": [with_plan_name(ctx, with_easy_cap(ctx, act_brief(a))) for a in done],
             "manual": manual, "extra": [act_brief(a) for a in extra],
             "note": (ctx.manual.get("notes") or {}).get(ds), "isToday": d == ctx.today, "isPast": d < ctx.today}
 
@@ -728,7 +741,7 @@ def act_brief(a):
 
 
 def act_full(ctx, a):
-    b = with_easy_cap(ctx, act_brief(a))
+    b = with_plan_name(ctx, with_easy_cap(ctx, act_brief(a)))
     det = ctx.details.get(str(a["id"])) or {}
     if det.get("splits"):
         b["splits"] = [{"mi": rnd((s.get("distM") or 0) / M_PER_MI, 2),
@@ -968,6 +981,18 @@ def next_target(work, rng):
     return {"lb": lb, "reps": goal, "why": f"same weight, aim for {goal} reps" + (f" (range {rng[0]}–{rng[1]})" if rng else "")}
 
 
+ODD_JUMP = 0.3  # strength doesn't move this much between two sessions; how a weight was entered does
+
+
+def odd_jump(points):
+    """True when a lift's last session is 30%+ away from the one before: worth checking, not a gain or a loss."""
+    if len(points) < 2:
+        return False
+    prev, last = points[-2], points[-1]
+    a, b = (prev["e1rm"], last["e1rm"]) if prev["e1rm"] and last["e1rm"] else (prev["topLb"], last["topLb"])
+    return bool(a and b and abs(b - a) / a >= ODD_JUMP)
+
+
 def build_progress(ctx, goals_cfg):
     t = ctx.today
     goals = eval_goals(ctx, goals_cfg)
@@ -999,6 +1024,7 @@ def build_progress(ctx, goals_cfg):
     for e in ex.values():
         e["next"] = next_target(e["points"][-1]["work"], rep_hi)
         e["repRange"] = rep_hi
+        e["check"] = odd_jump(e["points"])
     exercises = sorted(ex.values(), key=lambda e: -e["sessions"])[:12]
     ws = week_start(t)
     strength_weeks = []
@@ -1034,8 +1060,8 @@ def build_progress(ctx, goals_cfg):
         streak += 1
     adh = [week_adherence(ctx, ws - timedelta(days=7 * i)) for i in range(1, 13)]
     plan_streak = 0
-    for a in adh:
-        if a["pct"] is None or a["pct"] < 0.8:
+    for a in adh:  # the plan counts a minimum week as a win, so the streak does too
+        if a["pct"] is None or (a["pct"] < 0.8 and minimum_week_hit(ctx, parse_date(a["weekStart"]))["status"] != "hit"):
             break
         plan_streak += 1
     active28 = len({x["date"] for x in ctx.acts_in(t - timedelta(days=27), t)} | {m["date"] for m in ctx.manual_sessions if m["date"] >= (t - timedelta(days=27)).isoformat()})

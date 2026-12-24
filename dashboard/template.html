@@ -845,14 +845,14 @@ main.wrap{ overflow-x:clip; }
    lightness, so nothing depends on telling red from green. */
 @font-face{ font-family:'Figtree'; src:url(data:font/woff2;base64,__FONT__) format('woff2'); font-weight:300 900; font-display:swap; }
 :root[data-palette="soft"]{ --font:'Figtree', system-ui, sans-serif; --num:'Figtree', system-ui, sans-serif; --radius:26px; --radius-sm:18px; --shadow:none;
-  --bg:#F3EFE9; --panel:#FFFFFF; --raised:#F7F3EE; --border:#E9E2D9; --text:#2B2622; --muted:#645A51; --faint:#766B61; --tile:#F8F5F1; --neutral-bg:#F1ECE5; --bar-empty:#EFE9E1; --dial-rest:#D3C9BD;
+  --bg:#F3EFE9; --panel:#FFFFFF; --raised:#F7F3EE; --border:#E9E2D9; --text:#2B2622; --muted:#645A51; --faint:#766B61; --tile:#F8F5F1; --neutral-bg:#F1ECE5; --bar-empty:#EFE9E1;
   --strengthc:#1F4E8C; --strength-ink:#1F4E8C; --speed:#E08A2E; --endurance:#7FB2C4; --endurance-ink:#2F6A80; --speed-ink:#9A5410;
   --s-run:#E08A2E; --s-strength:#1F4E8C; --s-walk:#7FB2C4; --s-cycle:#7FB2C4; --s-other:#A99E92; --ink-blue:#1F4E8C; --ink-violet:#2F6A80; --ink-green:#A99E92; --ink-slate:#645A51;
   --good:#1F4E8C; --good-bg:#E3EBF6; --warn:#97490B; --warn-bg:#FBEBD8; --bad:#8E2A1B; --bad-bg:#F7E3DE; --ci-g:#1E7B45; --ci-g-bg:#DDF1E4;
   --on-run:#2B2622; --on-str:#FFFFFF; --on-walk:#2B2622; --on-pale:#2B2622; --acc:#2B2622; --acc-2:#2B2622; --on-acc:#FFFFFF; --acc-line:#2B2622; --acc-text:#2B2622; --kicker:var(--muted);
   --ring-s:#E08A2E; --ring-p:#2B2622; --ring-z:#1F4E8C; }
 :root[data-palette="soft"][data-theme="dark"]{
-  --bg:#000000; --panel:#161412; --raised:#211E1B; --border:#302B27; --text:#F5F0EA; --muted:#B8AEA4; --faint:#978C82; --tile:#1E1B19; --neutral-bg:#2A2622; --bar-empty:#2C2824; --dial-rest:#4A433D;
+  --bg:#000000; --panel:#161412; --raised:#211E1B; --border:#302B27; --text:#F5F0EA; --muted:#B8AEA4; --faint:#978C82; --tile:#1E1B19; --neutral-bg:#2A2622; --bar-empty:#2C2824;
   --strengthc:#6FA3E8; --strength-ink:#8DB7EF; --speed:#F2A24A; --endurance:#A9D3E2; --endurance-ink:#A9D3E2; --speed-ink:#F2A24A;
   --s-run:#F2A24A; --s-strength:#6FA3E8; --s-walk:#A9D3E2; --s-cycle:#A9D3E2; --s-other:#8A7F75; --ink-blue:#8DB7EF; --ink-violet:#A9D3E2; --ink-green:#8A7F75; --ink-slate:#B8AEA4;
   --good:#8DB7EF; --good-bg:#16253A; --warn:#F5B365; --warn-bg:#33210E; --bad:#FF9A84; --bad-bg:#3A1A14; --ci-g:#5BD48F; --ci-g-bg:#0F2A1B;
@@ -865,35 +865,24 @@ h1{ font-size:clamp(26px,3vw,34px); letter-spacing:-.02em; } h2{ font-size:21px;
 .pillar::before, .call-main::before{ display:none; } .pillar-head h3{ font-size:20px; color:var(--text); } .pillar-head h3::before{ content:""; display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--g); margin-right:8px; } a{ color:var(--ink-blue); }
 .strip.cards .si, .strip.cards .sd.today .si{ border:none; border-radius:16px; padding:12px; } .strip.cards .si:not(.rest) .si-t::before{ content:""; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:7px; background:var(--tc); }
 .strip.cards .sd.today .si{ box-shadow:inset 0 0 0 2px var(--text); } .strip.cards .si.rest{ background:var(--tile); }
-.cue{ border-left:none; border-radius:16px; background:var(--neutral-bg); }
+.cue{ border-left:none; padding:0; background:none; font-size:14px; color:var(--muted); }
 .up-next{ border-radius:18px; }
 .tabs .wrap{ width:max-content; max-width:100%; }
 @media (min-width:721px){ .tabs .wrap{ background:var(--panel); border-radius:99px; padding:5px; margin-left:max(24px, calc((100vw - 1240px) / 2 + 24px)); gap:0; } .tab{ padding:10px 20px; } }
+.seg-track i.seg{ box-shadow:none; border:none; } @media (max-width:620px){ .sec-head{ display:block; } .sec-head .sec-note{ display:block; margin-top:2px; } }
 /* status */
-:root[data-palette="soft"]{ --band:#EFE8DE; --sig:#B3A799; } :root[data-palette="soft"][data-theme="dark"]{ --band:#2A2521; --sig:#7D7268; }
-.status{ display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:28px 48px; padding:28px 32px; } .status + .more{ margin-top:14px; }
-.st-l{ display:flex; flex-direction:column; min-width:0; } .st-w{ font-size:34px; font-weight:750; letter-spacing:-.025em; line-height:1.1; text-wrap:balance; } .st-t{ font-size:16px; line-height:1.45; margin-top:8px; color:var(--muted); text-wrap:pretty; } .st-w + .st-t{ color:var(--text); }
-.st-r{ margin-top:auto; padding-top:24px; } .st-s{ display:flex; align-items:center; gap:12px; } .st-s b{ font-size:44px; font-weight:750; letter-spacing:-.03em; line-height:1; } .st-s span{ font-size:14px; line-height:1.35; color:var(--muted); max-width:27ch; } .sg svg{ display:block; }
-.st-b{ display:flex; align-items:flex-end; gap:5px; height:72px; margin-top:14px; } .st-b i{ flex:1; border-radius:99px; background:var(--dial-rest); min-width:0; } .st-b i.on{ background:var(--text); } .st-b i.no{ background:var(--bar-empty); } .st-x{ display:flex; justify-content:space-between; font-size:12px; color:var(--faint); margin-top:6px; } .st-x span:last-child{ color:var(--text); font-weight:650; }
-.sigs{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:28px 32px; min-width:0; } .sg{ min-width:0; } .sg-h span{ display:block; font-size:14px; color:var(--muted); } .sg-h em{ font-style:normal; font-size:14px; font-weight:650; display:flex; align-items:center; gap:4px; } .sg-h{ display:flex; flex-direction:column-reverse; }
-.sg-h{ flex-direction:column; } .sg-h em svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; } .sg-h em.good{ color:var(--good); } .sg-h em.warn{ color:var(--warn); } .sg-h em.none{ color:var(--faint); }
-.sg-v{ font-size:28px; font-weight:750; letter-spacing:-.025em; line-height:1.25; } .sg-v span{ font-size:15px; font-weight:500; color:var(--muted); margin-left:4px; letter-spacing:0; } .sg-s{ font-size:13px; color:var(--muted); margin-top:4px; line-height:1.35; }
-.ldb{ position:relative; height:16px; margin:19px 0; border-radius:8px; background:var(--tile); } .ldb .b{ position:absolute; top:0; bottom:0; border-radius:8px; background:var(--band); } .ldb .d{ position:absolute; top:2px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--text); }
-@media (max-width:980px){ .status{ grid-template-columns:minmax(0,1fr); } } @media (max-width:620px){ .status{ padding:20px 16px; gap:24px; } .sigs{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px 18px; } .st-w{ font-size:30px; } .sg-v{ font-size:25px; } }
-/* journey */
-.journey{ display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); gap:20px 48px; padding:28px 32px; align-items:center; }
-.jd{ display:flex; flex-direction:column; align-items:center; }
-.dial{ position:relative; width:100%; max-width:440px; aspect-ratio:1; touch-action:manipulation; border-radius:50%; cursor:default; } .dial:focus-visible{ outline-offset:2px; border-radius:50%; } .dial svg{ width:100%; height:100%; display:block; }
-.dial .sp{ transition:opacity .18s cubic-bezier(.16,1,.3,1); } .dial .sp.plan{ opacity:.3; } .dial.picking .sp{ opacity:.32; } .dial.picking .sp.plan{ opacity:.16; } .dial.picking .sp.sel{ opacity:1; }
-.wkn text{ font:600 11px var(--font); fill:var(--faint); text-anchor:middle; dominant-baseline:central; } .wkn text.on{ fill:var(--text); font-weight:800; font-size:14px; }
-.dial-c{ position:absolute; inset:0; margin:auto; width:34%; height:34%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; } .dial-c b{ font-size:29px; font-weight:750; letter-spacing:-.025em; line-height:1.08; } .dial-c b.sm{ font-size:20px; } .dial-c span{ text-wrap:balance; font-size:14px; line-height:1.25; color:var(--muted); margin-top:3px; }
-.dial-k{ display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; margin-top:12px; font-size:14px; color:var(--muted); } .dial-k span{ display:inline-flex; align-items:center; gap:7px; } .dial-k i{ width:11px; height:11px; border-radius:50%; } .dial-k .pl{ background:color-mix(in srgb, var(--s-run) 32%, var(--panel)); }
-.dial-n{ font-size:14px; color:var(--muted); margin-top:2px; text-align:center; }
-.jgs{ min-width:0; display:grid; } .jg{ display:block; width:100%; min-width:0; text-align:left; padding:18px 0; border-bottom:1px solid var(--border); } .jg:first-child{ padding-top:0; } .jg:last-child{ border:none; padding-bottom:0; }
-.jg-h, .jg-v{ display:flex; align-items:baseline; gap:4px 10px; } .jg-h{ justify-content:space-between; align-items:center; } .jg-h > b{ font-size:17px; font-weight:700; } .jg-h > b::before{ content:""; display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--g); margin-right:8px; }
-.jg-v > b{ font-size:28px; font-weight:750; letter-spacing:-.025em; white-space:nowrap; } .jg-v > span{ font-size:14px; color:var(--muted); } .jg-v em{ font-style:normal; font-weight:650; font-size:15px; margin-left:auto; white-space:nowrap; } .jg .cslot{ margin-top:2px; } .jg-f{ display:block; font-size:14px; color:var(--muted); margin-top:4px; } .jg:hover .jg-h > b{ text-decoration:underline; text-underline-offset:4px; }
-@media (max-width:980px){ .journey{ grid-template-columns:minmax(0,1fr); gap:28px; } }
-@media (max-width:620px){ .journey{ padding:16px; } .dial{ width:calc(100% + 20px); margin:-6px -10px; } .jg-v{ flex-wrap:wrap; } .jg-v > b{ font-size:25px; } .wkn text{ font-size:13px; } .wkn text.on{ font-size:16px; } .dial-c b{ font-size:25px; } .dial-c b.sm{ font-size:17px; } .dial-c span{ font-size:13px; } }
+.status{ display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:32px 56px; padding:32px; } .status + .more{ margin-top:14px; }
+.st-l{ display:flex; flex-direction:column; justify-content:space-between; gap:24px; min-width:0; } .st-w{ font-size:36px; font-weight:750; letter-spacing:-.025em; line-height:1.1; text-wrap:balance; } .st-t{ font-size:16px; line-height:1.45; margin-top:10px; color:var(--muted); text-wrap:pretty; }
+.st-s{ display:flex; align-items:center; gap:12px; } .st-s b{ font-size:52px; font-weight:750; letter-spacing:-.03em; line-height:1; } .st-s span, .st-n{ font-size:14px; line-height:1.35; color:var(--muted); }
+.sigs{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:32px 28px; min-width:0; } .sg{ min-width:0; } .sg dt{ font-size:14px; color:var(--muted); } .sg dd{ margin:0; } .sg b{ display:block; font-size:30px; font-weight:750; letter-spacing:-.025em; line-height:1.25; } .sg b span{ font-size:15px; font-weight:500; color:var(--muted); margin-left:4px; letter-spacing:0; }
+.sg em{ display:block; font-style:normal; font-size:15px; font-weight:650; } .sg em.warn{ color:var(--warn); } .sg em.none{ color:var(--faint); } .sg small{ display:block; font-size:13px; color:var(--muted); line-height:1.4; }
+/* progress: one bar per goal, from start to goal */
+.journey{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:48px; padding:32px; } .jg{ display:flex; flex-direction:column; min-width:0; text-align:left; }
+.jg-h{ font-size:15px; font-weight:650; } .jg-v{ font-size:27px; font-weight:750; letter-spacing:-.025em; line-height:1.2; margin-top:4px; text-wrap:balance; } .jg-n{ font-size:15px; color:var(--muted); margin:4px 0 20px; } .jg-n b{ color:var(--text); font-weight:650; }
+.jg-b{ display:block; height:14px; border-radius:99px; background:var(--bar-empty); margin-top:auto; } .jg-b i{ display:block; height:100%; border-radius:99px; background:var(--g); } .jg-e{ display:flex; justify-content:space-between; gap:8px; font-size:14px; color:var(--muted); margin-top:8px; }
+.jg-s{ display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:650; margin-top:10px; min-height:21px; } .jg-s svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; } .jg-s.good{ color:var(--good); } .jg-s.warn{ color:var(--warn); } .jg:not(:has(.jg-s)){ padding-bottom:31px; } .jg:hover .jg-h{ text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:980px){ .status{ grid-template-columns:minmax(0,1fr); } } @media (max-width:760px){ .journey{ grid-template-columns:minmax(0,1fr); gap:32px; } .jg:not(:has(.jg-s)){ padding-bottom:0; } }
+@media (max-width:620px){ .status, .journey{ padding:20px; } .st-w{ font-size:31px; } .sigs{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px 20px; } .sg b{ font-size:26px; } }
 </style>
 </head>
 <body>
@@ -1054,8 +1043,8 @@ function niceMax(v){ if(!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Ma
 
 /* mini bars for tiles: last 7 days, today emphasised, missing days as faint stubs */
 const CHARTS = {}; let chartN = 0;
-function slot(fn, min=240){ const id = 'c' + (++chartN); CHARTS[id] = fn; return `<div class="cslot" data-c="${id}" data-min="${min}"></div>`; }
-function fillCharts(root){ root.querySelectorAll('.cslot').forEach(el => { const w = Math.round(el.clientWidth); if(!w || el.dataset.w == w) return; el.dataset.w = w; try{ el.innerHTML = CHARTS[el.dataset.c](Math.max(+el.dataset.min || 240, w)); }catch(e){ el.innerHTML = '<div class="empty">Chart error</div>'; errors.push(e.message); } }); }
+function slot(fn){ const id = 'c' + (++chartN); CHARTS[id] = fn; return `<div class="cslot" data-c="${id}"></div>`; }
+function fillCharts(root){ root.querySelectorAll('.cslot').forEach(el => { const w = Math.round(el.clientWidth); if(!w || el.dataset.w == w) return; el.dataset.w = w; try{ el.innerHTML = CHARTS[el.dataset.c](Math.max(240, w)); }catch(e){ el.innerHTML = '<div class="empty">Chart error</div>'; errors.push(e.message); } }); }
 let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => fillCharts(document.querySelector('.view.active')), 150); });
 const barChart = (a, o={}) => slot(W => _barChart(a, {...o, W}));
 const stackedBars = (a, c, o={}) => slot(W => _stackedBars(a, c, {...o, W}));
@@ -1445,7 +1434,7 @@ const activityLine = ts => { const v = l => (ts.find(t => t.label === l) || {}),
 function renderToday(){
   const T = DATA.today, R = T.recovery, el = $('#view-today'); const PS = DATA.training.planStatus;
   el.innerHTML = `
-  <section class="first"><div class="sec-head"><h2>How you’re doing</h2><span class="sec-note">${R.sleepNote ? esc(R.sleepNote) : 'This morning against your own usual range.'}</span></div>
+  <section class="first"><div class="sec-head"><h2>How you’re doing</h2><span class="sec-note">${R.sleepNote ? esc(R.sleepNote) : 'This morning, from your watch.'}</span></div>
     ${statusCard(R, T.verdict)}
     <details class="more" id="rec-details"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
   </section>
@@ -1461,72 +1450,13 @@ function renderToday(){
   ${DATA.checkin && DATA.checkin.isSunday ? `<section class="tight">${checkinCard(DATA.checkin.current)}</section>` : ''}
   <section>${fold('today-act', foldHead('Daily activity and food', activityLine(T.tiles)), `${activityCard(T.tiles)}<div style="margin-top:16px">${fuelCard()}</div>`, '', innerWidth > 760)}</section>
   `;
-  renderTodayWorkout(); bindJourney(PS);
+  renderTodayWorkout();
   fillCharts(el); animateRings(el);
 }
 
-/* The top card: the whole plan as one dial, every day a spoke. Spoke length is minutes, so the long runs
-   can be seen growing toward the goal. Solid = recorded, pale = still planned. */
-const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-function planDays(PS){
-  const P = DATA.training.plan || {}, rec = {}, live = {}, today = DATA.meta.today, out = [];
-  ((DATA.progress.consistency || {}).heatmap || []).forEach(h => { rec[h.date] = h; });
-  allPlanCards().forEach(c => { live[c.date] = c.planned; });      // this week and next already include moved sessions
-  const mins = p => isNum(p.min) ? p.min : +((String(p.detail || '').match(/(\d+) min/) || [])[1] || 0);
-  const n = Math.round((dt(PS.end) - dt(PS.start)) / 864e5) + 1;
-  for(let i = 0; i < n; i++){
-    const d = dt(PS.start); d.setDate(d.getDate() + i); const iso = isoOf(d), wk = Math.floor(i / 7) + 1, dow = ['sun','mon','tue','wed','thu','fri','sat'][d.getDay()];
-    const base = (P.days || {})[dow] || [], over = ((P.weeks || {})[wk] || {})[dow] || [];
-    const plan = live[iso] || [...over.map(o => ({...(base.find(b => b.cat === o.cat) || {}), ...o})), ...base.filter(b => !over.some(o => o.cat === b.cat))];
-    const main = plan.find(p => p.cat !== 'other'), h = rec[iso], did = iso <= today && h && h.n > 0;
-    out.push({iso, i, wk, did, past: iso < today, today: iso === today, cats: did ? h.cats : main ? [main.cat] : [], min: did ? h.min : main ? mins(main) : 0, title: main ? main.title : 'Rest day'});
-  }
-  return out;
-}
-const allPlanCards = () => [...DATA.training.thisWeek, ...DATA.training.nextWeek];
-const DIAL = {R:200, IN:98, K:.98};
-function dialSvg(PS, days){
-  const {R, IN, K} = DIAL, n = days.length, gap = 1.6, step = (360 - gap * PS.weeks) / n, col = c => (CAT[c] || CAT.other).c;
-  const ang = d => (d.i * step + (d.wk - .5) * gap + step / 2 - 90) * Math.PI / 180, pt = (a, r) => `${(R + r * Math.cos(a)).toFixed(1)} ${(R + r * Math.sin(a)).toFixed(1)}`;
-  const seg = (a, r0, r1, c, w, o = 1) => `<path d="M${pt(a, r0)}L${pt(a, r1)}" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`;
-  const spokes = days.map(d => { const a = ang(d), L = Math.min(100, d.min) * K, r1 = IN + Math.max(5, L);
-    if(d.did && d.cats.length > 1){ const m = IN + L / 2; return `<g class="sp" data-i="${d.i}">${seg(a, IN, m, col(d.cats[0]), 6.4)}${seg(a, m, r1, col(d.cats[1]), 6.4)}</g>`; }
-    if(d.did) return `<g class="sp" data-i="${d.i}">${seg(a, IN, r1, col(d.cats[0]), 6.4)}</g>`;
-    if(d.past || !d.min) return `<g class="sp" data-i="${d.i}">${seg(a, IN, IN + .1, 'var(--dial-rest)', 4.5)}</g>`;
-    return `<g class="sp plan" data-i="${d.i}">${seg(a, IN, r1, col(d.cats[0]), 6.4)}</g>`; }).join('');
-  const wks = Array.from({length: PS.weeks}, (_, w) => { const m = days.filter(d => d.wk === w + 1); if(!m.length) return ''; const a = (ang(m[0]) + ang(m[m.length - 1])) / 2; const [x, y] = pt(a, 84).split(' '); return `<text x="${x}" y="${y}" class="${w + 1 === PS.week && !PS.finished ? 'on' : ''}">${w + 1}</text>`; }).join('');
-  const now = days.find(d => d.today), mark = now ? `<path d="M${pt(ang(now), IN - 5)}L${pt(ang(now), IN + Math.max(5, Math.min(100, now.min) * K) + 9)}" stroke="var(--text)" stroke-width="2.2"/><circle cx="${pt(ang(now), IN + Math.max(5, Math.min(100, now.min) * K) + 11).split(' ')[0]}" cy="${pt(ang(now), IN + Math.max(5, Math.min(100, now.min) * K) + 11).split(' ')[1]}" r="4.5" fill="var(--text)"/>` : '';
-  return `<svg viewBox="0 0 ${R * 2} ${R * 2}" aria-hidden="true"><g fill="none" stroke-linecap="round">${spokes}${mark}</g><g class="wkn">${wks}</g></svg>`;
-}
-function dialRest(PS){
-  if(PS.finished) return ['Plan complete', 'Time to pick the next goal'];
-  if(PS.startsInDays > 0) return ['Starts soon', `${fmtDow(PS.start)} ${fmtDay(PS.start)}`];
-  const n = dialDays.filter(d => d.did).length;
-  return [`${n} day${n === 1 ? '' : 's'}`, 'trained so far'];
-}
-function dialDay(d){
-  const when = `${fmtDow(d.iso)} ${fmtDay(d.iso)}`;
-  if(d.did) return [`${Math.round(d.min)} min`, `${d.cats.map(c => (CAT[c] || CAT.other).label).join(' + ')}, ${when}`];
-  if(d.past) return ['No workout', when];
-  return [d.title.split(' · ')[0].split(':')[0], `${d.min ? `${d.min} min, ` : ''}${when}`];
-}
-/* one goal as a journey: dashed = the even path from start to target, solid = what happened */
-function goalPath(g, W){
-  const H = 84, L = 7, Rr = 12, T = 10, B = 20, a = dt(g.start).getTime(), b = dt(g.by).getTime(), t = dt(DATA.meta.today).getTime();
-  let pts = (g.metric === 'race_5k' ? (DATA.progress.series.predictions || []).map(p => ({date: p.date, v: p['5K']})) : g.spark || []).filter(p => isNum(p.v) && p.date > g.start && p.date <= g.by);
-  if(isNum(g.baseline)) pts = [{date: g.start, v: g.baseline}, ...pts];
-  if(!isNum(g.current)) pts = [];
-  const from = isNum(g.baseline) ? g.baseline : (pts[0] || {}).v; if(!isNum(from) || b <= a) return '';
-  const vs = [from, g.target, ...pts.map(p => p.v)], lo = Math.min(...vs), hi = Math.max(...vs), x = q => L + (q - a) / (b - a) * (W - L - Rr), y = v => { const f = hi === lo ? .5 : (v - lo) / (hi - lo); return T + (g.better === 'lower' ? f : 1 - f) * (H - T - B); };
-  const P = pts.map(p => `${x(dt(p.date).getTime()).toFixed(1)} ${y(p.v).toFixed(1)}`), e = P[P.length - 1];
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M${x(a)} ${y(from)}L${x(b)} ${y(g.target)}" fill="none" stroke="var(--faint)" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round"/>
-    <circle cx="${x(b)}" cy="${y(g.target)}" r="6" fill="var(--panel)" stroke="var(--g)" stroke-width="3"/>
-    ${e ? `<path d="M${P.join('L')}" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${e.split(' ')[0]}" cy="${e.split(' ')[1]}" r="6" fill="var(--g)"/>` : `<circle cx="${x(a)}" cy="${y(from)}" r="4" fill="var(--faint)"/>`}
-    <text class="lbl" x="${L}" y="${H - 3}">${fmtDay(g.start)}</text>${t > a && t < b && x(t) > 70 && x(t) < W - 70 ? `<text class="lbl" x="${x(t)}" y="${H - 3}" text-anchor="middle">Today</text>` : ''}<text class="lbl" x="${W}" y="${H - 3}" text-anchor="end">${fmtDay(g.by)}</text></svg>`;
-}
 const leadGoal = gid => { const gs = DATA.progress.goals.filter(g => g.group === gid); return gs.find(g => g.lead) || gs.find(g => g.by) || gs[0]; };
 const withUnit = (v, g) => { const u = unitStr(g); return fmtBy(v, g.fmt === '1' && v % 1 === 0 ? '0' : g.fmt) + (u ? (u.startsWith('/') || u === '%' ? '' : ' ') + u : ''); };
-const LEAD_NAME = {long_run_min:'longest recent run', long_run_mi:'longest recent run', weight:'7-day average', race_5k:'5K, Garmin’s prediction', race_10k:'10K, Garmin’s prediction', race_half:'half marathon, Garmin’s prediction'};
+const LEAD_NAME = {long_run_min:'Longest recent run', long_run_mi:'Longest recent run', weight:'7-day average', race_5k:'Predicted 5K', race_10k:'Predicted 10K', race_half:'Predicted half marathon'};
 /* the headline of each goal is the change since the plan began */
 function goalChange(g){
   if(!isNum(g.current) || !isNum(g.baseline)) return null;
@@ -1536,41 +1466,16 @@ function goalChange(g){
   if(g.metric === 'weight') return a < .1 ? 'Same as your start' : `${fmt1(a)} lb ${d < 0 ? 'lighter' : 'heavier'}`;
   return `${withUnit(a, g)} ${d > 0 ? 'up' : 'down'}`;
 }
-/* a second sign of progress for each group: the last four weeks against the four before */
-function alsoMoving(gid){
-  const I = k => (DATA.progress.improvements || []).find(x => x.key === k) || {}, was = (x, f) => isNum(x.current) && isNum(x.prev) ? `${f(x.current)} in the last 4 weeks, ${f(x.prev)} in the 4 before` : '';
-  if(gid === 'faster'){ const t = was(I('run_pace'), fmtPace); return t && `Average pace per mile: ${t}.`; }
-  if(gid === 'stronger'){ const t = was(I('strength_week'), fmt1); return t && `Lifts a week: ${t}.`; }
-  return '';
-}
 function journeyGoal(gid){
-  const g = leadGoal(gid); if(!g) return ''; const G = GROUP[gid], gs = DATA.progress.goals.filter(x => x.group === gid), st = ST[g.status] || ST['no-data'], has = isNum(g.current), ch = g.status === 'not-started' ? null : goalChange(g);
-  const sub = has ? `${ch ? 'Now ' : ''}${withUnit(g.current, g)}, ${esc(LEAD_NAME[g.metric] || g.name)}` : '';
-  return `<button class="jg" data-view="progress" style="--g:${G.c}"><span class="jg-h"><b>${esc(G.label)}</b><span class="pill ${st[0]}">${st[1]}${st[2]}</span></span>
-    <span class="jg-v"><b>${ch || (has ? withUnit(g.current, g) : g.metric === 'weight' ? 'No weigh-in yet' : 'No data yet')}</b><span class="num">${sub}</span><em class="num">Goal ${withUnit(g.target, g)}</em></span>
-    ${g.by ? slot(W => goalPath(g, W)) : ''}<span class="jg-f">${has ? alsoMoving(gid) : esc(groupWait(gs).sub)}</span></button>`;
+  const g = leadGoal(gid); if(!g) return ''; const G = GROUP[gid], gs = DATA.progress.goals.filter(x => x.group === gid), st = ST[g.status] || ST['no-data'], has = isNum(g.current), ch = g.status === 'not-started' ? null : goalChange(g), p = goalPos(g);
+  return `<button class="jg" data-view="progress" style="--g:${G.c}"><span class="jg-h">${esc(G.label)}</span>
+    <b class="jg-v">${ch || (has ? withUnit(g.current, g) : g.metric === 'weight' ? 'No weigh-in yet' : 'No data yet')}</b>
+    <span class="jg-n">${has ? `${esc(LEAD_NAME[g.metric] || g.name)}, now <b class="num">${withUnit(g.current, g)}</b>` : esc(groupWait(gs).sub)}</span>
+    <span class="jg-b" role="img" aria-label="${p == null ? 'No reading yet' : `${Math.round(p * 100)}% of the way from start to goal`}"><i style="width:${p == null ? 0 : Math.max(5, p * 100)}%"></i></span>
+    <span class="jg-e num"><span>${isNum(g.baseline) ? `Start ${withUnit(g.baseline, g)}` : ''}</span><span>Goal ${withUnit(g.target, g)}</span></span>
+    ${has ? `<span class="jg-s ${st[0]}">${st[1]}${st[2]}</span>` : ''}</button>`;
 }
-let dialDays = [];
-function journeyCard(PS){
-  dialDays = planDays(PS); const [a, b] = dialRest(PS), used = ['run','strength','walk'].filter(c => dialDays.some(d => d.cats.includes(c)));
-  const done = dialDays.filter(d => d.did).length;
-  return `<div class="card journey"><div class="jd">
-      <div class="dial" id="dial" tabindex="0" role="group" aria-label="Your ${PS.weeks}-week plan, one line per day. ${esc(a)}, ${esc(b)}. ${done} days with a workout so far. Use the arrow keys to read each day.">${dialSvg(PS, dialDays)}<div class="dial-c" aria-live="polite"><b id="dial-a">${esc(a)}</b><span id="dial-b">${esc(b)}</span></div></div>
-      <div class="dial-k">${used.map(c => `<span><i style="background:${CAT[c].c}"></i>${c === 'strength' ? 'Lift' : CAT[c].label}</span>`).join('')}<span><i class="pl"></i>Planned</span></div>
-      <p class="dial-n">Each line is a day. Longer means more minutes.</p></div>
-    <div class="jgs">${GOAL_GROUPS.map(journeyGoal).join('')}</div></div>`;
-}
-function bindJourney(PS){
-  const el = $('#dial'); if(!el) return; let cur = null;
-  const show = i => { if(i === cur) return; cur = i; const d = dialDays[i], [a, b] = d ? dialDay(d) : dialRest(PS); $('#dial-a').textContent = a; $('#dial-b').textContent = b; $('#dial-a').classList.toggle('sm', a.length > 9);
-    el.querySelectorAll('.sp.sel').forEach(x => x.classList.remove('sel')); el.classList.toggle('picking', !!d); if(d) el.querySelector(`.sp[data-i="${i}"]`).classList.add('sel'); };
-  const at = e => { const r = el.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; if(Math.hypot(x, y) < r.width * .19) return null; const t = (Math.atan2(y, x) * 180 / Math.PI + 450) % 360; return Math.min(dialDays.length - 1, Math.floor(t / 360 * dialDays.length)); };
-  el.addEventListener('pointermove', e => { if(e.pointerType === 'mouse') show(at(e)); });
-  el.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse') show(null); });
-  el.addEventListener('click', e => show(at(e)));
-  el.addEventListener('blur', () => show(null));
-  el.addEventListener('keydown', e => { const k = {ArrowRight:1, ArrowLeft:-1}[e.key]; if(e.key === 'Escape') show(null); if(!k) return; e.preventDefault(); const t = dialDays.findIndex(d => d.today); show(Math.max(0, Math.min(dialDays.length - 1, (cur == null ? Math.max(0, t) - k : cur) + k))); });
-}
+function journeyCard(PS){ return `<div class="card journey">${GOAL_GROUPS.map(journeyGoal).join('')}</div>`; }
 
 /* this week: the plan's block focus and the seven day cards */
 function planTimeline(PS){
@@ -1604,49 +1509,32 @@ function planLine(PS){
   return `<section class="first"><div class="plan-line"><b>${esc(head)}</b>${b && !PS.finished ? `<span>Block ${b.n}: ${esc(b.focus)}</span>` : ''}${sb.next && !PS.finished ? `<span class="muted">Next check-in ${fmtDay(sb.next)}</span>` : ''}${PS.startsInDays === 0 && isNum(PS.runMiThisWeek) ? `<span class="muted">${fmt1(PS.runMiThisWeek)} mi run this week${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''}</span>` : ''}</div></section>`;
 }
 
-/* The opening card: how your body is doing today. Each signal sits on its last 14 days, with the shaded band
-   showing your usual range, so "normal for you" can be seen rather than read. */
-function signalChart(pts, band, W, tone){
-  const H = 54, L = 6, Rr = 8, T = 7, B = 7, vs = pts.map(p => p.v).filter(isNum); if(!vs.length) return '';
-  const all = band ? [...vs, ...band] : vs; let lo = Math.min(...all), hi = Math.max(...all); if(hi - lo < 1){ hi += .5; lo -= .5; }
-  const x = i => L + i * (W - L - Rr) / (pts.length - 1), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B), n = pts.length - 1;
-  let d = '', pen = false; pts.forEach((p, i) => { if(!isNum(p.v)) return; d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`; pen = true; });
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${band ? `<rect x="0" y="${y(band[1]).toFixed(1)}" width="${W}" height="${Math.max(3, y(band[0]) - y(band[1])).toFixed(1)}" rx="8" fill="var(--band)"/>` : ''}
-    <path d="${d}" fill="none" stroke="var(--sig)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p, i) => isNum(p.v) && i < n ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="2.4" fill="var(--sig)"/>` : '').join('')}
-    ${isNum(pts[n].v) ? `<circle cx="${x(n)}" cy="${y(pts[n].v)}" r="6" fill="${tone === 'warn' ? 'var(--warn)' : 'var(--text)'}" stroke="var(--panel)" stroke-width="2"/>` : ''}</svg>`;
-}
+/* The opening card: how your body is doing today, in plain numbers. Trends live in Recovery details. */
 function bodySignals(R){
   const U = R.usual || {}, h = R.hrv || {}, bb = R.bb || {}, st = R.stress || {}, s = R.sleep, tl = R.trainingStatus || {}, out = [];
-  const rng = (a, u) => a ? `Usual ${fmtBy(a[0], u === 'h' ? '1' : '0')} to ${fmtBy(a[1], u === 'h' ? '1' : '0')}${u ? ' ' + u : ''}` : 'Still learning your usual range';
+  const rng = (a, u) => a ? `Usually ${fmtBy(a[0], u === 'h' ? '1' : '0')} to ${fmtBy(a[1], u === 'h' ? '1' : '0')}${u === 'h' ? ' h' : ''}` : 'Still learning your usual range';
   const add = (k, name, val, unit, tone, word, sub, band) => out.push({k, name, val, unit, tone, word, sub, band});
-  if(s){ const H = s.totalSec / 3600; add('sleep', R.sleepNote ? 'Sleep, night before' : 'Sleep', fmtHM(s.totalSec), '', H >= 7 ? 'good' : 'warn', H >= 7 ? 'Full night' : H >= 6 ? 'A bit short' : 'Short', `Target 7 h. ${rng(U.sleep, 'h')}${s.score ? `, score ${s.score}` : ''}`, U.sleep); }
+  if(s){ const H = s.totalSec / 3600; add('sleep', R.sleepNote ? 'Sleep, night before' : 'Sleep', fmtHM(s.totalSec), '', H >= 7 ? 'good' : 'warn', H >= 7 ? 'Full night' : H >= 6 ? 'A bit short' : 'Short', `Target 7 h${s.score ? `, score ${s.score}` : ''}`, U.sleep); }
   else add('sleep', 'Sleep', '—', '', 'none', 'Not synced', rng(U.sleep, 'h'), U.sleep);
   const hb = isNum(h.low) ? [h.low, h.high] : U.hrv;
   if(isNum(h.lastNight)) add('hrv', 'HRV overnight', fmtInt(h.lastNight), 'ms', hb && h.lastNight < hb[0] ? 'warn' : 'good', !hb ? 'Recorded' : h.lastNight < hb[0] ? 'Below usual' : h.lastNight > hb[1] ? 'Above usual' : 'Normal', rng(hb, 'ms'), hb);
   else add('hrv', 'HRV overnight', '—', '', 'none', 'No reading', rng(hb, 'ms'), hb);
   if(isNum(R.rhr)){ const d = isNum(R.rhrAvg28) ? R.rhr - R.rhrAvg28 : 0; add('rhr', 'Resting heart rate', String(R.rhr), 'bpm', d >= 5 ? 'warn' : 'good', d >= 5 ? 'Higher than usual' : d <= -3 ? 'Lower than usual' : 'Normal', rng(U.rhr, 'bpm'), U.rhr); }
   else add('rhr', 'Resting heart rate', '—', '', 'none', 'Not synced', rng(U.rhr, 'bpm'), U.rhr);
-  if(isNum(bb.bbWake)) add('bb', 'Body Battery', String(bb.bbWake), '', bb.bbWake < 40 ? 'warn' : 'good', bb.bbWake >= 70 ? 'Charged' : bb.bbWake >= 40 ? 'Partly charged' : 'Low', `On waking. ${rng(U.bb, '')}${isNum(bb.bbNow) ? `, now ${bb.bbNow}` : ''}`, U.bb);
+  if(isNum(bb.bbWake)) add('bb', 'Body Battery', String(bb.bbWake), '', bb.bbWake < 40 ? 'warn' : 'good', bb.bbWake >= 70 ? 'Charged' : bb.bbWake >= 40 ? 'Partly charged' : 'Low', `On waking${isNum(bb.bbNow) ? `, now ${bb.bbNow}` : ''}`, U.bb);
   else add('bb', 'Body Battery', '—', '', 'none', 'Not synced', isNum(bb.bbNow) ? `Now ${bb.bbNow}` : rng(U.bb, ''), U.bb);
   if(isNum(st.avg)) add('stress', 'Stress today', String(st.avg), '', st.avg > 50 ? 'warn' : 'good', st.avg <= 25 ? 'Calm' : st.avg <= 50 ? 'Moderate' : 'High', rng(U.stress, ''), U.stress);
-  if(isNum(tl.acwr)) add('load', 'Training load', fmtInt(tl.acuteLoad), '', tl.acwr > 1.5 ? 'warn' : 'good', tl.acwr > 1.5 ? 'High jump' : tl.acwr > 1.3 ? 'Climbing' : tl.acwr >= .8 ? 'Steady' : 'Lighter', isNum(tl.chronicLoad) ? `Last 7 days. Your 4-week level is ${fmtInt(tl.chronicLoad)}` : '', null);
+  if(isNum(tl.acwr)) add('load', 'Training load', fmtInt(tl.acuteLoad), '', tl.acwr > 1.5 ? 'warn' : 'good', tl.acwr > 1.5 ? 'High jump' : tl.acwr > 1.3 ? 'Climbing' : tl.acwr >= .8 ? 'Steady' : 'Lighter', isNum(tl.chronicLoad) ? `Usually about ${fmtInt(tl.chronicLoad)}` : '', null);
   return out;
 }
-function loadBar(tl){ const a = tl.acuteLoad, c = tl.chronicLoad; if(!isNum(a) || !isNum(c) || c <= 0) return ''; const max = Math.max(a, c * 1.5), p = v => (v / max * 100).toFixed(1) + '%';
-  return `<div class="ldb"><i class="b" style="left:${p(c * .8)};width:${((Math.min(max, c * 1.3) - c * .8) / max * 100).toFixed(1)}%"></i><i class="d" style="left:${p(a)}"></i></div>`; }
 function statusCard(R, V){
   V = V || {level:'unknown', word:'No reading yet', text:''};
-  const rd = R.readiness, score = rd && isNum(rd.score) ? rd.score : null, S = bodySignals(R), t14 = (R.trend || {}).readiness || [], n = t14.length - 1;
-  const rec = S.filter(x => x.tone !== 'none' && x.k !== 'load'), ok = rec.filter(x => x.tone === 'good').length;
-  const latest = R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` It was ${R.readinessLatest.score} after your workout.` : '';
+  const rd = R.readiness, score = rd && isNum(rd.score) ? rd.score : null, S = bodySignals(R);
   return `<div class="card status"><div class="st-l">
-      <div class="st-w">${esc(V.word)}</div>
-      ${V.text ? `<p class="st-t">${esc(V.text)}</p>` : ''}${rec.length ? `<p class="st-t">${ok === rec.length ? `All ${ok} body signals look good.` : `${ok} of ${rec.length} body signals look good.`}</p>` : ''}
-      <div class="st-r"><div class="st-s"><b class="num">${score == null ? '—' : score}</b><span>${score == null ? 'No readiness score yet. Garmin gives one after a recorded night.' : `Garmin readiness out of 100.${latest}`}</span></div>
-      ${t14.some(p => isNum(p.v)) ? `<div class="st-b" role="img" aria-label="Readiness on the last 14 mornings: ${t14.filter(p => isNum(p.v)).map(p => `${fmtDay(p.date)} ${p.v}`).join(', ')}">${t14.map((p, i) => `<i class="${i === n ? 'on' : ''} ${isNum(p.v) ? '' : 'no'}" style="height:${isNum(p.v) ? Math.max(8, p.v) : 6}%" data-tip="${fmtDow(p.date)} ${fmtDay(p.date)}: ${isNum(p.v) ? p.v : 'no score'}"></i>`).join('')}</div><div class="st-x"><span>${fmtDay(t14[0].date)}</span><span>Today</span></div>` : ''}</div>
+      <div><div class="st-w">${esc(V.word)}</div>${V.text ? `<p class="st-t">${esc(V.text)}</p>` : ''}</div>
+      ${score == null ? '<p class="st-n">No readiness score yet. Garmin gives one after a recorded night.</p>' : `<div class="st-s"><b class="num">${score}</b><span>Readiness<br>out of 100</span></div>`}
     </div>
-    <div class="sigs">${S.map(x => `<div class="sg"><div class="sg-h"><span>${x.name}</span><em class="${x.tone}">${x.tone === 'warn' ? ICON.down.replace('M5 9l7 7 7-7', 'M12 7v6M12 17v.01') : x.tone === 'good' ? ICON.check : ''}${x.word}</em></div>
-      <div class="sg-v num">${x.val}${x.unit ? `<span>${x.unit}</span>` : ''}</div>${x.k === 'load' ? loadBar(R.trainingStatus) : slot(W => signalChart((R.trend || {})[x.k] || [], x.band, W, x.tone), 80)}<div class="sg-s">${x.sub}</div></div>`).join('')}</div>
+    <dl class="sigs">${S.map(x => `<div class="sg"><dt>${x.name}</dt><dd><b class="num">${x.val}${x.unit ? `<span>${x.unit}</span>` : ''}</b><em class="${x.tone}">${x.word}</em><small>${x.sub}</small></dd></div>`).join('')}</dl>
   </div>`;
 }
 
@@ -1750,7 +1638,7 @@ function activityCard(tiles){
   const steps = st ? `<div class="act-main">
     <div class="act-top"><div class="eyebrow">Steps today</div>${sPast.length ? `<span class="pill ${sMet >= sPast.length / 2 ? 'good' : 'neutral'}">Goal hit ${sMet} of last ${sPast.length} days</span>` : ''}</div>
     <div class="fuel-big num">${isNum(sv) ? fmtInt(sv) : '—'}${sGoal ? `<span class="u">/ ${fmtInt(sGoal)}</span>` : ''}</div>
-    <div class="track act-track" style="--g:${good}"><i style="width:${sGoal && isNum(sv) ? Math.min(100, sv / sGoal * 100) : 0}%"></i>${isNum(st.avg7) && sGoal ? `<em style="left:${Math.min(100, st.avg7 / sGoal * 100)}%" data-tip="Your 7-day average: ${fmtInt(st.avg7)}"></em>` : ''}</div>
+    <div class="track act-track" style="--g:${good}"><i style="width:${sGoal && isNum(sv) ? Math.min(100, sv / sGoal * 100) : 0}%"></i></div>
     <div class="tiny muted">${sLeft == null ? 'No steps synced yet today' : sLeft ? `<b>${fmtInt(sLeft)}</b> to go` : '<b>Goal hit</b> for today'}${isNum(st.avg7) ? ` · you average ${fmtInt(st.avg7)} a day` : ''}${isNum(st.yesterday) ? ` · yesterday ${fmtInt(st.yesterday)}` : ''}</div>
     ${barChart(st.spark.map(p => { const g = p.goal || sGoal, isT = p.date === today;
       return {label: isT ? 'Today' : fmtDow(p.date), v: p.v, color: isNum(p.v) && g && p.v >= g ? good : soft,
@@ -1770,10 +1658,10 @@ function activityCard(tiles){
     intensity = `<div class="act-main">
     <div class="act-top"><div class="eyebrow">Intensity minutes this week</div><span class="pill ${status[0]}">${status[1]}</span></div>
     <div class="fuel-big num">${fmtInt(v)}<span class="u">/ ${fmtInt(g)} min</span></div>
-    <div class="track act-track seg-track" style="--g:${good}">${segs.join('')}${v < g ? `<em style="left:${pace / g * 100}%" data-tip="Where you'd be on an even pace today: ${pace} min"></em>` : ''}</div>
+    <div class="track act-track seg-track" style="--g:${good}">${segs.join('')}</div>
     <div class="tiny muted">${left ? `<b>${left}</b> to go · about ${Math.ceil(left / daysLeft)} a day for the ${daysLeft === 1 ? 'last day' : daysLeft + ' days left'}` : '<b>Done for the week.</b> Anything more is a bonus'}. Vigorous minutes count double.</div>
     ${barChart(wk.map(d => { const m = (d.mod || 0) + 2 * (d.vig || 0), isT = d.date === today;
-      return {label: isT ? 'Today' : fmtDow(d.date), v: d.future ? null : m, dashed: d.future, color: m >= g / 7 ? good : soft,
+      return {label: isT ? 'Today' : fmtDow(d.date), v: d.future ? null : m, color: m >= g / 7 ? good : soft,
         tip: `${fmtDow(d.date)} ${fmtDay(d.date)}: ${d.future ? 'still to come' : `${m} min${d.vig ? ` (${d.mod || 0} moderate + ${d.vig} vigorous ×2)` : ''}`}`}; }),
       {height:130, ref: Math.round(g / 7), refLabel: Math.round(g / 7) + '/day'})}
   </div>`;
@@ -1786,7 +1674,6 @@ function activityCard(tiles){
       <div class="ac-label">${esc(t.label)}</div>
       <div class="ac-val num">${t.value == null ? '—' : f(t.value)}<span class="u">${esc(t.unit)}</span></div>
       <div class="tiny muted">${isNum(t.avg7) ? `7-day avg ${f(t.avg7)}` : ''}${isNum(t.goal) ? ` · goal ${fmtInt(t.goal)}` : ''}</div>
-      ${miniBars(t.spark, 'var(--muted)', f)}
     </div>`; }).join('');
   return `<div class="card act2"><div class="act-mains">${steps}${intensity}</div>${rest ? `<div class="act-rest">${rest}</div>` : ''}</div>`;
 }
@@ -1971,14 +1858,13 @@ function fuelCard(){
     <div class="fuel">
       <div>
         <div class="tiny muted">${show ? (show._y ? `Nothing logged today yet. Yesterday:` : 'Protein so far') : 'Nothing logged today or yesterday'}</div>
-        <div class="fuel-big num">${isNum(p) ? fmtInt(p) : '—'}<span class="u">/ ${tgt} g protein</span></div>
-        <div class="track" style="--g:${lighter}"><i style="width:${pct*100}%"></i></div>
-        <div class="tiny muted">${left != null ? (left ? `${left} g to go` : 'Protein target hit') : (show && show._y ? (p >= N.hit ? 'Yesterday hit the target' : `Yesterday was ${Math.round(tgt - p)} g short`) : '')}${T.carbNote ? ` · ${esc(T.carbNote)}` : ''}</div>
+        <div class="fuel-big num">${isNum(p) ? `${fmtInt(p)}<span class="u">/ ${tgt} g protein</span>` : `${tgt} g<span class="u">protein is the target</span>`}</div>
+        ${isNum(p) ? `<div class="track" style="--g:${lighter}"><i style="width:${pct*100}%"></i></div>` : ''}
+        <div class="tiny muted">${left != null ? (left ? `${left} g to go` : 'Protein target hit') : (show && show._y ? (p >= N.hit ? 'Yesterday hit the target' : `Yesterday was ${Math.round(tgt - p)} g short`) : '')}${T.carbNote ? `${show ? ' · ' : ''}${esc(T.carbNote)}` : ''}</div>
         ${show ? `<div class="macros"><div><b class="num">${fmtInt(show.kcal)}</b>kcal</div><div><b class="num">${fmtInt(show.carbs)}</b>g carbs</div><div><b class="num">${fmtInt(show.fat)}</b>g fat</div>${isNum(show.fiber) ? `<div><b class="num">${fmtInt(show.fiber)}</b>g fiber</div>` : ''}</div>` : ''}
       </div>
       <div>
-        <div class="tiny muted">Protein, last 7 days (blank = not logged)</div>
-        ${barChart(bars.map(b => ({label: fmtDow(b.date)[0], v: b.v, color: isNum(b.v) && b.v >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 50%, transparent)`, tip: `${fmtDow(b.date)} ${fmtDay(b.date)}: ${isNum(b.v) ? fmtInt(b.v) + ' g' : 'not logged'}`})), {height:120, ref: tgt, refLabel: tgt + ' g'})}
+        ${bars.filter(b => isNum(b.v)).length > 1 ? `<div class="tiny muted">Protein, last 7 days (blank = not logged)</div>`+barChart(bars.map(b => ({label: fmtDow(b.date)[0], v: b.v, color: isNum(b.v) && b.v >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 50%, transparent)`, tip: `${fmtDow(b.date)} ${fmtDay(b.date)}: ${isNum(b.v) ? fmtInt(b.v) + ' g' : 'not logged'}`})), {height:120, ref: tgt, refLabel: tgt + ' g'}) : ''}
         <div class="tiny muted" style="margin-top:6px">This week: <b>${N.week.proteinHit}</b> of ${N.week.logged} fully logged day${N.week.logged === 1 ? '' : 's'} at about ${tgt} g${N.weight && isNum(N.weight.avg7) ? ` · weight ${fmt1(N.weight.avg7)} lb${isNum(N.weight.target) ? ` (target ${N.weight.target})` : ''}` : ''}</div>
         ${N.lastError ? `<div class="tiny" style="color:var(--warn);margin-top:6px">Last Cronometer sync failed, showing the last numbers it got.</div>` : ''}
       </div>

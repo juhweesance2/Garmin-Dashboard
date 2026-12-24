@@ -795,19 +795,16 @@ def build_today(ctx):
     hrv = rec.get("hrv") or {}
     hrv_series = [{"date": (t - timedelta(days=i)).isoformat(), "v": ((ctx.day(t - timedelta(days=i)) or {}).get("hrv") or {}).get("lastNight")} for i in range(13, -1, -1)]
     readiness = (rec.get("readiness") or {})
-    # the last 14 days of each body signal, and the usual range: the middle 80% of the 28 days before today
-    signals = {"sleep": lambda x: rnd(x["sleep"]["totalSec"] / 3600, 2) if (x.get("sleep") or {}).get("totalSec") else None,
-               "hrv": lambda x: (x.get("hrv") or {}).get("lastNight"), "rhr": lambda x: x.get("rhr"),
-               "bb": lambda x: x.get("bbWake"), "stress": lambda x: x.get("stressAvg"),
-               "readiness": lambda x: ((x.get("readiness") or {}).get("morning") or {}).get("score")}
-    past = lambda i: ctx.day(t - timedelta(days=i)) or {}
-    trend = {k: [{"date": (t - timedelta(days=i)).isoformat(), "v": fn(past(i))} for i in range(13, -1, -1)] for k, fn in signals.items()}
+    # usual range of a body signal: the middle 80% of the 28 days before today
+    signals = {"rhr": lambda x: x.get("rhr"), "stress": lambda x: x.get("stressAvg"),
+               "sleep": lambda x: rnd(x["sleep"]["totalSec"] / 3600, 2) if (x.get("sleep") or {}).get("totalSec") else None,
+               "hrv": lambda x: (x.get("hrv") or {}).get("lastNight"), "bb": lambda x: x.get("bbWake")}
     usual = {}
     for k, fn in signals.items():
-        vals = sorted(v for v in (fn(past(i)) for i in range(1, 29)) if v is not None)
+        vals = sorted(v for v in (fn(ctx.day(t - timedelta(days=i)) or {}) for i in range(1, 29)) if v is not None)
         usual[k] = [vals[round((len(vals) - 1) * .1)], vals[round((len(vals) - 1) * .9)]] if len(vals) >= 8 else None
     recovery = {
-        "trend": trend, "usual": usual,
+        "usual": usual,
         "sleep": sleep, "sleepNote": sleep_note, "sleepAvg7": rnd(m_sleep_h(ctx, t - timedelta(days=1), 7), 2),
         "sleepScoreAvg7": rnd(m_sleep_score(ctx, t - timedelta(days=1), 7), 0),
         "rhr": rec.get("rhr"), "rhrAvg28": rnd(m_rhr(ctx, t - timedelta(days=1), 28), 1),

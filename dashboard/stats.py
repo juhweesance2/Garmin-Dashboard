@@ -78,18 +78,21 @@ UNKNOWN_EX = {"Unknown", "Exercise", ""}
 
 def name_sets(details, overrides):
     """Garmin labels sets it couldn't recognise "Unknown". Your own names (manual_data.json
-    setNames = {"<activity id>": {"<set index>": "Squat"}}) win; otherwise the set takes the
-    name of the next named set in the session (else the previous one) and is marked as a guess,
-    so it counts toward volume but never toward the 1-rep-max progression."""
+    setNames = {"<activity id>": {"<set index>": "Squat"}}) fill those in, until the set is named
+    in Garmin Connect, which then wins; otherwise the set takes the name of the next named set in
+    the session (else the previous one) and is marked as a guess, so it counts toward volume but
+    never toward the 1-rep-max progression."""
     for aid, det in details.items():
         sets = det.get("sets") or []
         ov = overrides.get(str(aid)) or {}
         for i, st in enumerate(sets):
             st.pop("guessed", None)
             st["raw"] = st.get("raw") or st.get("exercise")
+            if st["raw"] not in UNKNOWN_EX:
+                continue
             if ov.get(str(i)):
                 st["exercise"], st["named"] = ov[str(i)], True
-            elif st["raw"] in UNKNOWN_EX:
+            else:
                 nxt = next((x.get("raw") or x.get("exercise") for x in sets[i + 1:] if (x.get("raw") or x.get("exercise")) not in UNKNOWN_EX), None)
                 prv = next((x["exercise"] for x in reversed(sets[:i]) if x.get("raw") not in UNKNOWN_EX), None)
                 st["exercise"] = nxt or prv or "Unnamed set"

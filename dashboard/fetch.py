@@ -18,6 +18,7 @@ HISTORY_DAYS = 120          # daily metrics window kept fresh
 ACTIVITY_DAYS = 365         # first-run activity window (one call)
 BACKFILL_PER_RUN = 60       # max missing days fetched per run (~5 calls/day)
 REFRESH_DAYS = 3            # always re-fetch today + the 2 previous days
+EDIT_WINDOW_DAYS = 60       # activities this recent are re-read every run, so edits made in Garmin Connect show up
 RUN_DETAIL_COUNT = 30       # recent runs that get splits
 STRENGTH_DETAIL_COUNT = 30  # recent strength sessions that get exercise sets
 TRACK_COUNT = 15            # recent runs that also get a GPS route, per-point stream and HR zones
@@ -450,7 +451,7 @@ def refresh(client, cache, today=None):
 
     # ---- activities (all types)
     acts = cache.activities()
-    window = ACTIVITY_DAYS if not acts else 21
+    window = ACTIVITY_DAYS if not acts else EDIT_WINDOW_DAYS
     a_start = today - timedelta(days=window)
     raw = safe_method(client, "get_activities_by_date", a_start.isoformat(), today.isoformat())
     if raw is not None:
@@ -461,7 +462,7 @@ def refresh(client, cache, today=None):
         cache.put_activities(acts)
     print(f"activities: {len(acts)} cached")
 
-    # ---- per-activity detail, cached forever once fetched
+    # ---- per-activity detail: runs are cached forever once fetched, strength sets are re-read (see below)
     by_recent = sorted(acts.values(), key=lambda a: (a["date"], a["start"]), reverse=True)
     for a in [a for a in by_recent if a["cat"] == "run"][:RUN_DETAIL_COUNT]:
         if cache.detail(a["id"]) is None:
@@ -482,10 +483,18 @@ def refresh(client, cache, today=None):
             det["zones"] = zones
         cache.put_detail(a["id"], det)
     for a in [a for a in by_recent if a["cat"] == "strength"][:STRENGTH_DETAIL_COUNT]:
-        if cache.detail(a["id"]) is None:
-            st = safe_method(client, "get_activity_exercise_sets", a["id"])
-            if st is not None:
-                cache.put_detail(a["id"], {"sets": norm_sets(st)})
+        # Garmin gives no "last edited" stamp, and exercises, reps and weights are often corrected
+        # in Garmin Connect after the first sync, so recent sessions are always re-read
+        old = cache.detail(a["id"])
+        if old is not None and a["date"] < a_start.isoformat():
+            continue
+        st = safe_method(client, "get_activity_exercise_sets", a["id"])
+        sets = norm_sets(st) if st is not None else None
+        if sets is None or (old and old.get("sets") and not sets):
+            continue  # call failed or came back blank: keep what we have
+        if old is None or old.get("sets") != sets:
+            cache.put_detail(a["id"], {**(old or {}), "sets": sets})
+            print(f"strength: {'updated' if old else 'added'} sets for {a['date']}")
 
     # ---- fitness snapshot + slow-moving histories
     fit = cache.fitness()

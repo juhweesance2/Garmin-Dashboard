@@ -829,7 +829,7 @@ main.wrap{ overflow-x:clip; }
     </div>
     <div class="head-actions">
       <button class="chip" id="sync-chip" title="Sync status"><span class="dot"></span><span id="sync-text">Synced</span></button>
-      <button class="icon-btn" id="edit-setup" aria-label="Set up saving notes" title="Set up saving notes"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button class="icon-btn" id="edit-setup" aria-label="Set up saving" title="Set up saving"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
       <button class="icon-btn" id="theme-toggle" aria-label="Switch light/dark theme" title="Switch light/dark theme"><svg class="ic-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     </div>
   </div>
@@ -857,19 +857,19 @@ main.wrap{ overflow-x:clip; }
   <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h3 id="log-title">Log today</h3>
   <div class="need-token" id="log-token" hidden><b>Saving is off on this device.</b> Add your GitHub token first. <button type="button" class="link" id="log-token-add">Add token</button></div>
-  <p class="tiny muted" style="margin:4px 0 6px">Everything is optional. Fill in what you have; it takes under 30 seconds.</p>
+  <p class="tiny muted" style="margin:4px 0 6px">Fill in what you have. Everything is optional.</p>
   <div class="lg-f"><label for="lg-weight">Morning weight</label><div class="lg-in"><input id="lg-weight" type="number" inputmode="decimal" step="0.1" min="60" max="500" placeholder="lb"><span class="muted">lb</span></div></div>
-  <div class="lg-f"><label>Knee and tendon pain <span class="faint">0 = none, above 3 is a flag</span></label><div class="lg-scale" role="group" aria-label="Knee and tendon pain, 0 to 10" data-lg="knee" data-min="0"></div></div>
+  <div class="lg-f"><label>Knee and tendon pain <span class="faint">0 = none, above 3 scores red</span></label><div class="lg-scale" role="group" aria-label="Knee and tendon pain, 0 to 10" data-lg="knee" data-min="0"></div></div>
   <div class="lg-f"><label>Energy and mood <span class="faint">1 = drained, 10 = great</span></label><div class="lg-scale" role="group" aria-label="Energy and mood, 1 to 10" data-lg="energy" data-min="1"></div></div>
   <div class="lg-f"><label>Today's workout effort (<span id="lg-rpe-term"></span>) <span class="faint">skip on rest days</span><span id="lg-rpe-text"></span></label><div class="lg-scale" role="group" aria-label="Workout effort, 1 to 10" data-lg="rpe" data-min="1"></div></div>
-  <div class="lg-f"><label>How it felt</label><div class="seg lg-feel" role="group" aria-label="How it felt"><button type="button" data-feel="Great" aria-pressed="false">Great</button><button type="button" data-feel="Good" aria-pressed="false">Good</button><button type="button" data-feel="OK" aria-pressed="false">OK</button><button type="button" data-feel="Rough" aria-pressed="false">Rough</button></div></div>
+  <div class="lg-f"><label>How the workout felt</label><div class="seg lg-feel" role="group" aria-label="How the workout felt"><button type="button" data-feel="Great" aria-pressed="false">Great</button><button type="button" data-feel="Good" aria-pressed="false">Good</button><button type="button" data-feel="OK" aria-pressed="false">OK</button><button type="button" data-feel="Rough" aria-pressed="false">Rough</button></div></div>
   <details class="lg-x"><summary>Add a workout the watch didn't record</summary>
-    <div class="lg-row"><select id="lg-xcat" aria-label="Workout type" class="hist-sel"><option value="climb">Climbing / bouldering</option><option value="cardio">Calisthenics / HIIT</option><option value="walk">Walk</option><option value="cycle">Bike</option><option value="other">Other</option></select>
-    <input id="lg-xmin" aria-label="Minutes" type="number" inputmode="numeric" min="1" max="600" placeholder="minutes" style="width:110px;margin:0"></div>
-    <input id="lg-xname" aria-label="Workout name (optional)" type="text" placeholder="Name (optional), e.g. Garage bouldering">
+    <div class="lg-row"><select id="lg-xcat" class="hist-sel" aria-label="Type of workout"><option value="climb">Climbing / bouldering</option><option value="cardio">Calisthenics / HIIT</option><option value="walk">Walk</option><option value="cycle">Bike</option><option value="other">Other</option></select>
+    <input id="lg-xmin" type="number" inputmode="numeric" min="1" max="600" placeholder="Minutes" aria-label="Minutes" style="width:110px;margin:0"></div>
+    <input id="lg-xname" type="text" aria-label="Workout name, optional" placeholder="Name (optional), e.g. Garage bouldering">
   </details>
   <div class="save-status" id="log-status"></div>
-  <div class="dlg-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="log-save">Save</button></div>
+  <div class="dlg-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="log-save">Save log</button></div>
 </dialog>
 
 <dialog id="note-dlg" aria-labelledby="note-title">
@@ -888,22 +888,25 @@ main.wrap{ overflow-x:clip; }
   <div class="dlg-actions" style="margin-top:14px"><button class="btn" data-close>Close</button></div>
 </dialog>
 
-<dialog id="sync-dlg" aria-label="Garmin sync">
+<dialog id="sync-dlg" aria-label="Data sync">
   <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h3>Garmin sync</h3>
+  <h3>Data sync</h3>
   <dl class="sync-facts"><dt>Last sync</dt><dd id="sync-last"></dd><dt>Next sync</dt><dd id="sync-next"></dd></dl>
-  <p class="small muted" style="margin-top:10px">Syncs run about 8:30 AM, 2:00 PM and 8:00 PM Pacific, with a backup slot for each. GitHub can start them up to a few hours late. After a sync, the page takes about a minute to update.</p>
+  <p class="small muted" style="margin-top:10px">Garmin and Cronometer sync at about 8:30 AM, 2:00 PM and 8:00 PM Pacific. A sync can start a few hours late. New numbers show here about a minute after it finishes.</p>
   <div class="save-status" id="sync-status"></div>
   <div class="dlg-actions"><button class="btn" data-close>Close</button><button class="btn" id="sync-reload">Reload page</button><button class="btn primary" id="sync-now">Sync now</button></div>
 </dialog>
 
-<dialog id="token-dlg" aria-label="Save notes and check-offs">
+<dialog id="token-dlg" aria-label="Set up saving">
   <button class="icon-btn dlg-x" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h3>Save notes and check-offs</h3>
-  <p class="small muted" style="margin-top:8px">Notes and manual check-offs are saved to <code>manual_data.json</code> in your repo. Paste a fine-grained GitHub token for this repo only, with Contents: read &amp; write (and Actions: read &amp; write if you want the Sync now button). It's stored only in this browser on this device, never in the page, so it can't leak through the public site.</p>
-  <input id="token-input" aria-label="GitHub token" type="password" autocomplete="off" placeholder="github_pat_…">
+  <h3>Set up saving</h3>
+  <p class="small muted" style="margin-top:8px">A GitHub token lets this device save your notes, logs, check-offs and moved workouts. It stays in this browser and is never part of the public page.</p>
+  <p class="small muted" style="margin-top:10px"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token on GitHub</a> for the Garmin-Dashboard repo only, with these permissions:</p>
+  <ul class="call-notes" style="margin:6px 0 0"><li><b>Contents: Read and write</b>, to save</li><li><b>Actions: Read and write</b>, to use Sync now</li></ul>
+  <div class="lg-f"><label for="token-input">GitHub token</label></div>
+  <input id="token-input" type="password" autocomplete="off" placeholder="github_pat_…">
   <div class="save-status" id="token-status"></div>
-  <div class="dlg-actions"><button class="btn" id="token-clear">Remove token</button><button class="btn" data-close>Close</button><button class="btn primary" id="token-save">Save &amp; test</button></div>
+  <div class="dlg-actions"><button class="btn" id="token-clear">Remove token</button><button class="btn" data-close>Close</button><button class="btn primary" id="token-save">Save and test</button></div>
 </dialog>
 
 <script>
@@ -972,7 +975,7 @@ function niceMax(v){ if(!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Ma
 /* mini bars for tiles: last 7 days, today emphasised, missing days as faint stubs */
 const CHARTS = {}; let chartN = 0;
 function slot(fn){ const id = 'c' + (++chartN); CHARTS[id] = fn; return `<div class="cslot" data-c="${id}"></div>`; }
-function fillCharts(root){ root.querySelectorAll('.cslot').forEach(el => { const w = Math.round(el.clientWidth); if(!w || el.dataset.w == w) return; el.dataset.w = w; try{ el.innerHTML = CHARTS[el.dataset.c](Math.max(240, w)); }catch(e){ el.innerHTML = '<div class="empty">Chart error</div>'; errors.push(e.message); } }); chartKeys(root); }
+function fillCharts(root){ root.querySelectorAll('.cslot').forEach(el => { const w = Math.round(el.clientWidth); if(!w || el.dataset.w == w) return; el.dataset.w = w; try{ el.innerHTML = CHARTS[el.dataset.c](Math.max(240, w)); }catch(e){ el.innerHTML = '<div class="empty">This chart couldn’t load. The rest of the page still works.</div>'; errors.push(e.message); } }); chartKeys(root); }
 /* every chart is one Tab stop: its name and summary are read out, and the arrow keys step through the values
    (same text as the hover tip, shown at that point). Charts with nothing to step through are just named images. */
 const NO_VALUE = /no data|no runs|not logged|still to come/;
@@ -1109,6 +1112,7 @@ function empty(title, body){ return `<div class="empty"><b>${esc(title)}</b>${bo
 function weekLabel(iso){ return fmtDay(iso); }
 
 /* ------------------------------------------------------------ editing: notes + manual check-offs -> manual_data.json */
+const NEEDS_TOKEN = "Saving isn't set up on this device. Tap the pencil at the top of the page to add your GitHub token.";
 const Store = (() => {
   const KEY = 'dash.ghToken'; const PATH = 'manual_data.json';
   const repo = DATA.meta.repo; let sha = null; let queue = Promise.resolve();
@@ -1140,11 +1144,11 @@ const Store = (() => {
   function enqueue(mutate, message){ const p = queue.then(() => save(mutate, message)); queue = p.catch(() => {}); return p; }
   function explain(e){
     const s = e && e.status;
-    if(s === 'no-token') return "Saving isn't set up on this device yet. Tap the pencil at the top to add your token.";
-    if(s === 401) return "Couldn't save: the token is expired or wrong (401). Make a new token and paste it again.";
-    if(s === 403) return "Couldn't save: the token isn't allowed to write (403). Give it Contents: read & write on this repo.";
-    if(s === 404) return "Couldn't save: the token can't see this repo (404). Check it was created for " + repo + ".";
-    return "Couldn't save" + (s ? ` (${s})` : ' (network)') + '. Try again in a moment.';
+    if(s === 'no-token') return NEEDS_TOKEN;
+    if(s === 401) return "Couldn't save: your GitHub token has expired or is wrong (401). Create a new one, then tap the pencil at the top of the page and paste it in.";
+    if(s === 403) return "Couldn't save: your GitHub token isn't allowed to make changes (403). Edit it on GitHub and set Contents to Read and write.";
+    if(s === 404) return "Couldn't save: your GitHub token can't open this repo (404). Edit it on GitHub and give it access to " + repo + ".";
+    return s ? `Couldn't save: GitHub returned an error (${s}). Try again in a minute.` : "Couldn't save: no answer from GitHub. Check your connection and try again.";
   }
   function setToken(t){ try{ t ? localStorage.setItem(KEY, t.trim()) : localStorage.removeItem(KEY); }catch(e){} }
   return { read, enqueue, explain, token, setToken };
@@ -1182,15 +1186,16 @@ async function toggleManual(iso, cat, title, btn){
 }
 function alertInline(el, msg){ const d = document.createElement('div'); d.className = 'save-status err tiny'; d.textContent = msg; el.after(d); setTimeout(() => d.remove(), 8000); }
 document.querySelectorAll('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-$('#edit-setup').addEventListener('click', () => { $('#token-input').value = ''; $('#token-status').className = 'save-status'; $('#token-status').textContent = Store.token() ? 'A token is saved on this device.' : 'No token on this device yet.'; $('#token-dlg').showModal(); });
+$('#edit-setup').addEventListener('click', () => { $('#token-input').value = ''; $('#token-status').className = 'save-status'; $('#token-status').textContent = Store.token() ? 'This device has a token. Paste a new one to replace it.' : 'No token on this device yet.'; $('#token-dlg').showModal(); });
 $('#token-save').addEventListener('click', async () => {
   const v = $('#token-input').value.trim(); const st = $('#token-status');
+  if(!v && !Store.token()){ st.className = 'save-status err'; st.textContent = 'Paste a token first.'; return; }
   if(v) Store.setToken(v);
-  st.className = 'save-status'; st.textContent = 'Testing…';
-  try{ await Store.read(); st.textContent = 'Connected. Notes and check-offs will save to your repo.'; refreshManual(); }
-  catch(e){ st.className = 'save-status err'; st.textContent = Store.explain(e).replace("Couldn't save", "Couldn't connect"); }
+  st.className = 'save-status'; st.textContent = 'Checking the token…';
+  try{ await Store.read(); st.textContent = 'Connected. This device can read your saved notes. Your first save will show whether the token can make changes too.'; refreshManual(); }
+  catch(e){ st.className = 'save-status err'; st.textContent = Store.explain(e).replace("Couldn't save", "Couldn't connect").replace(', then tap the pencil at the top of the page and paste it in', ' and paste it above'); }
 });
-$('#token-clear').addEventListener('click', () => { Store.setToken(''); $('#token-status').textContent = 'Token removed from this device.'; });
+$('#token-clear').addEventListener('click', () => { Store.setToken(''); $('#token-status').className = 'save-status'; $('#token-status').textContent = 'Token removed. You can still view everything here, but this device can\'t save.'; });
 
 /* ------------------------------------------------------------ sync status + Sync now */
 const Sync = (() => {
@@ -1218,26 +1223,26 @@ const Sync = (() => {
   }
   function explain(e){
     const s = e && e.status;
-    if(s === 'no-token') return "Sync now needs your GitHub token on this device. Tap the pencil at the top to add it.";
-    if(s === 401) return "The token is expired or wrong (401). Make a new token and paste it again.";
-    if(s === 403 || s === 404) return `The token isn't allowed to start syncs (${s}). Edit it on GitHub and give it Actions: read & write on this repo, then try again.`;
-    return "Couldn't start a sync" + (s ? ` (${s})` : ' (network)') + '. Try again in a moment.';
+    if(s === 'no-token') return "Sync now needs a GitHub token on this device. Tap the pencil at the top of the page to add it.";
+    if(s === 401) return "Couldn't start a sync: your GitHub token has expired or is wrong (401). Create a new one, then tap the pencil at the top of the page and paste it in.";
+    if(s === 403 || s === 404) return `Couldn't start a sync: your GitHub token isn't allowed to (${s}). Edit it on GitHub and set Actions to Read and write, then try again.`;
+    return s ? `Couldn't start a sync: GitHub returned an error (${s}). Try again in a minute.` : "Couldn't start a sync: no answer from GitHub. Check your connection and try again.";
   }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function syncNow(say){
     if(!Store.token()) throw Object.assign(new Error('no token'), {status:'no-token'});
     const since = new Date(Date.now() - 60000);
-    await dispatch(); say('Sync started. Pulling from Garmin, usually 1 to 2 minutes…');
+    await dispatch(); say('Sync started. It usually takes 1 to 2 minutes…');
     $('#sync-chip').classList.add('syncing');
     const t0 = Date.now(); let run = null;
     while(Date.now() - t0 < 12 * 60000){
       await sleep(10000); run = await latestRun(since) || run;
       if(run && run.status === 'completed') break;
-      if(run) say(`Syncing (${run.status.replace('_', ' ')}, ${Math.round((Date.now() - t0) / 1000)}s)…`);
+      if(run) say(`${run.status === 'in_progress' ? 'Getting your latest data' : 'Waiting for GitHub to start the sync'} (${Math.round((Date.now() - t0) / 1000)}s)…`);
     }
     if(!run || run.status !== 'completed') throw Object.assign(new Error('timeout'), {status:'slow'});
     if(run.conclusion !== 'success'){ const e = new Error('failed'); e.status = 'failed'; e.url = run.html_url; throw e; }
-    say('Synced. Waiting for the site to publish, then reloading…');
+    say('Sync finished. This page will reload with the new numbers in about a minute.');
     await sleep(75000); reload();
   }
   function reload(){ const u = new URL(location.href); u.searchParams.set('t', Date.now()); location.replace(u.toString()); }
@@ -1252,14 +1257,14 @@ function renderSyncChip(){
   $('#sync-text').innerHTML = b ? `<span class="sync-word">Synced </span>${syncAgo}` : `Synced ${esc(DATA.meta.generatedAt)}`;
   if($('#sync-dlg').open) $('#sync-last').textContent = DATA.meta.generatedAt + (syncAgo ? ` (${syncAgo})` : '');
   chip.classList.toggle('stale', Sync.isStale());
-  chip.title = `Last sync ${DATA.meta.generatedAt}. Tap for sync options.`;
+  chip.title = `Last sync ${DATA.meta.generatedAt}. Open to sync now.`;
 }
 (function tick(){ const b = Sync.built(); const ms = b ? 60000 - ((Date.now() - b) % 60000) + 50 : 60000; setTimeout(() => { renderSyncChip(); tick(); }, ms); })();
 $('#sync-chip').addEventListener('click', () => {
   renderSyncChip();
   $('#sync-last').textContent = DATA.meta.generatedAt + (syncAgo ? ` (${syncAgo})` : '');
   $('#sync-next').textContent = 'About ' + Sync.nextSlot();
-  const st = $('#sync-status'); st.className = 'save-status'; st.textContent = Sync.isStale() ? 'This is older than expected. A scheduled sync was probably late or skipped. Tap Sync now.' : '';
+  const st = $('#sync-status'); st.className = 'save-status'; st.textContent = Sync.isStale() ? 'These numbers are older than expected. A scheduled sync was probably late or skipped. Tap Sync now to update them.' : '';
   $('#sync-dlg').showModal();
 });
 $('#sync-reload').addEventListener('click', () => Sync.reload());
@@ -1268,8 +1273,8 @@ $('#sync-now').addEventListener('click', async () => {
   try{ await Sync.syncNow(msg => st.textContent = msg); }
   catch(e){
     $('#sync-chip').classList.remove('syncing'); btn.disabled = false; st.className = 'save-status err';
-    st.textContent = e.status === 'slow' ? "It's taking longer than usual. GitHub may be busy; the page will have new data once it finishes. Reload in a few minutes."
-      : e.status === 'failed' ? 'The sync ran but failed (often a Garmin login hiccup). Try again in a few minutes.' : Sync.explain(e);
+    st.textContent = e.status === 'slow' ? "This sync is taking longer than usual. Reload in a few minutes to check for new numbers."
+      : e.status === 'failed' ? 'The sync failed, often because Garmin turned down the sign-in. Try again in a few minutes.' : Sync.explain(e);
   }
 });
 
@@ -1299,7 +1304,7 @@ const Mover = (() => {
     const c = cardsOn(from)[0]; if(!c || from === to) return; const item = c.planned[i]; if(!item) return;
     const orig = item.orig || from, key = `${orig}|${item.cat}`;
     applyLocal(from, item, to); rerender();
-    if(!Store.token()){ applyLocal(to, {...item, orig}, from); rerender(); return toast(Store.explain({status:'no-token'}).replace("Saving isn't", "Moving workouts isn't")); }
+    if(!Store.token()){ applyLocal(to, {...item, orig}, from); rerender(); return toast(NEEDS_TOKEN.replace("Saving isn't", "Moving workouts isn't")); }
     if(!quiet) toast(`Moving ${esc(item.title.split(' · ')[0])} to ${fmtDow(to)}…`);
     try{
       DATA.manual = await Store.enqueue(m => { m.moves = m.moves || {}; if(to === orig) delete m.moves[key]; else m.moves[key] = to; if(!Object.keys(m.moves).length) delete m.moves; return m; }, `Move ${item.cat} from ${orig} to ${to}`);
@@ -1362,7 +1367,8 @@ const Mover = (() => {
 
 /* ------------------------------------------------------------ shared bits */
 function statusIcon(st){ return st === 'done' ? `<svg class="st-done" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : st === 'missed' ? `<svg class="st-missed" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>` : `<svg class="st-upcoming" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>`; }
-const STATUS_TXT = { done:'Done', missed:'Missed', today:'Today', upcoming:'Upcoming', skipped:'Optional, skipped' };
+const STATUS_TXT = { done:'Done', missed:'Missed', today:'To do', upcoming:'Upcoming', skipped:'Skipped (optional)' };
+const TOUCH = matchMedia('(pointer: coarse)').matches;   // dragging needs a press and hold on touch screens
 function dayStatus(card, p){
   // re-evaluate against current manual logs so a check-off shows immediately
   if(p.status === 'done') return 'done';
@@ -1418,11 +1424,11 @@ function renderToday(){
     <details class="more" id="rec-details"><summary>Recovery details</summary><div class="grid g3" style="margin-top:14px">${recoveryCards(R)}</div></details>
   </section>
   <section>
-    <div class="sec-head"><h2>Daily activity</h2><span class="sec-note">Today so far. Numbers fill in as your watch syncs.</span></div>
+    <div class="sec-head"><h2>Daily activity</h2><span class="sec-note">Today so far, as of the last sync.</span></div>
     ${activityCard(T.tiles)}
   </section>
   <section>
-    <div class="sec-head"><h2>Your goals</h2><button class="link" data-view="progress">Details in Progress →</button></div>
+    <div class="sec-head"><h2>Your goals</h2><span class="sec-note">Average progress toward each target.</span><button class="link" data-view="progress">See all goals →</button></div>
     ${goalsGlance()}
   </section>
   `;
@@ -1444,21 +1450,21 @@ function planTimeline(PS){
   else { head = `Week ${PS.week} of ${PS.weeks}`; sub = `${Math.max(0, Math.round((t1 - now) / day) - 1)} days to go · ends ${fmtDay(PS.end)}`; }
   const segs = blocks.map(bl => { const s = dt(bl.start).getTime(), e = dt(bl.end).getTime() + day; const st = now >= e ? 'past' : now >= s ? 'cur' : '';
     return `<div class="tl-seg ${st}" style="left:${pos(s)}%;width:${pos(e) - pos(s)}%" data-tip="Block ${bl.n}, ${fmtDay(bl.start)}–${fmtDay(bl.end)}\n${bl.focus}"><span>Block ${bl.n}</span></div>`; }).join('');
-  const marks = cps.map(c => `<div class="tl-cp ${dt(c).getTime() <= now ? 'past' : ''}" style="left:${pos(dt(c).getTime() + day/2)}%" data-tip="Check-in ${fmtDow(c)} ${fmtDay(c)}"><i></i><span>${fmtDay(c)}</span></div>`).join('');
+  const marks = cps.map(c => `<div class="tl-cp ${dt(c).getTime() <= now ? 'past' : ''}" style="left:${pos(dt(c).getTime() + day/2)}%" data-tip="Checkpoint ${fmtDow(c)} ${fmtDay(c)}"><i></i><span>${fmtDay(c)}</span></div>`).join('');
   const inPlan = now >= t0 && now < t1;
   return `<div class="plan-hero">
     <div class="plan-top">
       <div><div class="eyebrow">${esc(PS.name || 'Training plan')}</div><div class="plan-head">${esc(head)}</div><div class="muted small">${esc(sub)}</div>${!PS.finished && b ? `<div class="small plan-mini">Block ${b.n}: ${esc(b.focus)}</div>` : ''}</div>
       ${!PS.finished && b ? `<div class="plan-block"><div class="eyebrow">Block ${b.n} · ${fmtDay(b.start)}–${fmtDay(b.end)}</div><div class="plan-focus">${esc(b.focus)}</div>${b.doneWhen ? `<div class="tiny muted">Done when: ${esc(b.doneWhen)}</div>` : ''}</div>` : ''}
     </div>
-    <div class="wk-wrap"><div class="wk-head"><h2>${weekStripTitle()}</h2><span class="tiny muted">Drag a workout to another day to move it</span></div>
+    <div class="wk-wrap"><div class="wk-head"><h2>${weekStripTitle()}</h2><span class="tiny muted">${TOUCH ? 'Press and hold a workout to move it' : 'Click a workout for details, or drag it to another day'}</span></div>
     ${weekStrip()}</div>
     <div class="tl" role="img" aria-label="Plan timeline: ${esc(head)}">
       <div class="tl-track">${segs}${inPlan ? `<div class="tl-fill" style="width:${pos(now + day/2)}%"></div>` : ''}</div>
       ${marks}
       <div class="tl-now" style="left:${inPlan ? pos(now + day/2) : now < t0 ? 0 : 100}%"><span>${inPlan ? 'Today' : now < t0 ? 'Start' : 'End'}</span></div>
     </div>
-    ${sb.next && !PS.finished ? `<div class="tiny muted plan-foot">Next check-in <b>${fmtDow(sb.next)} ${fmtDay(sb.next)}</b>${sb.daysToNext ? `, in ${sb.daysToNext} day${sb.daysToNext === 1 ? '' : 's'}` : ', today'}. Scores fill in automatically.</div>` : ''}
+    ${sb.next && !PS.finished ? `<div class="tiny muted plan-foot">Next checkpoint: <b>${fmtDow(sb.next)} ${fmtDay(sb.next)}</b>${sb.daysToNext ? `, in ${sb.daysToNext} day${sb.daysToNext === 1 ? '' : 's'}` : ', today'}. Your goal numbers fill in by themselves.</div>` : ''}
   </div>`;
 }
 
@@ -1471,7 +1477,7 @@ function planBrief(PS){
 function planLine(PS){
   const b = PS.block, sb = (DATA.progress || {}).scoreboard || {};
   const head = PS.finished ? 'Plan complete' : PS.startsInDays > 0 ? `Plan starts ${fmtDow(PS.start)} ${fmtDay(PS.start)}` : `Week ${PS.week} of ${PS.weeks}`;
-  return `<section class="first"><div class="plan-line"><b>${esc(head)}</b>${b && !PS.finished ? `<span>Block ${b.n}: ${esc(b.focus)}</span>` : ''}${sb.next && !PS.finished ? `<span class="muted">Next check-in ${fmtDay(sb.next)}</span>` : ''}${PS.startsInDays === 0 && isNum(PS.runMiThisWeek) ? `<span class="muted">${fmt1(PS.runMiThisWeek)} mi run this week${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''}</span>` : ''}</div></section>`;
+  return `<section class="first"><div class="plan-line"><b>${esc(head)}</b>${b && !PS.finished ? `<span>Block ${b.n}: ${esc(b.focus)}</span>` : ''}${sb.next && !PS.finished ? `<span class="muted">Next checkpoint ${fmtDay(sb.next)}</span>` : ''}${PS.startsInDays === 0 && isNum(PS.runMiThisWeek) ? `<span class="muted">${fmt1(PS.runMiThisWeek)} mi run this week${isNum(PS.targetMi) ? ` of ${PS.targetMi}` : ''}</span>` : ''}</div></section>`;
 }
 
 /* readiness: progressive disclosure. Only metrics that moved off your baseline show here;
@@ -1517,7 +1523,7 @@ function readinessPanel(R, V){
   const flagOf = k => top.find(f => f[0] === k);
   return `<div class="ready-top">
       ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc === 'good' ? 'var(--good)' : sc === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
-      <div><div class="eyebrow">Readiness</div><div class="ready-word">${esc(V.word)}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Garmin morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
+      <div><div class="eyebrow">Readiness</div><div class="ready-word">${esc(V.word)}</div><div class="tiny muted">${score == null ? 'Garmin gives a score once it has a night of sleep from your watch.' : `Garmin morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
     </div>
     ${V.text ? `<div class="ready-why">${esc(V.text)}</div>` : ''}
     ${READY_FOCUS ? readyFocus(sleepShort ? rows.filter(r => r[0] !== 'Sleep') : rows, flagOf, sleepShort) : `<div class="ready-list">${rows.map(r => readyRow(r, flagOf)).join('')}</div>`}`;
@@ -1610,8 +1616,8 @@ function stripCards(){ const TR = DATA.training, PS = TR.planStatus; return PS &
 function weekStripTitle(){ const PS = DATA.training.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? 'Week 1 of the plan' : 'This week'; }
 function weekStrip(){
   return `<div class="strip cards">${stripCards().map(c => {
-    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" style="--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}</span><span class="si-sub">${esc(CAT[p.cat]?.label || '')} · ${STATUS_TXT[st] || ''}${p.movedFrom ? ` · from ${fmtDow(p.movedFrom)}` : ''}${st !== 'done' && isNum(p.easyCap) ? ` · <span class="nw">HR ≤ ${p.easyCap}</span>` : ''}</span>${st === 'done' ? easyCheck(runFor(c, p)) : ''}${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
-    const extra = c.extra.map(a => `<button class="si" style="--tc:${CAT[a.cat].c}" data-act="${a.id}"><span class="si-dot" style="background:${CAT[a.cat].c}"></span><span class="si-t">${esc(a.name)}</span><span class="si-sub">${esc(CAT[a.cat].label)} · Recorded, unplanned</span><span class="si-st good">${ICON.check}</span></button>`).join('');
+    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" style="--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}</span><span class="si-sub">${p.cat === 'other' ? '' : esc(CAT[p.cat]?.label || '') + ' · '}${STATUS_TXT[st] || ''}${p.movedFrom ? ` · moved from ${fmtDow(p.movedFrom)}` : ''}${st !== 'done' && isNum(p.easyCap) ? ` · <span class="nw">HR ≤ ${p.easyCap}</span>` : ''}</span>${st === 'done' ? easyCheck(runFor(c, p)) : ''}${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
+    const extra = c.extra.map(a => `<button class="si" style="--tc:${CAT[a.cat].c}" data-act="${a.id}"><span class="si-dot" style="background:${CAT[a.cat].c}"></span><span class="si-t">${esc(a.name)}</span><span class="si-sub">${esc(CAT[a.cat].label)} · Not in the plan</span><span class="si-st good">${ICON.check}</span></button>`).join('');
     return `<div class="sd ${c.isToday ? 'today' : ''} ${c.isPast ? 'past' : ''}" data-drop="${c.date}"><div class="sd-h"><b>${fmtDow(c.date)}</b><span>${dt(c.date).getDate()}</span></div>${items || extra ? items + extra : '<div class="si rest">Rest</div>'}</div>`; }).join('')}</div>`;
 }
 
@@ -1696,7 +1702,7 @@ function recoveryCards(R){
       <div style="display:flex;gap:18px;align-items:center;margin-top:8px">${ring(rd.score/100, {size:110, stroke:11, color:col, label:String(rd.score), sub:'/ 100'})}
       <div><div class="rec-big" style="font-size:20px;text-transform:capitalize">${esc(lvl)}</div>
       ${R.readinessLatest && R.readinessLatest.score !== rd.score ? `<div class="cmp">Post-workout ${R.readinessLatest.score}/100. It drops after training and refills overnight.</div>` : ''}</div></div>
-      <div class="read">${rd.score >= 75 ? 'Primed: a good day for a hard session.' : rd.score >= 50 ? 'Ready for planned training.' : 'Low: keep it easy, or rest.'}</div></div>`);
+      <div class="read">${rd.score >= 75 ? 'Primed: a good day for a hard workout.' : rd.score >= 50 ? 'Ready for planned training.' : 'Low: keep it easy, or rest.'}</div></div>`);
   } else out.push(`<div class="card"><div class="eyebrow">Training readiness</div>${empty('No readiness score today', 'Garmin computes it after an overnight sleep is recorded.')}</div>`);
 
   // HRV
@@ -1789,6 +1795,7 @@ $('#log-save').addEventListener('click', async () => {
   ['knee', 'energy', 'rpe'].forEach(k => { const v = pick(k); if(v != null) entry[k] = v; }); if(feelB) entry.feel = feelB.dataset.feel;
   const xm = parseInt($('#lg-xmin').value, 10), xc = $('#lg-xcat').value, xn = $('#lg-xname').value.trim();
   const extra = isFinite(xm) && xm > 0 ? {cat: xc, title: xn || $('#lg-xcat').selectedOptions[0].textContent, min: xm, extra: true} : null;
+  if(xn && !extra){ st.className = 'save-status err'; st.textContent = `Add the minutes for “${xn}”, or clear its name.`; $('#lg-xmin').focus(); return; }
   btn.disabled = true; st.className = 'save-status'; st.textContent = 'Saving…';
   try{
     DATA.manual = await Store.enqueue(m => {
@@ -1825,7 +1832,7 @@ function carbPill(c){ return c ? `<span class="carb ${esc(c)}"><i></i>${esc(CARB
 function fuelCard(){
   const N = DATA.nutrition; if(!N) return '';
   const T = N.today, tgt = N.proteinTarget, lighter = GROUP_COLORS.lighter;
-  const head = `<div class="sec-head" style="margin:0 0 4px"><div class="eyebrow">Fuel today${sampleTag()}</div>${carbPill(T.carbDay)}</div>`;
+  const head = `<div class="sec-head" style="margin:0 0 4px"><div class="eyebrow">Food today${sampleTag()}</div>${carbPill(T.carbDay)}</div>`;
   if(!N.connected){
     return `<div class="card">${head}
       <div class="fuel-big num">${tgt}<span class="u">g protein target</span></div>
@@ -1843,14 +1850,14 @@ function fuelCard(){
         <div class="tiny muted">${show ? (show._y ? `Nothing logged today yet. Yesterday:` : 'Protein so far') : 'Nothing logged today or yesterday'}</div>
         <div class="fuel-big num">${isNum(p) ? fmtInt(p) : '—'}<span class="u">/ ${tgt} g protein</span></div>
         <div class="track" style="--g:${lighter}"><i style="width:${pct*100}%"></i></div>
-        <div class="tiny muted">${left != null ? (left ? `${left} g to go` : 'Protein target hit') : (show && show._y ? (p >= N.hit ? 'Yesterday hit the target' : `Yesterday was ${Math.round(tgt - p)} g short`) : '')}${T.carbNote ? `${show ? ' · ' : ''}${esc(T.carbNote)}` : ''}</div>
+        <div class="tiny muted">${left != null ? (left ? `${left} g to go` : 'Protein target hit') : (show && show._y ? (p >= N.hit ? 'Protein target hit yesterday' : `${Math.round(tgt - p)} g short yesterday`) : '')}${T.carbNote && T.carbDay !== 'normal' ? `${show ? ' · ' : ''}${esc(T.carbNote)}` : ''}</div>
         ${show ? `<div class="macros"><div><b class="num">${fmtInt(show.kcal)}</b>kcal</div><div><b class="num">${fmtInt(show.carbs)}</b>g carbs</div><div><b class="num">${fmtInt(show.fat)}</b>g fat</div>${isNum(show.fiber) ? `<div><b class="num">${fmtInt(show.fiber)}</b>g fiber</div>` : ''}</div>` : ''}
       </div>
       <div>
         <div class="tiny muted chart-t">Protein, last 7 days (blank = not logged)</div>
         ${barChart(bars.map(b => ({label: fmtDow(b.date)[0], v: b.v, color: isNum(b.v) && b.v >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 50%, transparent)`, tip: `${fmtDow(b.date)} ${fmtDay(b.date)}: ${isNum(b.v) ? fmtInt(b.v) + ' g' : 'not logged'}`})), {height:120, ref: tgt, refLabel: tgt + ' g'})}
         <div class="tiny muted" style="margin-top:6px">${N.week.logged ? `This week: <b>${N.week.proteinHit}</b> of ${N.week.logged} fully logged day${N.week.logged === 1 ? '' : 's'} at about ${tgt} g` : 'No fully logged days yet this week'}${N.weight && isNum(N.weight.avg7) ? ` · weight ${fmt1(N.weight.avg7)} lb${isNum(N.weight.target) ? ` (target ${N.weight.target})` : ''}` : ''}</div>
-        ${N.lastError ? `<div class="tiny" style="color:var(--warn);margin-top:6px">Last Cronometer sync failed, showing the last numbers it got.</div>` : ''}
+        ${N.lastError ? `<div class="tiny" style="color:var(--warn);margin-top:6px">The last Cronometer sync failed, so these are the most recent numbers it sent. The next sync will try again.</div>` : ''}
       </div>
     </div></div>`;
 }
@@ -1859,15 +1866,15 @@ function checkinItems(W, editable){
   return `<div class="ci-list">${W.items.map(it => {
     const right = !it.auto || it.manual || editable && !it.score
       ? (editable ? `<span class="ci-pick" role="group" aria-label="${esc(it.label)}">${['green','yellow','red'].map(sc => `<button class="${sc}" aria-pressed="${it.score === sc}" data-ci="${W.weekStart}|${it.id}|${sc}">${SCORE_TXT[sc]}</button>`).join('')}</span>`
-                  : it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="pill neutral">Your call</span>')
+                  : it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="pill neutral">Not scored</span>')
       : it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="pill neutral">No data</span>';
     return `<div class="ci"><div><b>${esc(it.label)}</b> <span class="small muted">${esc(it.q)}</span></div>${right}
-      <div class="tiny muted">${it.detail ? esc(it.detail) : it.auto ? '' : 'Only you can score this one.'}${it.auto && it.score && editable ? ' · scored automatically' : ''}</div></div>`; }).join('')}</div>`;
+      <div class="tiny muted">${it.detail ? esc(it.detail) : it.auto ? '' : 'Tap a color, or fill it in with Log today.'}${it.auto && it.score && editable ? ' · scored automatically' : ''}</div></div>`; }).join('')}</div>`;
 }
 function checkinCard(W, {title='Sunday check-in', editable=true} = {}){
   if(!W) return '';
   const reds = W.reds;
-  return `<div class="card"><div class="sec-head" style="margin:0 0 6px"><h3>${esc(title)}${W.week ? ` · week ${W.week}` : ''}</h3><span class="small muted">${W.done ? 'Week complete' : 'Week so far'}</span></div>
+  return `<div class="card"><div class="sec-head" style="margin:0 0 6px"><h3>${esc(title)}${W.week ? ` · week ${W.week}` : ''}</h3><span class="small muted">${W.done ? 'Week complete' : 'So far'}</span></div>
     ${checkinItems(W, editable)}
     <div class="small ${reds >= 2 ? '' : 'muted'}" style="margin-top:10px${reds >= 2 ? ';color:var(--bad);font-weight:600' : ''}">${reds >= 2 ? (W.done ? `${reds} reds: cut next week's volume by about 20% and drop the tempo finish.` : `${reds} reds so far. Two or more on Sunday means cutting next week's volume by about 20%.`) : minWeekText(W.minimumWeek)}</div></div>`;
 }
@@ -1878,7 +1885,8 @@ function minWeekText(M){
   if(M.status === 'hit') return `Minimum week hit (${it}). That counts as a win.`;
   if(M.status === 'missed') return `Minimum week missed (${it}). Never miss twice: next week, at least hit the minimum.`;
   const left = M.items.filter(i => !i.done).map(i => `${DOW_NAME[i.dow]} ${i.cat === 'strength' ? 'lift' : i.cat}`);
-  return `On track for the minimum week (${it}). Still to do: ${left.join(', ')}.`;
+  const did = M.items.filter(i => i.done).map(i => `${DOW_NAME[i.dow]} ${i.cat === 'strength' ? 'lift' : i.cat} ✓`);
+  return `Minimum week so far: ${did.length ? did.join(', ') + '. Still' : 'still'} to do: ${left.join(', ')}.`;
 }
 function ciSummary(W){   // phone only: the per-item columns are hidden there
   const by = sc => W.items.filter(i => i.score === sc).map(i => i.label.split(' ')[0]);
@@ -1951,11 +1959,11 @@ function nutritionSection(){
     <div class="small muted" style="margin-bottom:12px">${N.connected ? `From Cronometer${N.lastSync ? `, synced ${fmtDay(N.lastSync)}` : ''}. Days you didn't log are blank, not zero.` : 'Connect Cronometer to fill these in. Weight also comes from Garmin weigh-ins.'}${sampleTag()}</div>
     <div class="grid g2">
       <div class="card"><h3>Weight vs the plan</h3><div class="small muted">Dots are weigh-ins, the line is your 7-day average, dashes are the weekly targets (173 down to 166 lb, 0.5–0.75 lb a week).</div>
-        ${Wt.points.length ? slot(W => _weightChart(N, W)) : `<div class="empty-line">No weigh-ins yet. Weigh in on Garmin or in Cronometer a few mornings a week; the chart appears after the first one.</div>`}
+        ${Wt.points.length ? slot(W => _weightChart(N, W)) : `<div class="empty-line">No weigh-ins yet. Add your weight in Log today, Garmin or Cronometer, and the chart starts after the next sync.</div>`}
         ${isNum(Wt.avg7) ? `<div class="small" style="margin-top:6px">7-day average <b class="num">${fmt1(Wt.avg7)} lb</b>${isNum(Wt.target) ? ` · this week's target <b class="num">${Wt.target}</b> · ${Wt.avg7 - Wt.target <= 0.5 ? 'on target' : `${fmt1(Wt.avg7 - Wt.target)} lb above`}` : ''}</div>` : ''}</div>
-      <div class="card"><h3>Protein, last 14 days${N.connected ? `<span class="cov-badge">${N.last14.filter(r => isNum(r.kcal) && !r.partial).length}/14 full days</span>` : ''}</h3><div class="small muted">Target ${tgt} g a day. Full bars hit about ${tgt} g.${isNum(N.avgProtein7) ? ` Average over fully logged days this past week: <b class="num">${N.avgProtein7} g</b> (${N.logged7} day${N.logged7 === 1 ? '' : 's'}).` : ' No fully logged days this past week yet.'}${partialNote(N)}</div>
+      <div class="card"><h3>Protein, last 14 days${N.connected ? `<span class="cov-badge">${N.last14.filter(r => isNum(r.kcal) && !r.partial).length}/14 days fully logged</span>` : ''}</h3><div class="small muted">Bars in full color reached about ${tgt} g.${isNum(N.avgProtein7) ? ` Your average on fully logged days in the last 7 days: <b class="num">${N.avgProtein7} g</b> (${N.logged7} day${N.logged7 === 1 ? '' : 's'}).` : ' No fully logged days in the last 7 days.'}${partialNote(N)}</div>
         ${N.connected ? barChart(prot, {height:170, ref: tgt, refLabel: tgt + ' g', fmt: fmtInt}) : empty('No food logged yet', '')}</div>
-      <div class="card"><h3>Calories, last 14 days</h3><div class="small muted">More carbs on Mon, Fri and Sat; fewer on Wed and Sun. Never cut carbs before a long run.${isNum(N.avgKcal7) ? ` Average over fully logged days: <b class="num">${fmtInt(N.avgKcal7)} kcal</b>.` : ''}</div>
+      <div class="card"><h3>Calories, last 14 days</h3><div class="small muted">More carbs on Mon, Fri and Sat; fewer on Wed and Sun. Never cut carbs before a long run.${isNum(N.avgKcal7) ? ` Your average on fully logged days in the last 7 days: <b class="num">${fmtInt(N.avgKcal7)} kcal</b>.` : ''}</div>
         ${N.connected ? barChart(kcal, {height:150, capOutliers:true, ref: P.kcalTarget || null, refLabel: P.kcalTarget ? fmtInt(P.kcalTarget) + ' kcal' : '', fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No food logged yet', '')}</div>
       <div class="card"><h3>Meal defaults</h3>${P.cook ? `<div class="small muted">${esc(P.cook)}</div>` : ''}
         ${meals ? `<div class="table-wrap" style="margin-top:8px"><table class="meal-t"><thead><tr><th>Meal</th><th>Default</th><th class="hide-sm">Easy swap</th></tr></thead><tbody>${meals}</tbody></table></div>` : ''}
@@ -1987,21 +1995,21 @@ function renderTraining(){
   const cards = preStart ? TR.nextWeek.map(c => dayCardHtml(c)).join('') : weekCards;
   el.innerHTML = `
   <section class="first">
-    <div class="sec-head"><h2>${preStart ? 'Week 1 (starts Monday)' : 'This week'}</h2><span class="sec-note">${PS && !preStart ? planBrief(PS) : ''}${preStart ? 'Your first plan week.' : ''}</span>${info("Your plan against what Garmin recorded. Drag a session to another day to move it, or tap it for details and Move to. Use Mark done for sessions the watch didn't record.")}</div>
+    <div class="sec-head"><h2>${preStart ? 'Week 1 (starts Monday)' : 'This week'}</h2><span class="sec-note">${PS && !preStart ? planBrief(PS) : ''}${preStart ? 'Your first plan week.' : ''}</span>${info("Tap a workout to see its details or move it to another day. Use Mark done if your watch didn't record it.")}</div>
     ${plan.suggested ? `<div class="small muted" style="margin-bottom:10px"><span class="tag">Suggested routine</span> ${esc(plan.note || '')} Edit <code>plan.json</code> in the repo to change it.</div>` : ''}
     <div class="week-row">${cards}</div>
     ${PS && PS.missedRule ? `<div class="small muted" style="margin-top:10px">${esc(PS.missedRule)}</div>` : ''}
   </section>
   ${DATA.checkin ? `<section>
-    <div class="sec-head"><h2>Weekly check-in</h2><span class="sec-note">Sundays. You score knee and energy.</span>${info('Six things, each green, yellow or red. Sleep, training, protein and weight score themselves from Garmin and Cronometer. Tap a color to score knee and energy, or to override any of them.')}</div>
-    <div class="grid g2">${checkinCard(DATA.checkin.current, {title: DATA.checkin.isSunday ? 'Sunday check-in' : 'This week so far'})}
+    <div class="sec-head"><h2>Weekly check-in</h2><span class="sec-note">Sundays. You score knee and energy.</span>${info('Six things, each green, yellow or red. Sleep, training, protein and weight score themselves from Garmin and Cronometer. If one has no data, you can score it yourself.')}</div>
+    <div class="grid g2">${checkinCard(DATA.checkin.current, {title: DATA.checkin.isSunday ? 'Sunday check-in' : 'Check-in'})}
       <div class="card"><h3>Plan rules</h3><ul class="call-notes" style="margin-top:8px">${(PS && PS.rules || []).map(r => `<li>${withTerms(esc(r))}</li>`).join('')}</ul>
       ${PS && PS.source ? `<div class="tiny muted" style="margin-top:10px">Full plan: <a href="${esc(PS.source)}" target="_blank" rel="noopener">12-Week Calendar</a></div>` : ''}</div>
     </div>
     ${DATA.checkin.history.length ? `<div style="margin-top:16px">${checkinHistory(DATA.checkin.history)}</div>` : ''}
   </section>` : ''}
   <section>
-    <div class="sec-head"><h2>Week by week</h2><span class="sec-note">${isNum(avgAdh) ? `Last 4 weeks: <b class="num">${Math.round(avgAdh*100)}%</b> of planned sessions done.` : ''}</span>${info('Each dot is a workout. Tap a week to see its workouts below.')}</div>
+    <div class="sec-head"><h2>Week by week</h2><span class="sec-note">${isNum(avgAdh) ? `Last ${lastFull.length === 1 ? 'full week' : lastFull.length + ' full weeks'}: <b class="num">${Math.round(avgAdh*100)}%</b> of planned workouts done.` : ''}</span>${info('Each dot is a workout. Tap a week to see its workouts below.')}</div>
     <div class="card" style="padding:8px 14px">${weekList(weeks)}</div>
   </section>
   <section>
@@ -2011,18 +2019,18 @@ function renderTraining(){
         <div class="seg" role="group" aria-label="Workout type">${LOG_TYPES.map(([k, l]) => `<button data-filter="${k}" aria-pressed="${logFilter === k}">${l}</button>`).join('')}</div>
         <select class="hist-sel" id="log-period" aria-label="Period">${logPeriodOptions()}</select>
         <input type="search" id="log-q" class="hist-q" placeholder="Search names, notes, exercises" aria-label="Search workouts" value="${esc(logQuery)}">
-        <span class="hist-exp"><button class="btn" data-export="csv">Export CSV</button><button class="btn" data-export="json">JSON</button></span>
+        <span class="hist-exp"><button class="btn" data-export="csv">Export CSV</button><button class="btn" data-export="json">Export JSON</button></span>
       </div>
       <div id="log-list"></div>
     </div>
   </section>
   <section>
-    <div class="sec-head"><h2>Running detail</h2><span class="sec-note">Is running getting faster at the same effort?</span></div>
+    <div class="sec-head"><h2>Running detail</h2><span class="sec-note">Are you getting faster at the same effort?</span></div>
     <div class="grid g2">
       <div class="card"><h3>Weekly running distance <span class="h-unit">miles</span></h3>${runMi}</div>
       <div class="card"><h3>Pace of every run</h3><div class="small muted">Each dot is one run. Higher on the chart is faster. Races are the gold dots.</div>${paceChart(TR.running.pace)}</div>
-      <div class="card"><h3>Aerobic efficiency <span class="h-unit">meters per heartbeat</span></h3><div class="small muted">Up means faster at the same heart rate.</div>${lineChart(TR.running.efficiency.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : p.v.toFixed(2) + ' m/beat'}`})), {height:150, color:'var(--s-run)', fmt: v => v.toFixed(2), xLabels: xl(TR.running.efficiency)})}</div>
-      <div class="card"><h3>Cadence</h3><div class="small muted">Average steps per minute on runs, 4-week rolling. Easy-run target 165–170 spm.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:165, refLabel:'165 target', xLabels: xl(TR.running.cadence)})}</div>
+      <div class="card"><h3>Aerobic efficiency <span class="h-unit">meters per heartbeat</span></h3><div class="small muted">How far each heartbeat takes you. Up means you're faster at the same heart rate.</div>${lineChart(TR.running.efficiency.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : p.v.toFixed(2) + ' m/beat'}`})), {height:150, color:'var(--s-run)', fmt: v => v.toFixed(2), xLabels: xl(TR.running.efficiency)})}</div>
+      <div class="card"><h3>Cadence</h3><div class="small muted">Steps per minute (spm) on runs, averaged over 4 weeks. Aim for 165–170 on easy runs.</div>${lineChart(TR.running.cadence.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : Math.round(p.v) + ' spm'}`})), {height:150, color:'var(--s-run)', ref:165, refLabel:'165 target', xLabels: xl(TR.running.cadence)})}</div>
     </div>
     ${zonesHtml((TR.planStatus || {}).zones, TR.z2Weekly)}
   </section>`;
@@ -2035,8 +2043,8 @@ function zonesHtml(zones, z2){
   const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b></td><td class="r num nw">${z.hr[0]}–${z.hr[1]}</td><td class="r num nw hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
   const bars = (z2 || []).map(w => ({label: weekLabel(w.weekStart), v: isNum(w.share) ? w.share * 100 : null, color: isNum(w.share) && w.share >= .8 ? 'var(--good)' : 'var(--ink-green)', tip: `Week of ${weekLabel(w.weekStart)}: ${isNum(w.share) ? Math.round(w.share*100) + '% of ' + fmt1(w.runMi) + ' mi' : 'no runs'} in Zone 2 (avg HR ≤ 152)`}));
   return `<div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>Your heart-rate zones</h3><div class="small muted">From your plan. Working threshold is about 172 bpm.</div><div class="table-wrap"><table><thead><tr><th>Zone</th><th class="r">HR</th><th class="r hide-sm">Pace</th><th>Use</th></tr></thead><tbody>${rows}</tbody></table></div></div>
-    <div class="card"><h3>Easy runs kept easy</h3><div class="small muted">Share of each week's run miles from runs averaging Zone 2 (HR 152 or lower). The plan aims for 80% or more.</div>${barChart(bars, {height:160, fmt: v => Math.round(v) + '%', ref: 80, refLabel: '80%'})}</div>
+    <div class="card"><h3>Your heart-rate zones</h3><div class="small muted">From your plan, which puts your threshold at about 172 bpm.</div><div class="table-wrap"><table><thead><tr><th>Zone</th><th class="r">HR</th><th class="r hide-sm">Pace</th><th>Use</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    <div class="card"><h3>Easy runs kept easy</h3><div class="small muted">Share of each week's miles from easy (Zone 2) runs, meaning an average HR of 152 or lower. The plan aims for 80% or more.</div>${barChart(bars, {height:160, fmt: v => Math.round(v) + '%', ref: 80, refLabel: '80%'})}</div>
   </div>`;
 }
 function xl(series){ const n = series.length; return [[0, fmtDay(series[0].date)], [Math.floor((n-1)/2), fmtDay(series[Math.floor((n-1)/2)].date)], [n-1, fmtDay(series[n-1].date)]]; }
@@ -2075,7 +2083,7 @@ const ExChecks = (() => {
   async function flush(){
     const batch = pending; pending = {};
     if(!Object.keys(batch).length) return;
-    if(!Store.token()){ status('Checked on this device. Add your token (pencil at the top) to sync across devices.'); return; }
+    if(!Store.token()){ status('Saved on this device only. To see it on your others, tap the pencil at the top of the page and add your GitHub token.'); return; }
     status('Saving…');
     try{
       DATA.manual = await Store.enqueue(m => { m.exerciseChecks = m.exerciseChecks || {};
@@ -2325,8 +2333,8 @@ function dayCardHtml(c){
     <div class="day-h"><b>${DOWS[d.getDay()]}</b><span>${fmtDay(c.date)}${c.isToday ? ' · today' : ''}</span></div>
     ${items || (c.extra.length ? '' : '<div class="tiny faint">Rest</div>')}${recorded}${extras}
     ${note ? `<div class="day-note">${esc(note)}</div>` : ''}
-    <div class="day-actions">${canMark.map(p => { const on = manualLogs(c.date).some(l => l.cat === p.cat); return `<button class="btn" data-manual="${c.date}|${p.cat}|${esc(p.title)}">${on ? 'Undo' : ICON.check + ' Mark done'}</button>`; }).join('')}
-    ${c.isPast || c.isToday ? `<button class="btn" data-note="${c.date}">${ICON.note} ${note ? 'Edit' : 'Note'}</button>` : ''}</div>
+    <div class="day-actions">${canMark.map(p => { const on = manualLogs(c.date).some(l => l.cat === p.cat); return `<button class="btn" data-manual="${c.date}|${p.cat}|${esc(p.title)}">${on ? 'Mark not done' : ICON.check + ' Mark done'}</button>`; }).join('')}
+    ${c.isPast || c.isToday ? `<button class="btn" data-note="${c.date}">${ICON.note} ${note ? 'Edit note' : 'Add note'}</button>` : ''}</div>
   </div>`;
 }
 const LOG_PERIODS = [['plan','This plan'], ['30d','Last 30 days'], ['3m','Last 3 months'], ['1y','Last 12 months'], ['all','All time']];
@@ -2395,8 +2403,8 @@ function loggingHabits(){
   const cur = (DATA.checkin || {}).current, scored = cur ? cur.items.filter(i => i.score).length : 0, of = cur ? cur.items.length : 0;
   const cell = (label, v, of, note) => { const f = of ? Math.min(1, v / of) : 0;
     return `<div class="hb"><div class="hb-v num">${v}<span>/${of}</span></div><div class="hb-l">${label}</div><div class="track thin"><i style="width:${f * 100}%"></i></div>${note ? `<div class="tiny faint">${note}</div>` : ''}</div>`; };
-  return `<div class="card habits"><div class="sec-head" style="margin:0 0 10px"><h3>Logging habits <span class="h-unit">last 7 days</span></h3><span class="tiny muted">Tracked separately: missed logging never counts against your fitness goals above. Goals without data say "No data yet".</span></div>
-    <div class="hb-row">${cell('Food fully logged', food, 7, partial ? `${partial} partly logged` : '')}${cell('Weigh-ins', weighs, 7, '')}${cell('Days with Log today', logs, 7, '')}${cell('Check-in items scored', scored, of, 'this week')}</div></div>`;
+  return `<div class="card habits"><div class="sec-head" style="margin:0 0 10px"><h3>Logging habits <span class="h-unit">last 7 days</span></h3><span class="tiny muted">Days you don't log never count against your goals.</span></div>
+    <div class="hb-row">${cell('Food fully logged', food, 7, partial ? `${partial} partly logged` : '')}${cell('Weigh-ins', weighs, 7, '')}${cell('Daily logs', logs, 7, '')}${cell('Check-in items scored', scored, of, 'this week')}</div></div>`;
 }
 /* one-click export of exactly what the filters show */
 function exportLog(kind){
@@ -2416,7 +2424,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-expo
 function renderLog(){
   const box = $('#log-list'); if(!box) return;
   const acts = logActs();
-  if(!acts.length){ box.innerHTML = logFilter === 'strength' && !logQuery ? empty('No strength sessions on Garmin yet', 'Start a <b style="display:inline">Strength</b> activity on your watch when you lift, then add weights per set in the Garmin Connect app. Sets, reps and weights will show here and feed the Strength progress charts.') : empty('No workouts match', 'Try a longer period, another type, or clear the search.'); return; }
+  if(!acts.length){ box.innerHTML = logFilter === 'strength' && !logQuery ? empty('No strength workouts on Garmin yet', 'Start a <b style="display:inline">Strength</b> activity on your watch when you lift, then add weights per set in the Garmin Connect app. Sets, reps and weights will show here and feed the Strength progress charts.') : empty('No workouts match', 'Try a longer period, another type, or clear the search.'); return; }
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   let lastMonth = '';
   const rows = acts.slice(0, logLimit).map(a => {
@@ -2443,18 +2451,18 @@ function actDetail(a){
   if(a.exercises && a.exercises.length){
     const guessed = a.exercises.flatMap(e => e.sets.filter(s => s.guessed).map(s => ({...s, name: e.name})));
     const names = [...new Set([...(DATA.progress.strength.exercises || []).map(e => e.name), ...a.exercises.map(e => e.name)])].sort();
-    const fix = guessed.length ? `<div class="set-fix"><div class="small"><b>${guessed.length} set${guessed.length === 1 ? '' : 's'} Garmin couldn't name.</b> <span class="muted">Marked with ?, filed under the next exercise in the workout. Guesses count toward volume, not toward 1-rep max. Pick the right name:</span></div>
+    const fix = guessed.length ? `<div class="set-fix"><div class="small"><b>${guessed.length} set${guessed.length === 1 ? '' : 's'} Garmin couldn't name.</b> <span class="muted">They're marked ? and listed under the next exercise for now, and they don't count toward your 1-rep max. Pick the right name:</span></div>
       ${guessed.map(g => `<label class="set-fix-row"><span class="num">Set ${g.i + 1} · ${g.lb ? g.lb + ' lb × ' : ''}${g.reps ?? '?'}</span><select data-setname="${a.id}|${g.i}">${names.map(n => `<option${n === g.name ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`).join('')}
       <div class="save-status" id="set-fix-st-${a.id}"></div></div>` : '';
-    return `<div class="table-wrap"><table><thead><tr><th>Exercise</th><th>Sets</th></tr></thead><tbody>${a.exercises.map(e => `<tr><td><b>${esc(e.name)}</b></td><td class="num">${e.sets.map(s => `${s.lb ? s.lb + ' lb × ' : ''}${s.reps ?? '?'}${s.guessed ? '<sup class="guess" title="Garmin didn\'t name this set; guessed">?</sup>' : ''}`).join(', ')}</td></tr>`).join('')}</tbody></table></div>${fix}`;
+    return `<div class="table-wrap"><table><thead><tr><th>Exercise</th><th>Sets</th></tr></thead><tbody>${a.exercises.map(e => `<tr><td><b>${esc(e.name)}</b></td><td class="num">${e.sets.map(s => `${s.lb ? s.lb + ' lb × ' : ''}${s.reps ?? '?'}${s.guessed ? '<sup class="guess" title="Garmin couldn\'t name this set, so this is a guess">?</sup>' : ''}`).join(', ')}</td></tr>`).join('')}</tbody></table></div>${fix}`;
   }
-  if(a.cat === 'strength') return '<div class="small muted">No set details recorded for this session. Add weights and reps in Garmin Connect to track progression.</div>';
-  return '<div class="small muted">No lap detail for this activity (only the most recent 30 runs keep splits).</div>';
+  if(a.cat === 'strength') return '<div class="small muted">No sets recorded for this workout. Add weights and reps in Garmin Connect to track your progress.</div>';
+  return '<div class="small muted">No splits for this workout. Only your 30 most recent runs keep them.</div>';
 }
 
 async function saveSetName(sel){
   const [id, i] = sel.dataset.setname.split('|'); const st = document.getElementById('set-fix-st-' + id);
-  if(!Store.token()){ st.className = 'save-status err'; st.textContent = 'Saving needs your GitHub token on this device. Tap the pencil at the top to add it.'; return; }
+  if(!Store.token()){ st.className = 'save-status err'; st.textContent = NEEDS_TOKEN; return; }
   sel.disabled = true; st.className = 'save-status'; st.textContent = 'Saving…';
   try{
     DATA.manual = await Store.enqueue(m => { m.setNames = m.setNames || {}; (m.setNames[id] = m.setNames[id] || {})[i] = sel.value; return m; }, `Name set ${+i + 1} of activity ${id}: ${sel.value}`);
@@ -2514,7 +2522,7 @@ function actModal(a){
   if(isNum(a.cadence)) add('Cadence', `${fmtInt(a.cadence)}<small> spm</small>`);
   if(isNum(a.elevGainM)) add('Elevation gain', `${fmtInt(a.elevGainM * 3.28084)}<small> ft</small>`);
   if(isNum(a.aerobicTE)) add('Training effect', `${a.aerobicTE.toFixed(1)}`, isNum(a.anaerobicTE) ? `aerobic · ${a.anaerobicTE.toFixed(1)} anaerobic` : 'aerobic');
-  if(isNum(a.load)) add('Load', fmtInt(a.load));
+  if(isNum(a.load)) add('Training load', fmtInt(a.load));
   if(isNum(a.kcal)) add('Calories', `${fmtInt(a.kcal)}<small> kcal</small>`);
   if(a.cat === 'strength' && isNum(a.sets)) add('Sets', `${a.sets}`, isNum(a.reps) ? `${fmtInt(a.reps)} reps` : '');
 
@@ -2610,7 +2618,6 @@ function unitStr(g){ return g.fmt === 'time' || g.fmt === 'pct' ? '' : g.unit ==
 function renderProgress(){
   const P = DATA.progress, el = $('#view-progress');
   const rings = P.rings;
-  const anySuggested = P.goals.some(g => g.suggested);
 
   // speed
   const preds = P.series.predictions;
@@ -2622,25 +2629,25 @@ function renderProgress(){
   const S = P.strength;
   let strengthHtml;
   if(!S.hasData){
-    strengthHtml = empty('No strength sessions on Garmin yet', 'When you lift, start a <b style="display:inline">Strength</b> activity on your watch, then add weights per set in Garmin Connect. Sessions per week, lifting volume and each lift’s progress will fill in here.');
+    strengthHtml = empty('No strength workouts on Garmin yet', 'When you lift, start a <b style="display:inline">Strength</b> activity on your watch, then add weights per set in Garmin Connect. Workouts per week, lifting volume and each lift’s progress will show here.');
   } else {
     const setsTxt = w => w && w.length ? (w.every(x => x.lb === w[0].lb) && w[0].lb ? `${w[0].lb} × ${w.map(x => x.reps).join(', ')}` : w.map(x => `${x.lb ? x.lb + '×' : ''}${x.reps}`).join(', ')) : '—';
     const exRows = S.exercises.map(e => { const pts = e.points; const last = pts[pts.length-1], prev = pts.length > 1 ? pts[pts.length-2] : null;
       const d = last.e1rm && prev && prev.e1rm ? last.e1rm - prev.e1rm : null;
-      return `<tr data-lg-group="${e.group}"><td><b>${esc(e.name)}</b><div class="tiny muted">${e.sessions} session${e.sessions === 1 ? '' : 's'} · ${LIFT_G[e.group] || 'Other'}</div></td>
-        <td class="num">${setsTxt(last.work)}<div class="tiny muted">${fmtDay(last.date)}${prev ? ` · before: ${setsTxt(prev.work)}` : ' · first session'}</div>${e.check ? `<div class="chk-entry"><b aria-hidden="true"></b><span>Check this entry</span></div>` : ''}</td>
+      return `<tr data-lg-group="${e.group}"><td><b>${esc(e.name)}</b><div class="tiny muted">${e.sessions} workout${e.sessions === 1 ? '' : 's'} · ${LIFT_G[e.group] || 'Other'}</div></td>
+        <td class="num">${setsTxt(last.work)}<div class="tiny muted">${fmtDay(last.date)}${prev ? ` · before that: ${setsTxt(prev.work)}` : ' · first time'}</div>${e.check ? `<div class="chk-entry"><b aria-hidden="true"></b><span>Check this entry</span></div>` : ''}</td>
         <td class="num"><b>${e.next ? `${e.next.lb} lb × ${e.next.reps}` : '—'}</b>${e.next ? `<div class="tiny muted">${e.check ? 'if the last entry is right' : esc(e.next.why)}</div>` : ''}</td>
-        <td class="r num hide-sm">${last.e1rm ? `${fmtInt(last.e1rm)} lb` : '—'}<div class="tiny">${e.check ? '<span class="muted">not compared</span>' : d == null ? '<span class="faint">vs last: —</span>' : `<span style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d > 0 ? '+' : ''}${fmtInt(d)} lb vs last</span>`}</div></td></tr>`; }).join('');
+        <td class="r num hide-sm">${last.e1rm ? `${fmtInt(last.e1rm)} lb` : '—'}<div class="tiny">${e.check ? '<span class="muted">not compared</span>' : d == null ? '' : `<span style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d > 0 ? '+' : ''}${fmtInt(d)} lb vs last</span>`}</div></td></tr>`; }).join('');
     const groups = ['push', 'pull', 'legs'].filter(g => S.exercises.some(e => e.group === g));
     const liftCharts = `<div class="grid g2">
-      <div class="card"><h3>Strength sessions per week</h3>${barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.sessions, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${w.sessions} session${w.sessions === 1 ? '' : 's'}`})), {height:150, ref:2, refLabel:'2/wk'})}</div>
+      <div class="card"><h3>Strength workouts per week</h3>${barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.sessions, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${w.sessions} workout${w.sessions === 1 ? '' : 's'}`})), {height:150, ref:2, refLabel:'2/wk'})}</div>
       <div class="card"><h3>Lifting volume <span class="h-unit">lb</span></h3><div class="small muted">Weight × reps across all sets, per week.</div>${S.hasWeights ? barChart(S.weeks.map(w => ({label: weekLabel(w.weekStart), v: w.volumeLb, color:'var(--strengthc)', tip:`Week of ${weekLabel(w.weekStart)}: ${fmtInt(w.volumeLb)} lb lifted`})), {height:150, fmt: v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v)}) : empty('No weights logged yet', 'Add weights to your sets in Garmin Connect to see volume.')}</div>
     </div>`;
     strengthHtml = `<div class="card"><div class="sec-head" style="margin:0"><h3>What to lift next</h3>${groups.length > 1 ? `<div class="seg" role="group" aria-label="Movement">${[['all', 'All'], ...groups.map(g => [g, LIFT_G[g]])].map(([k, l], i) => `<button data-liftg="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>` : ''}</div>
       <div class="small muted" style="margin:4px 0 8px">Your last working sets, and what to beat next time.</div>
       <div class="table-wrap"><table class="lift-t"><thead><tr><th>Exercise</th><th>Last time</th><th>Next target</th><th class="r hide-sm">Est. 1RM</th></tr></thead><tbody>${exRows}</tbody></table></div>
-      ${fold('lift-how', '<span>How targets work</span>', `<div class="small muted" style="max-width:65ch">Add a rep each session, then add weight once every set hits the top of the range${S.exercises[0] && S.exercises[0].repRange ? ` (${S.exercises[0].repRange[0]}–${S.exercises[0].repRange[1]} reps this week)` : ''}. Warm-ups under 80% of your top weight are left out. Est. 1RM is the most you could probably lift once, estimated with the Epley formula from sets of 12 reps or fewer.</div>`, 'fold-in')}</div>
-      ${fold('lift-charts', '<h3>Sessions and volume by week</h3>', liftCharts, 'fold-s')}`;
+      ${fold('lift-how', '<span>How targets work</span>', `<div class="small muted" style="max-width:65ch">Add a rep each workout, then add weight once every set hits the top of the range${S.exercises[0] && S.exercises[0].repRange ? ` (${S.exercises[0].repRange[0]}–${S.exercises[0].repRange[1]} reps this week)` : ''}. Warm-ups under 80% of your top weight are left out. Est. 1RM is the most you could probably lift once, estimated with the Epley formula from sets of 12 reps or fewer.</div>`, 'fold-in')}</div>
+      ${fold('lift-charts', '<h3>Workouts and volume by week</h3>', liftCharts, 'fold-s')}`;
   }
 
   // health trends small multiples
@@ -2677,7 +2684,7 @@ function renderProgress(){
     const mon = first ? dt(first.date).toLocaleDateString('en-US', {month:'short'}) : '';
     return `<div class="hv-row" role="row"><span class="hv-mon" aria-hidden="true">${mon}</span><div class="hv-days" role="presentation">${w.map(h => {
       const day = `${fmtDow(h.date)} ${fmtDay(h.date)}`, isT = h.date === DATA.meta.today;
-      const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : 'rest';
+      const what = h.future ? 'upcoming' : h.n ? `${h.cats.map(c => CAT[c].label).join(' + ')}${h.min ? `, ${h.min} min` : ''}` : isT ? 'no workout yet' : 'rest';
       const t = `${day}${isT ? ' (today)' : ''}: ${what}\n${wk}`;
       let bg = '', cls = '';
       if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
@@ -2696,7 +2703,7 @@ function renderProgress(){
   // the key: one ring split into three arcs
   const r = 20.6, circ = 2 * Math.PI * r, seg = circ * 108 / 360, fr = [0.8, 0.55, 1];
   const a = [0, 1, 2].map(i => { const off = -(circ * (i * 120 + 6) / 360); return `<circle class="tr" cx="22" cy="22" r="${r}" stroke-dasharray="${seg.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/><circle class="ar a${i}" cx="22" cy="22" r="${r}" stroke-dasharray="${(seg * fr[i]).toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>`; }).join('');
-  const key = `<div class="hv-akey"><svg viewBox="0 0 44 44" aria-hidden="true">${a}</svg><div class="tiny muted"><b>Center</b>: workout, as before<br><i style="background:var(--ring-s)"></i><b>Top right</b>: steps toward your goal<br><i style="background:var(--ring-p)"></i><b>Bottom</b>: protein toward ${PTGT || 150} g<br><i style="background:var(--ring-z)"></i><b>Top left</b>: sleep toward 7 h<br>Each arc fills as you get closer. Full = goal hit.</div></div>`;
+  const key = `<div class="hv-akey"><svg viewBox="0 0 44 44" aria-hidden="true">${a}</svg><div class="tiny muted"><b>Center</b>: your workout<br><i style="background:var(--ring-s)"></i><b>Top right</b>: steps toward your goal<br><i style="background:var(--ring-p)"></i><b>Bottom</b>: protein toward ${PTGT || 150} g<br><i style="background:var(--ring-z)"></i><b>Top left</b>: sleep toward 7 h<br>Each arc fills as you get closer. Full = goal hit.</div></div>`;
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const heat = `<div class="hv-cal dots ex-arcs" role="grid" aria-label="Workout calendar, one row per week, newest at the bottom"><div class="hv-row hv-dow" role="row"><span class="hv-mon" aria-hidden="true"></span><div class="hv-days" role="presentation">${DAYS.map(d => `<b role="columnheader" aria-label="${d}">${d[0]}</b>`).join('')}</div></div><div class="hv-scroll" role="rowgroup">${heatRows}</div></div>${key}`;
   const sw = (c, k) => mix(c, k);
@@ -2706,9 +2713,8 @@ function renderProgress(){
   el.innerHTML = `
   <nav class="jump" aria-label="Jump to a section">${[['p-cons', 'Consistency'], ['p-speed', 'Speed'], ['p-strength', 'Strength'], ['p-health', 'Health'], ...(DATA.nutrition ? [['p-food', 'Food']] : [])].map(([id, l]) => `<button data-jump="${id}">${l}</button>`).join('')}</nav>
   <section class="first">
-    <div class="sec-head"><h2>Where you stand</h2>${P.scoreboard && P.scoreboard.next ? `<span class="sec-note">Next check-in <b>${fmtDow(P.scoreboard.next)} ${fmtDay(P.scoreboard.next)}</b></span>` : ''}</div>
+    <div class="sec-head"><h2>Where you stand</h2>${P.scoreboard && P.scoreboard.next ? `<span class="sec-note">Next checkpoint <b>${fmtDow(P.scoreboard.next)} ${fmtDay(P.scoreboard.next)}</b></span>` : ''}</div>
     ${goalPillars(true)}
-    ${anySuggested ? '<div class="tiny faint" style="margin-top:8px">Goals tagged Suggested are starting points.</div>' : ''}
   </section>
   <section id="p-cons">
     <div class="sec-head"><h2>Consistency</h2><span class="sec-note">Last 26 weeks, newest at the bottom.</span></div>
@@ -2720,7 +2726,7 @@ function renderProgress(){
       </div>
       <div class="hv-map">
         <div class="hv">${heat}</div>
-        <div class="hv-info tiny muted" id="hv-info">Tap or hover a square for the day and its week.</div>
+        <div class="hv-info tiny muted" id="hv-info">Tap a day for its details.</div>
       </div>
       <div class="hv-legend">
         <span><i style="background:${sw('var(--s-run)', 100)}"></i>Run</span>
@@ -2736,7 +2742,7 @@ function renderProgress(){
     <div class="sec-head"><h2>Speed</h2><span class="sec-note">Higher on these charts is faster.</span></div>
     <div class="grid g2">
       <div class="card"><h3>5K prediction</h3>${lastPred ? `<div class="small muted">Now: 5K ${fmtTime(lastPred['5K'])} · 10K ${fmtTime(lastPred['10K'])} · Half ${fmtTime(lastPred.Half)}</div>` : ''}${predChart}</div>
-      <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">4-week rolling average.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
+      <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">Averaged over 4 weeks.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
     </div>
     ${fold('prs', '<h3>Personal records</h3>', prCards ? `<div class="grid g-pr">${prCards}</div>` : empty('No personal records from Garmin yet', ''), 'fold-s')}
   </section>
@@ -2750,7 +2756,7 @@ function renderProgress(){
       ${sm('VO2 max', vo2, 'var(--ink-blue)', fmt1, '', false, 'Garmin’s estimate of aerobic capacity. Up is better.')}
       ${sm('Resting heart rate', wk(ser.rhr, fmt1, ' bpm'), 'var(--ink-violet)', fmtInt, ' bpm', false, 'Down over time is better.')}
       ${sm('Overnight HRV' + covBadge('hrv.lastNight', 'nights'), wk(ser.hrv, fmtInt, ' ms'), 'var(--ink-violet)', fmtInt, ' ms', false, 'Up over time is better.')}
-      ${sm('Sleep' + covBadge('sleep.totalSec', 'nights'), wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, usually within ±${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
+      ${sm('Sleep' + covBadge('sleep.totalSec', 'nights'), wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, give or take ${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
       ${sm('Daily steps', wk(ser.steps, fmtInt, ' steps'), 'var(--ink-slate)', v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v), '')}
       ${loadBalanceCard(P.loadBalance, DATA.today.recovery.trainingStatus)}
     </div>`)}
@@ -2759,19 +2765,30 @@ function renderProgress(){
 `;
   fillCharts(el); animateRings(el);
 }
+// Garmin sends codes such as AEROBIC_LOW_FOCUS; say them in the same words as the rows of the card
+function loadRead(code){
+  const t = String(code || '').replace(/_\d+$/, ''); if(!t) return '';
+  const m = t.match(/^(AEROBIC_LOW|AEROBIC_HIGH|ANAEROBIC)_(FOCUS|SHORTAGE)$/);
+  if(!m) return t.replace(/_/g, ' ').toLowerCase();
+  const n = {AEROBIC_LOW:'low aerobic', AEROBIC_HIGH:'high aerobic', ANAEROBIC:'anaerobic'}[m[1]];
+  return m[2] === 'FOCUS' ? `your training is mostly ${n}` : `you could use more ${n} training`;
+}
 function loadBalanceCard(lb, ts){
   const status = ts && ts.status ? String(ts.status).replace(/_\d+$/, '').replace(/_/g, ' ').toLowerCase() : null;
   if(!lb) return `<div class="card"><h3>Training load balance</h3>${empty('No load balance from Garmin', 'Garmin needs a few weeks of training with heart rate to estimate it.')}</div>`;
   const rows = [['Low aerobic', lb.aerobicLow, lb.aerobicLowTarget, 'Easy runs and walks'], ['High aerobic', lb.aerobicHigh, lb.aerobicHighTarget, 'Tempo and threshold'], ['Anaerobic', lb.anaerobic, lb.anaerobicTarget, 'Intervals and sprints']];
   const max = Math.max(...rows.map(r => Math.max(r[1] || 0, (r[2] || [])[1] || 0)), 1);
-  const fb = lb.feedback ? String(lb.feedback).replace(/_/g, ' ').toLowerCase() : '';
+  const fb = loadRead(lb.feedback);
   return `<div class="card"><h3>Training load balance</h3><div class="tiny muted">Last 4 weeks of training load by intensity. The shaded band is Garmin's target range.${status ? ` Training status: <b>${esc(status)}</b>.` : ''}</div>
     ${rows.map(([n, v, t, hint]) => { const lo = (t||[])[0], hi = (t||[])[1]; const st = !isNum(v) || !isNum(lo) ? '' : v < lo ? 'below target' : v > hi ? 'above target' : 'in range';
       return `<div style="margin-top:10px"><div style="display:flex;justify-content:space-between" class="small"><span>${n} <span class="faint tiny">${hint}</span></span><span class="num">${fmtInt(v)} <span class="faint tiny">${st}</span></span></div>
       <div style="position:relative;height:10px;border-radius:99px;background:var(--bar-empty);margin-top:4px;overflow:hidden">${isNum(lo) ? `<span style="position:absolute;top:0;bottom:0;left:${lo/max*100}%;width:${(hi-lo)/max*100}%;background:var(--good);opacity:.22"></span>` : ''}<span style="position:absolute;top:2px;bottom:2px;left:0;width:${Math.max(1, (v||0)/max*100)}%;background:var(--ink-blue);border-radius:99px"></span></div></div>`; }).join('')}
-    ${fb ? `<div class="read" style="text-transform:none">Garmin's read: ${esc(fb)}.</div>` : ''}</div>`;
+    ${fb ? `<div class="read" style="text-transform:none">Garmin says: ${esc(fb)}.</div>` : ''}</div>`;
 }
 /* ------------------------------------------------------------ boot */
+const COV_NAME = { steps:'Steps', floors:'Floors climbed', activeKcal:'Active calories', modMin:'Intensity minutes', rhr:'Resting heart rate', stressAvg:'Stress', bbHigh:'Body Battery', 'sleep.totalSec':'Sleep', 'sleep.score':'Sleep score', 'hrv.lastNight':'Overnight HRV', 'readiness.morning':'Morning readiness',
+  'activities (all types, 28d)':'Workouts, all types', 'strength activities (28d)':'Strength workouts', 'vo2max points':'VO2 max readings (all time)', 'race prediction snapshots':'Race predictions saved (all time)', 'personal records':'Personal records (all time)', 'weigh-ins':'Weigh-ins (all time)', 'Cronometer days logged (28d)':'Days logged in Cronometer', 'training status':'Training status' };
+const covName = k => COV_NAME[k] || k;
 renderToday = keepFocus(renderToday); renderTraining = keepFocus(renderTraining); renderProgress = keepFocus(renderProgress); showSession = keepFocus(showSession);
 document.querySelector('.tabs').addEventListener('keydown', e => {
   const t = [...document.querySelectorAll('.tab')], i = t.indexOf(e.target.closest('.tab')); if(i < 0) return;
@@ -2786,8 +2803,8 @@ function renderHeader(){
   if(DATA.meta.mock) $('#mock-banner').innerHTML = '<div class="mock-banner">Preview with made-up data. Numbers are illustrative, not yours.</div>';
   const cov = DATA.meta.coverage.filter(r => r.of ? r.days < r.of * 0.5 : r.days === 0);
   $('#footer').innerHTML = `<details><summary>About this data (${DATA.meta.version})</summary><div class="small" style="margin-top:10px">
-    Data comes from Garmin Connect and is cached in the repo so history survives API hiccups. Metrics with little or no data in the last 28 days: ${cov.length ? cov.map(r => `<b>${esc(r.metric)}</b> (${r.days}${r.of ? '/' + r.of : ''})`).join(', ') : 'none'}.
-    <div class="table-wrap" style="margin-top:8px"><table><tbody>${DATA.meta.coverage.map(r => `<tr><td>${esc(r.metric)}</td><td class="r num">${r.days}${r.of ? ' / ' + r.of + ' days' : ''}</td></tr>`).join('')}</tbody></table></div></div></details>`;
+    Workouts and recovery come from Garmin Connect, and food comes from Cronometer. A copy is kept in the repo, so your history stays here even when Garmin can't be reached. The table counts the last 28 days unless it says otherwise.${cov.length ? ` Little or no data for: ${cov.map(r => `<b>${esc(covName(r.metric).replace(' (all time)', ''))}</b> (${r.days}${r.of ? ' of ' + r.of : ''})`).join(', ')}.` : ''}
+    <div class="table-wrap" style="margin-top:8px"><table><tbody>${DATA.meta.coverage.map(r => `<tr><td>${esc(covName(r.metric))}</td><td class="r num">${r.days}${r.of > 1 ? ' of ' + r.of + ' days' : ''}</td></tr>`).join('')}</tbody></table></div></div></details>`;
 }
 function showView(v, push=true){
   if(!['today','training','progress'].includes(v)) v = 'today';
@@ -2822,7 +2839,7 @@ document.addEventListener('change', e => { if(e.target.id === 'log-period'){ log
 document.addEventListener('input', e => { if(e.target.id === 'log-q'){ logQuery = e.target.value; logLimit = 15; renderLog(); } });
 $('#theme-toggle').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try{ localStorage.setItem('dash.theme', t); }catch(e){} $('#theme-toggle').setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); });
 
-function safe(name, fn){ try{ fn(); }catch(e){ errors.push(name + ': ' + e.message); console.error(name, e); const el = $('#view-' + name); if(el) el.innerHTML = `<div class="empty"><b>This view hit an error</b>${esc(e.message)}</div>`; } }
+function safe(name, fn){ try{ fn(); }catch(e){ errors.push(name + ': ' + e.message); console.error(name, e); const el = $('#view-' + name); if(el) el.innerHTML = `<div class="empty"><b>This tab couldn’t load</b>Reload the page to try again. If it keeps happening, this is the error to report: <code>${esc(e.message)}</code></div>`; } }
 safe('header', renderHeader);
 safe('today', renderToday);
 safe('training', renderTraining);

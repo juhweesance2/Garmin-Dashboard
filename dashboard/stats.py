@@ -837,7 +837,7 @@ def recovery_verdict(ctx, rec):
         big.append(f"resting HR is {rec['rhr'] - rec['rhrAvg28']:.0f} bpm above your 4-week average")
     acwr = (rec.get("trainingStatus") or {}).get("acwr")
     if acwr and acwr > 1.5:
-        big.append(f"training load is ramping fast (acute:chronic {acwr:.1f})")
+        big.append(f"training load is climbing fast (this past week is {acwr:.1f}x your 4-week average)")
     known = bool(sl and sl.get("totalSec") and not rec.get("sleepNote"))
     if known:
         m = round(sl["totalSec"] / 60)
@@ -876,11 +876,11 @@ def todays_call(ctx, rec, card, verdict):
     hard = any(p.get("intensity") == "hard" or p.get("cat") == "strength" for p in planned)
     base = ctx.plan.get("rhrBaseline")
     if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
-        notes.append(f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: the plan says run easy instead of the hard session.")
+        notes.append(f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: your plan says to go easy instead of doing the hard workout.")
     level = verdict["level"]
     if done and not planned:
         headline, tone = "Today's workout is done. Recover well.", "good"
-    elif not plan_txt:
+    elif not plan_txt or all(p["cat"] == "other" and p["title"].startswith("Rest") for p in planned):
         headline, tone = "Rest day on the plan. A walk counts.", "neutral"
     elif level == "rest":
         headline, tone = (f"Swap “{plan_txt}” for something easy, or rest" if hard else f"“{plan_txt}” only if it feels good, or rest"), "caution"
@@ -966,9 +966,9 @@ def next_target(work, rng):
     top = [w for w in work if (w["lb"] or 0) == lb]
     reps = min(w["reps"] or 0 for w in top)
     if rng and reps >= rng[1]:
-        return {"lb": lb + (10 if lb >= 135 else 5), "reps": rng[0], "why": f"all sets hit {rng[1]}: add weight"}
+        return {"lb": lb + (10 if lb >= 135 else 5), "reps": rng[0], "why": f"Every set hit {rng[1]}, so add weight"}
     goal = min(reps + 1, rng[1]) if rng else reps + 1
-    return {"lb": lb, "reps": goal, "why": f"same weight, aim for {goal} reps" + (f" (range {rng[0]}–{rng[1]})" if rng else "")}
+    return {"lb": lb, "reps": goal, "why": f"Same weight, {goal} reps in every set" + (f" (range {rng[0]}–{rng[1]})" if rng else "")}
 
 
 ODD_JUMP = 0.3  # strength doesn't move this much between two sessions; how a weight was entered does
@@ -1271,10 +1271,10 @@ def checkin_week(ctx, ws):
             if vals:
                 if it["id"] == "knee":   # plan: any pain above 3/10 is a flag
                     val = max(vals); score = "red" if val > 3 else "yellow" if val == 3 else "green"
-                    detail = f"From Log today: worst pain {val:g}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
+                    detail = f"From your daily logs: worst pain {val:g}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
                 else:
                     val = sum(vals) / len(vals); score = "green" if val >= 7 else "yellow" if val >= 5 else "red"
-                    detail = f"From Log today: average {val:.1f}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
+                    detail = f"From your daily logs: average {val:.1f}/10 over {len(vals)} day{'s' if len(vals) != 1 else ''}"
         m = manual.get(it["id"])
         if m in ("green", "yellow", "red"):
             score = m  # your own call always wins

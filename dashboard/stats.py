@@ -971,6 +971,18 @@ def next_target(work, rng):
     return {"lb": lb, "reps": goal, "why": f"same weight, aim for {goal} reps" + (f" (range {rng[0]}–{rng[1]})" if rng else "")}
 
 
+ODD_JUMP = 0.3  # strength doesn't move this much between two sessions; how a weight was entered does
+
+
+def odd_jump(points):
+    """True when a lift's last session is 30%+ away from the one before: worth checking, not a gain or a loss."""
+    if len(points) < 2:
+        return False
+    prev, last = points[-2], points[-1]
+    a, b = (prev["e1rm"], last["e1rm"]) if prev["e1rm"] and last["e1rm"] else (prev["topLb"], last["topLb"])
+    return bool(a and b and abs(b - a) / a >= ODD_JUMP)
+
+
 def build_progress(ctx, goals_cfg):
     t = ctx.today
     goals = eval_goals(ctx, goals_cfg)
@@ -1002,6 +1014,7 @@ def build_progress(ctx, goals_cfg):
     for e in ex.values():
         e["next"] = next_target(e["points"][-1]["work"], rep_hi)
         e["repRange"] = rep_hi
+        e["check"] = odd_jump(e["points"])
     exercises = sorted(ex.values(), key=lambda e: -e["sessions"])[:12]
     ws = week_start(t)
     strength_weeks = []
@@ -1037,8 +1050,8 @@ def build_progress(ctx, goals_cfg):
         streak += 1
     adh = [week_adherence(ctx, ws - timedelta(days=7 * i)) for i in range(1, 13)]
     plan_streak = 0
-    for a in adh:
-        if a["pct"] is None or a["pct"] < 0.8:
+    for a in adh:  # the plan counts a minimum week as a win, so the streak does too
+        if a["pct"] is None or (a["pct"] < 0.8 and minimum_week_hit(ctx, parse_date(a["weekStart"]))["status"] != "hit"):
             break
         plan_streak += 1
     active28 = len({x["date"] for x in ctx.acts_in(t - timedelta(days=27), t)} | {m["date"] for m in ctx.manual_sessions if m["date"] >= (t - timedelta(days=27)).isoformat()})

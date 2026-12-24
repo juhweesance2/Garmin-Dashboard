@@ -246,20 +246,20 @@ dialog textarea{ min-height:110px; resize:vertical; }
    Status is emerald / ochre / crimson and always comes with a word or icon. */
 :root[data-palette="twilight"]{ --raised:#E9EEF6; --neutral-bg:#E6EBF4; --tile:#F3F6FB;
   --strengthc:#1F55B0; --strength-ink:#1F55B0; --speed:#B84A08; --endurance:#4A9CC4; --endurance-ink:#1D6A8E;
-  --s-run:#B84A08; --s-strength:#1F55B0; --s-walk:#7DBBD6; --s-cycle:#7DBBD6; --ink-blue:#1F55B0; --ink-violet:#2F8F83; --ink-green:#7C869A; --body:#2F8F83;
+  --s-run:#B84A08; --s-strength:#1F55B0; --s-walk:#7DBBD6; --s-cycle:#7DBBD6; --ink-blue:#1F55B0; --ink-violet:#2F8F83; --ink-green:#7C869A; --body:#2F8F83; --ring-z:#2F8F83;
   --good:#1B7341; --good-bg:#DDF1E4; --warn:#7A5A00; --warn-bg:#FBEFC4; --bad:#A3182F; --bad-bg:#F9E1E4; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
   --z1:#F9DCC8; --z2:#F2B48C; --z3:#E08447; --z4:#B9510F; --z5:#6E2C06;
   --on-run:#FFFFFF; --on-str:#FFFFFF; --on-walk:#071C3B; --on-pale:#071C3B; }
 :root[data-palette="twilight"][data-theme="dark"]{ --raised:#071C3B; --neutral-bg:#071C3B; --tile:rgba(255,255,255,0.045);
-  --strengthc:#6FA3F5; --strength-ink:#8DB7FF; --speed:#FF9A56; --endurance:#A9DCF0; --endurance-ink:#A9DCF0;
-  --s-run:#FF9A56; --s-strength:#6FA3F5; --s-walk:#A9DCF0; --s-cycle:#A9DCF0; --ink-blue:#8DB7FF; --ink-violet:#5EC4B6; --ink-green:#7A88A6; --body:#5EC4B6;
+  --strengthc:#6FA3F5; --strength-ink:#8DB7FF; --speed:#F0803A; --endurance:#A9DCF0; --endurance-ink:#A9DCF0;
+  --s-run:#F0803A; --s-strength:#6FA3F5; --s-walk:#A9DCF0; --s-cycle:#A9DCF0; --ink-blue:#8DB7FF; --ink-violet:#5EC4B6; --ink-green:#7A88A6; --body:#5EC4B6; --ring-z:#5EC4B6;
   --good:#5BD48F; --good-bg:#0F2A1B; --warn:#EBD27A; --warn-bg:#29220A; --bad:#FF6B81; --bad-bg:#2A0E14; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
   --z1:#5A2E12; --z2:#98501F; --z3:#D97B38; --z4:#FFA868; --z5:#FFE0C7;
   --on-run:#111111; --on-str:#000000; --on-walk:#111111; --on-pale:#FFFFFF; }
 /* where color works: the readiness card takes its verdict's color, sessions and goals take their own */
-.ready-card{ --rt:var(--body); }
-.ready-card:has([data-lvl="ready"], [data-lvl="mostly"]){ --rt:var(--good); } .ready-card:has([data-lvl="ease"]){ --rt:var(--warn); } .ready-card:has([data-lvl="rest"]){ --rt:var(--bad); }
-.ready-card{ background:color-mix(in srgb, var(--rt) 9%, var(--panel)); border-color:color-mix(in srgb, var(--rt) 28%, var(--panel)); }
+.ready-card{ --rt:var(--body); --rb:var(--tile); }
+.ready-card:has([data-lvl="ready"], [data-lvl="mostly"]){ --rt:var(--good); --rb:var(--good-bg); } .ready-card:has([data-lvl="ease"]){ --rt:var(--warn); --rb:var(--warn-bg); } .ready-card:has([data-lvl="rest"]){ --rt:var(--bad); --rb:var(--bad-bg); }
+.ready-card{ background:color-mix(in srgb, var(--rb) 75%, var(--panel)); border-color:color-mix(in srgb, var(--rt) 30%, var(--rb)); }
 .ready-card .ready-word{ color:var(--rt); }
 :root[data-palette="twilight"] :is(.tab[aria-selected="true"], .btn.primary, .filter[aria-pressed="true"], .hv-layers button[aria-pressed="true"], .seg button[aria-pressed="true"], .move-row .btn[aria-current="true"]){ background:var(--acc); color:var(--on-acc); border-color:var(--acc); }
 :root[data-palette="twilight"] .strip.cards .sd.today .sd-h b::after{ background:var(--acc); color:var(--on-acc); }
@@ -773,9 +773,10 @@ td.nw, .nw{ white-space:nowrap; }
 .gl, .gl:first-child{ border:none; background:color-mix(in srgb, var(--g) 10%, var(--panel)); border-radius:12px; }
 .m-stats{ gap:8px; border:none; background:transparent; }
 .ms{ box-shadow:none; background:var(--tile); border-radius:12px; }
-.strip.cards .si{ border:none; padding-left:10px; background:color-mix(in srgb, var(--tc, var(--faint)) 14%, var(--panel)); }
-.day-item[style*="--tc"]{ margin:0 -4px; padding:6px 8px; border-radius:10px; background:color-mix(in srgb, var(--tc) 14%, var(--panel)); }
-.day-item[style*="--tc"] .faint{ color:var(--muted); }
+.strip.cards .si{ border:none; padding-left:10px; background:color-mix(in srgb, var(--tc, var(--faint)) var(--ts, 10%), var(--panel)); }
+.si:is([data-st="done"], [data-act]), .day-item[data-st="done"]{ --ts:24%; } /* finished sessions fill in; upcoming ones stay pale */
+.day-item[style*="--tc"]{ margin:0 -4px; padding:6px 8px; border-radius:10px; background:color-mix(in srgb, var(--tc) var(--ts, 10%), var(--panel)); }
+.day-item[style*="--tc"] :is(.faint, .moved-tag){ color:var(--muted); } .day-item .day-done{ color:color-mix(in srgb, var(--good) 72%, var(--text)); }
 .strip.cards .si.rest{ border:none; background:var(--tile); opacity:.75; }
 .empty{ border:none; background:var(--tile); }
 .empty-line{ border:none; background:var(--tile); }
@@ -1621,7 +1622,7 @@ function stripCards(){ const TR = DATA.training, PS = TR.planStatus; return PS &
 function weekStripTitle(){ const PS = DATA.training.planStatus; return PS && PS.startsInDays > 0 && PS.startsInDays <= 7 ? 'Week 1 of the plan' : 'This week'; }
 function weekStrip(){
   return `<div class="strip cards">${stripCards().map(c => {
-    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" style="--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}</span><span class="si-sub">${esc(CAT[p.cat]?.label || '')} · ${STATUS_TXT[st] || ''}${p.movedFrom ? ` · from ${fmtDow(p.movedFrom)}` : ''}${st !== 'done' && isNum(p.easyCap) ? ` · <span class="nw">HR ≤ ${p.easyCap}</span>` : ''}</span>${st === 'done' ? easyCheck(runFor(c, p)) : ''}${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
+    const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="si" data-st="${st}" style="--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}><span class="si-dot" style="background:${CAT[p.cat]?.c || 'var(--faint)'}"></span><span class="si-t">${esc(p.title)}</span><span class="si-sub">${esc(CAT[p.cat]?.label || '')} · ${STATUS_TXT[st] || ''}${p.movedFrom ? ` · from ${fmtDow(p.movedFrom)}` : ''}${st !== 'done' && isNum(p.easyCap) ? ` · <span class="nw">HR ≤ ${p.easyCap}</span>` : ''}</span>${st === 'done' ? easyCheck(runFor(c, p)) : ''}${st === 'done' ? `<span class="si-st good">${ICON.check}</span>` : st === 'missed' ? `<span class="si-st bad">${ICON.x}</span>` : ''}</button>`; }).join('');
     const extra = c.extra.map(a => `<button class="si" style="--tc:${CAT[a.cat].c}" data-act="${a.id}"><span class="si-dot" style="background:${CAT[a.cat].c}"></span><span class="si-t">${esc(a.name)}</span><span class="si-sub">${esc(CAT[a.cat].label)} · Recorded, unplanned</span><span class="si-st good">${ICON.check}</span></button>`).join('');
     return `<div class="sd ${c.isToday ? 'today' : ''} ${c.isPast ? 'past' : ''}" data-drop="${c.date}"><div class="sd-h"><b>${fmtDow(c.date)}</b><span>${dt(c.date).getDate()}</span></div>${items || extra ? items + extra : '<div class="si rest">Rest</div>'}</div>`; }).join('')}</div>`;
 }
@@ -1661,7 +1662,7 @@ function activityCard(tiles){
     intensity = `<div class="act-main">
     <div class="act-top"><div class="eyebrow">Intensity minutes this week</div><span class="pill ${status[0]}">${status[1]}</span></div>
     <div class="fuel-big num">${fmtInt(v)}<span class="u">/ ${fmtInt(g)} min</span></div>
-    <div class="track act-track seg-track" style="--g:${good}">${segs.join('')}${v < g ? `<em style="left:${pace / g * 100}%" data-tip="Where you'd be on an even pace today: ${pace} min"></em>` : ''}</div>
+    <div class="track act-track seg-track" style="--g:${v >= g ? good : 'var(--body)'}">${segs.join('')}${v < g ? `<em style="left:${pace / g * 100}%" data-tip="Where you'd be on an even pace today: ${pace} min"></em>` : ''}</div>
     <div class="tiny muted">${left ? `<b>${left}</b> to go · about ${Math.ceil(left / daysLeft)} a day for the ${daysLeft === 1 ? 'last day' : daysLeft + ' days left'}` : '<b>Done for the week.</b> Anything more is a bonus'}. Vigorous minutes count double.</div>
     ${barChart(wk.map(d => { const m = (d.mod || 0) + 2 * (d.vig || 0), isT = d.date === today;
       return {label: isT ? 'Today' : fmtDow(d.date), v: d.future ? null : m, dashed: d.future, color: m >= g / 7 ? good : soft,
@@ -2327,7 +2328,7 @@ function showSession(iso, i){ const c = findCard(iso); if(!c) return; openSessio
 function findCard(iso){ const TR = DATA.training; return [...TR.thisWeek, ...TR.nextWeek, DATA.today.workout].find(c => c.date === iso); }
 function dayCardHtml(c){
   const d = dt(c.date);
-  const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="day-item" style="text-align:left;--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}>${statusIcon(st)}<span><b style="font-weight:600">${esc(p.title)}</b><br><span class="${st === 'done' ? 'day-done' : 'faint'} tiny">${STATUS_TXT[st] || ''}${st !== 'done' && isNum(p.easyCap) ? ` · HR ≤ ${p.easyCap}` : ''}</span>${movedTag(p)}</span></button>`; }).join('');
+  const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="day-item" data-st="${st}" style="text-align:left;--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}>${statusIcon(st)}<span><b style="font-weight:600">${esc(p.title)}</b><br><span class="${st === 'done' ? 'day-done' : 'faint'} tiny">${STATUS_TXT[st] || ''}${st !== 'done' && isNum(p.easyCap) ? ` · HR ≤ ${p.easyCap}` : ''}</span>${movedTag(p)}</span></button>`; }).join('');
   const extras = c.extra.map(a => `<div class="day-item"><span class="cat-dot" style="margin:5px 3px 0;background:${CAT[a.cat].c}"></span><span>${esc(a.name)}<br><span class="faint tiny">${actLine(a)}</span></span></div>`).join('');
   const recorded = c.activities.filter(a => c.planned.some(p => p.cat === a.cat)).map(a => `<div class="day-res num"><b>${actLine(a)}</b>${easyCheck(a)}</div>`).join('');
   const note = manualNote(c.date);
@@ -2669,7 +2670,7 @@ function renderProgress(){
   // square and the month name beside the week it starts in. Hover or tap a square for details.
   const PSt = DATA.training.planStatus;
   const pm = PSt ? dt(PSt.start).getTime() - ((dt(PSt.start).getDay() + 6) % 7) * 864e5 : 0;
-  const lvl = m => m >= 60 ? 100 : m >= 30 ? 82 : 64;
+  const lvl = m => m >= 60 ? 100 : m >= 30 ? 78 : 58;
   const mix = (c, k) => `color-mix(in srgb, ${c} ${k}%, var(--panel))`;
   const weeks = []; for(let i = 0; i < C.heatmap.length; i += 7) weeks.push(C.heatmap.slice(i, i + 7));
   // other daily habits (steps, protein, sleep) for the optional extra layer on the calendar
@@ -2692,7 +2693,7 @@ function renderProgress(){
       const t = `${day}${isT ? ' (today)' : ''}: ${what}\n${wk}`;
       let bg = '', cls = '';
       if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
-        cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : k < 100 ? ' mid' : '');
+        cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 70 ? ' pale' : k < 100 ? ' mid' : '');
         bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
       const d1 = dt(h.date).getDate() === 1;
       const x = habitsOf(h);
@@ -2739,7 +2740,7 @@ function renderProgress(){
         <span><i style="background:linear-gradient(135deg, ${sw('var(--s-run)', 100)} 50%, ${sw('var(--s-strength)', 100)} 50%)"></i>Both</span>
         <span><i style="background:${sw('var(--s-walk)', 100)}"></i>Walk / other</span>
         <span><i></i>Rest</span>
-        <span class="hv-shades">Shorter ${[64, 82, 100].map(k => `<i style="background:${sw('var(--s-run)', k)}"></i>`).join('')} Longer</span>
+        <span class="hv-shades">Shorter ${[58, 78, 100].map(k => `<i style="background:${sw('var(--s-run)', k)}"></i>`).join('')} Longer</span>
       </div>
     </div>
   </section>

@@ -866,6 +866,77 @@ main.wrap{ overflow-x:clip; }
 .today-act{ align-items:center; }
 .today-act .link{ margin-left:auto; font-size:13px; }
 @media (max-width:760px), (pointer:coarse){ .today-act .link, .ready-more{ min-height:44px; display:inline-flex; align-items:center; } }
+/* ---- adapt: phone upright and sideways, tablet, desktop
+   Card contents respond to the card's own width (container queries), because the same card is half a tablet or a whole phone. */
+.wrap{ padding-left:max(24px, env(safe-area-inset-left)); padding-right:max(24px, env(safe-area-inset-right)); }
+header.wrap{ padding-top:calc(24px + env(safe-area-inset-top)); }
+@media (max-width:620px){
+  .wrap{ padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); }
+  header.wrap{ padding-top:calc(16px + env(safe-area-inset-top)); padding-bottom:8px; }
+}
+.sec-head:has(> .info) .sec-note{ margin-left:auto; }
+.plan-hero .wk-head h3{ white-space:nowrap; } .plan-hero .wk-head .tiny{ text-align:right; }
+.gl-top{ flex-wrap:wrap; }
+.hint-touch{ display:none; } @media (pointer:coarse){ .hint-touch{ display:inline; } .hint-mouse{ display:none; } }
+
+/* check-in: when the card is narrow, the answer buttons get their own full-width row */
+.ci-list{ container-type:inline-size; }
+@container (max-width:480px){
+  .ci:has(.ci-pick){ grid-template-columns:minmax(0,1fr); }
+  .ci .ci-pick{ order:3; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); margin-top:4px; }
+}
+/* tables: side columns fold into the row before the table has to scroll sideways */
+.table-wrap{ container-type:inline-size; }
+@container (max-width:420px){ .table-wrap .hide-sm{ display:none; } .table-wrap .show-sm{ display:block; } }
+@container (max-width:740px){ .ci-past .hide-sm{ display:none; } .ci-past .show-sm{ display:block; } }
+
+/* tablet, and a phone on its side */
+@media (min-width:761px) and (max-width:1000px){
+  .strip.cards{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:20px 12px; }
+}
+@media (min-width:600px) and (max-width:900px){
+  .day{ display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:0 16px; align-items:center; padding:12px 16px; }
+  .day-h{ grid-column:1; grid-row:1 / span 6; flex-direction:column; align-self:start; padding-top:4px; }
+  .day > :not(.day-h):not(.day-actions){ grid-column:2; }
+  .day-actions{ grid-column:3; grid-row:1 / span 6; margin:0; }
+}
+@media (max-height:500px) and (orientation:landscape){
+  header.wrap{ padding-top:calc(8px + env(safe-area-inset-top)); padding-bottom:0; }
+  h1{ font-size:24px; }
+  .tabs{ padding-top:4px; padding-bottom:4px; }
+  .tab{ flex-direction:row; gap:8px; min-height:44px; padding:0 20px; font-size:14px; } .tab svg{ width:18px; height:18px; }
+  .log-month{ top:52px; }
+  dialog{ max-height:calc(100dvh - 16px); }
+  dialog:not(#act-dlg) .dlg-actions{ position:sticky; bottom:-24px; margin-bottom:-24px; padding:8px 0 12px; background:var(--panel); }
+}
+@media (max-height:500px) and (orientation:landscape) and (max-width:720px){
+  .tabs{ padding-bottom:calc(4px + env(safe-area-inset-bottom)); } .log-month{ top:0; }
+  header.wrap{ padding-bottom:12px; }
+}
+
+/* small phones */
+@media (max-width:480px){
+  .lg-scale{ grid-template-columns:repeat(5, minmax(0,1fr)); } .lg-scale[data-min="0"]{ grid-template-columns:repeat(6, minmax(0,1fr)); }
+}
+@media (max-width:430px){
+  .hist-tools .filters.seg, .hist-tools .seg{ display:flex; width:100%; overflow:visible; }
+  .hist-tools .seg button{ flex:1 1 auto; min-width:44px; padding-left:2px; padding-right:2px; }
+}
+@media (max-width:379px){
+  .jump button{ flex:1 0 30%; }
+  .wk-r{ grid-template-columns:minmax(0,1fr) auto; } .wk-r > :nth-child(2){ grid-column:1 / -1; grid-row:2; }
+}
+
+/* touch: 44 px targets, and 16 px fields so iPhones don't zoom the page when one is tapped */
+@media (max-width:760px), (pointer:coarse){
+  .day-item{ min-height:44px; }
+  .sec-head > .link, .need-token .link, .lg-x summary, #footer summary, details.more > summary{ min-height:44px; }
+  .sec-head > .link, .need-token .link{ display:inline-flex; align-items:center; }
+  .need-token .link{ margin:-10px 0; }
+  #footer summary, .lg-x summary{ line-height:44px; }
+  .full-plan a{ display:inline-block; padding:14px 0; margin:-6px 0 -14px; }
+}
+@media (pointer:coarse){ dialog input, dialog textarea, dialog select, .hist-sel, .hist-q, .set-fix-row select{ font-size:16px; } }
 </style>
 </head>
 <body>
@@ -1051,7 +1122,7 @@ function miniBars(points, color, fmt){
 /* bar chart with axis; bars: [{label, v, tip, color, dashed}] ; ref: optional target line */
 function _barChart(bars, {height=170, color='var(--ink-blue)', fmt=fmtInt, ref=null, refLabel='', W=640, capOutliers=false} = {}){
   const H = height, L = 40, B = 24, T = 8;
-  const RG = ref && refLabel ? Math.ceil(refLabel.length * 6.2) + 10 : 0;   // right gutter for the target label
+  const RG = ref && refLabel ? Math.ceil(refLabel.length * 7) + 14 : 0;   // right gutter for the target label
   const vals = bars.map(b => isNum(b.v) ? b.v : 0).sort((a, b) => b - a);
   // a single day more than double the next one gets clipped (with its value shown) instead of squashing every other bar
   const capped = capOutliers && vals[1] > 0 && vals[0] > vals[1] * 2;
@@ -1476,7 +1547,7 @@ function planTimeline(PS){
       <div><div class="eyebrow">${esc(PS.name || 'Training plan')}</div><div class="plan-head">${esc(head)}</div><div class="muted small">${esc(sub)}</div>${!PS.finished && b ? `<div class="small plan-mini">Block ${b.n}: ${esc(b.focus)}</div>` : ''}</div>
       ${!PS.finished && b ? `<div class="plan-block"><div class="eyebrow">Block ${b.n} · ${fmtDay(b.start)}–${fmtDay(b.end)}</div><div class="plan-focus">${esc(b.focus)}</div>${b.doneWhen ? `<div class="tiny muted">Done when: ${esc(b.doneWhen)}</div>` : ''}</div>` : ''}
     </div>
-    <div class="wk-wrap"><div class="wk-head"><h3>${weekStripTitle()}</h3><span class="tiny muted">Drag a workout to another day to move it</span></div>
+    <div class="wk-wrap"><div class="wk-head"><h3>${weekStripTitle()}</h3><span class="tiny muted"><span class="hint-mouse">Drag a workout to another day to move it</span><span class="hint-touch">Tap a workout to move it</span></span></div>
     ${weekStrip()}</div>
     <div class="tl" role="img" aria-label="Plan timeline: ${esc(head)}">
       <div class="tl-track">${segs}${inPlan ? `<div class="tl-fill" style="width:${pos(now + day/2)}%"></div>` : ''}</div>
@@ -1941,7 +2012,7 @@ function covBadge(metric, unit='days'){
 function checkinHistory(H){
   if(!H || !H.length) return '';
   const ids = (DATA.training.plan.checkin || []).map(c => c.id);
-  return `<div class="card"><h3>Past check-ins</h3><div class="table-wrap"><table><thead><tr><th>Week</th>${(DATA.training.plan.checkin || []).map(c => `<th class="hide-sm">${esc(c.label)}</th>`).join('')}<th class="r">Reds</th></tr></thead><tbody>
+  return `<div class="card"><h3>Past check-ins</h3><div class="table-wrap ci-past"><table><thead><tr><th>Week</th>${(DATA.training.plan.checkin || []).map(c => `<th class="hide-sm">${esc(c.label)}</th>`).join('')}<th class="r">Reds</th></tr></thead><tbody>
     ${H.map(W => `<tr><td><b>${W.week ? 'Week ' + W.week : fmtDay(W.weekStart)}</b><div class="tiny muted">${fmtDay(W.weekStart)}</div>${ciSummary(W)}</td>${ids.map(id => { const it = W.items.find(x => x.id === id) || {}; return `<td class="hide-sm">${it.score ? `<span class="pill ${SCORE_PILL[it.score]}">${SCORE_TXT[it.score]}</span>` : '<span class="faint">—</span>'}</td>`; }).join('')}
       <td class="r"><b class="num"${W.reds >= 2 ? ' style="color:var(--bad)"' : ''}>${W.reds}</b></td></tr>`).join('')}
   </tbody></table></div></div>`;
@@ -1986,7 +2057,7 @@ function nutritionSection(){
   const tgt = N.proteinTarget, P = N.plan || {}, lighter = GROUP_COLORS.lighter;
   const prot = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.protein) ? r.protein : null, color: isNum(r.protein) && r.protein >= N.hit ? lighter : `color-mix(in srgb, ${lighter} 45%, transparent)`, dashed: !!r.partial, tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.protein) ? fmtInt(r.protein) + ' g protein' + (r.partial ? ' (partly logged)' : '') : 'not logged'}`}));
   const kcal = N.last14.map((r, i, a) => ({label: (a.length - 1 - i) % 4 === 0 ? fmtDay(r.date) : '', v: isNum(r.kcal) ? r.kcal : null, dashed: !!r.partial, color:'var(--muted)', tip: `${fmtDow(r.date)} ${fmtDay(r.date)}: ${isNum(r.kcal) ? fmtInt(r.kcal) + ' kcal' + (r.partial ? ' (partly logged)' : '') + ' · ' + fmtInt(r.carbs) + ' g carbs · ' + fmtInt(r.fat) + ' g fat' : 'not logged'}${P.carbDays ? '\n' + (CARB_TXT[P.carbDays[['sun','mon','tue','wed','thu','fri','sat'][dt(r.date).getDay()]]] || '') : ''}`}));
-  const meals = (P.meals || []).map(m => `<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td class="hide-sm muted">${esc(m[2])}</td></tr>`).join('');
+  const meals = (P.meals || []).map(m => `<tr><td>${esc(m[0])}</td><td>${esc(m[1])}${m[2] ? `<div class="tiny muted show-sm">Easy swap: ${esc(m[2])}</div>` : ''}</td><td class="hide-sm muted">${esc(m[2])}</td></tr>`).join('');
   const Wt = N.weight;
   const full = N.last14.slice(-7).filter(r => isNum(r.kcal) && !r.partial).length;
   const sum = [isNum(Wt.avg7) ? `${fmt1(Wt.avg7)} lb average` : 'No recent weigh-ins', `${full} of the last 7 days fully logged`, isNum(N.avgProtein7) ? `${N.avgProtein7} g protein` : ''].filter(Boolean).join(' · ');
@@ -2039,7 +2110,7 @@ function renderTraining(){
     <div class="sec-head"><h2>Weekly check-in</h2><span class="sec-note">Sundays. You score knee and energy.</span>${info('Six things, each green, yellow or red. Sleep, training, protein and weight score themselves from Garmin and Cronometer. Tap a color to score knee and energy, or to override any of them.')}</div>
     <div class="grid g2">${checkinCard(DATA.checkin.current, {title: DATA.checkin.isSunday ? 'Sunday check-in' : 'This week so far'})}
       <div class="card"><h3>Plan rules</h3><ul class="call-notes" style="margin-top:8px">${(PS && PS.rules || []).map(r => `<li>${withTerms(esc(r))}</li>`).join('')}</ul>
-      ${PS && PS.source ? `<div class="tiny muted" style="margin-top:10px">Full plan: <a href="${esc(PS.source)}" target="_blank" rel="noopener">12-Week Calendar</a></div>` : ''}</div>
+      ${PS && PS.source ? `<div class="tiny muted full-plan" style="margin-top:10px">Full plan: <a href="${esc(PS.source)}" target="_blank" rel="noopener">12-Week Calendar</a></div>` : ''}</div>
     </div>
     ${DATA.checkin.history.length ? `<div style="margin-top:16px">${checkinHistory(DATA.checkin.history)}</div>` : ''}
   </section>` : ''}
@@ -2075,7 +2146,7 @@ function renderTraining(){
 function zonesHtml(zones, z2){
   if(!zones || !zones.length) return '';
   const cols = ['var(--ink-green)', 'var(--s-cycle)', 'var(--s-strength)', 'var(--bad)'];
-  const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b></td><td class="r num nw">${z.hr[0]}–${z.hr[1]}</td><td class="r num nw hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
+  const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b><div class="tiny muted num show-sm">${esc(z.pace)}</div></td><td class="r num nw">${z.hr[0]}–${z.hr[1]}</td><td class="r num nw hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
   const bars = (z2 || []).map(w => ({label: weekLabel(w.weekStart), v: isNum(w.share) ? w.share * 100 : null, color: isNum(w.share) && w.share >= .8 ? 'var(--good)' : 'var(--ink-green)', tip: `Week of ${weekLabel(w.weekStart)}: ${isNum(w.share) ? Math.round(w.share*100) + '% of ' + fmt1(w.runMi) + ' mi' : 'no runs'} in Zone 2 (avg HR ≤ 152)`}));
   return `<div class="grid g2" style="margin-top:16px">
     <div class="card"><h3>Your heart-rate zones</h3><div class="small muted">From your plan. Working threshold is about 172 bpm.</div><div class="table-wrap"><table><thead><tr><th>Zone</th><th class="r">HR</th><th class="r hide-sm">Pace</th><th>Use</th></tr></thead><tbody>${rows}</tbody></table></div></div>
@@ -2669,7 +2740,7 @@ function renderProgress(){
     const setsTxt = w => w && w.length ? (w.every(x => x.lb === w[0].lb) && w[0].lb ? `${w[0].lb} × ${w.map(x => x.reps).join(', ')}` : w.map(x => `${x.lb ? x.lb + '×' : ''}${x.reps}`).join(', ')) : '—';
     const exRows = S.exercises.map(e => { const pts = e.points; const last = pts[pts.length-1], prev = pts.length > 1 ? pts[pts.length-2] : null;
       const d = last.e1rm && prev && prev.e1rm ? last.e1rm - prev.e1rm : null;
-      return `<tr data-lg-group="${e.group}"><td><b>${esc(e.name)}</b><div class="tiny muted">${e.sessions} session${e.sessions === 1 ? '' : 's'} · ${LIFT_G[e.group] || 'Other'}</div></td>
+      return `<tr data-lg-group="${e.group}"><td><b>${esc(e.name)}</b><div class="tiny muted">${e.sessions} session${e.sessions === 1 ? '' : 's'} · ${LIFT_G[e.group] || 'Other'}</div>${last.e1rm ? `<div class="tiny muted num show-sm">Est. 1RM ${fmtInt(last.e1rm)}\u00a0lb</div>` : ''}</td>
         <td class="num">${setsTxt(last.work)}<div class="tiny muted">${fmtDay(last.date)}${prev ? ` · before: ${setsTxt(prev.work)}` : ' · first session'}</div>${e.check ? `<div class="chk-entry"><b aria-hidden="true"></b><span>Check this entry</span></div>` : ''}</td>
         <td class="num"><b>${e.next ? `${e.next.lb} lb × ${e.next.reps}` : '—'}</b>${e.next ? `<div class="tiny muted">${e.check ? 'if the last entry is right' : esc(e.next.why)}</div>` : ''}</td>
         <td class="r num hide-sm">${last.e1rm ? `${fmtInt(last.e1rm)} lb` : '—'}<div class="tiny">${e.check ? '<span class="muted">not compared</span>' : d == null ? '<span class="faint">vs last: —</span>' : `<span style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d > 0 ? '+' : ''}${fmtInt(d)} lb vs last</span>`}</div></td></tr>`; }).join('');

@@ -240,17 +240,27 @@ dialog textarea{ min-height:110px; resize:vertical; }
    Light mode keeps fills gold but uses deeper gold for thin lines/text so they read on white. */
 :root[data-palette="twilight"]{ --acc:#F6C544; --acc-2:#F8D74A; --on-acc:#071C3B; --acc-line:#B88A00; --acc-text:#8A6200; }
 :root[data-palette="twilight"][data-theme="dark"]{ --acc-line:#F6C544; --acc-text:#F8D74A; }
-/* 60-30-10: neutrals carry the page, brand navy/gold only for nav + active states,
-   pillar colors only for Stronger (gold) / Lighter (teal) / Faster (indigo),
-   status colors only for Done-good (emerald) / On track-caution (amber) / Behind-red (crimson). */
-:root[data-palette="twilight"]{ --strengthc:#B8860B; --endurance:#2F8F83; --endurance-ink:#237268; --speed:#4348A8;
-  --s-run:#4348A8; --s-strength:#B8860B; --s-walk:#8DBDB5; --s-cycle:#8DBDB5; --ink-blue:#4348A8; --ink-violet:#2F8F83; --ink-green:#7C869A;
-  --good:#1B7341; --good-bg:#DDF1E4; --warn:#A84D08; --warn-bg:#FCEBD7; --bad:#B4233A; --bad-bg:#F9E1E4; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
-  --on-run:#FFFFFF; --on-str:#071C3B; --on-pale:#071C3B; --strength-ink:#8A6200; }
-:root[data-palette="twilight"][data-theme="dark"]{ --strengthc:#E2B54A; --endurance:#5EC4B6; --endurance-ink:#5EC4B6; --speed:#9A9DF2;
-  --s-run:#9A9DF2; --s-strength:#E2B54A; --s-walk:#6FA39B; --s-cycle:#6FA39B; --ink-blue:#9A9DF2; --ink-violet:#5EC4B6; --ink-green:#7A88A6;
-  --good:#5BD48F; --good-bg:#0F2A1B; --warn:#FFA94D; --warn-bg:#2A1805; --bad:#FF6B81; --bad-bg:#2A0E14; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
-  --on-run:#111111; --on-str:#000000; --on-pale:#FFFFFF; --strength-ink:#E2B54A; }
+/* Color roles. Each hue has one job, and neighbors differ in lightness as well as hue (checked for deuteranopia).
+   gold = you, now and next (selected tab, main button, today, plan so far); blue = Stronger and lifts;
+   orange = Faster and runs; sky = Lighter, walks and food; teal = body signals (sleep, HRV, battery).
+   Status is emerald / ochre / crimson and always comes with a word or icon. */
+:root[data-palette="twilight"]{ --raised:#E9EEF6; --neutral-bg:#E6EBF4; --tile:#F3F6FB;
+  --strengthc:#1F55B0; --strength-ink:#1F55B0; --speed:#B84A08; --endurance:#4A9CC4; --endurance-ink:#1D6A8E;
+  --s-run:#B84A08; --s-strength:#1F55B0; --s-walk:#7DBBD6; --s-cycle:#7DBBD6; --ink-blue:#1F55B0; --ink-violet:#2F8F83; --ink-green:#7C869A; --body:#2F8F83;
+  --good:#1B7341; --good-bg:#DDF1E4; --warn:#7A5A00; --warn-bg:#FBEFC4; --bad:#A3182F; --bad-bg:#F9E1E4; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
+  --z1:#F9DCC8; --z2:#F2B48C; --z3:#E08447; --z4:#B9510F; --z5:#6E2C06;
+  --on-run:#FFFFFF; --on-str:#FFFFFF; --on-walk:#071C3B; --on-pale:#071C3B; }
+:root[data-palette="twilight"][data-theme="dark"]{ --raised:#071C3B; --neutral-bg:#071C3B; --tile:rgba(255,255,255,0.045);
+  --strengthc:#6FA3F5; --strength-ink:#8DB7FF; --speed:#FF9A56; --endurance:#A9DCF0; --endurance-ink:#A9DCF0;
+  --s-run:#FF9A56; --s-strength:#6FA3F5; --s-walk:#A9DCF0; --s-cycle:#A9DCF0; --ink-blue:#8DB7FF; --ink-violet:#5EC4B6; --ink-green:#7A88A6; --body:#5EC4B6;
+  --good:#5BD48F; --good-bg:#0F2A1B; --warn:#EBD27A; --warn-bg:#29220A; --bad:#FF6B81; --bad-bg:#2A0E14; --ci-g:var(--good); --ci-g-bg:var(--good-bg);
+  --z1:#5A2E12; --z2:#98501F; --z3:#D97B38; --z4:#FFA868; --z5:#FFE0C7;
+  --on-run:#111111; --on-str:#000000; --on-walk:#111111; --on-pale:#FFFFFF; }
+/* where color works: the readiness card takes its verdict's color, sessions and goals take their own */
+.ready-card{ --rt:var(--body); }
+.ready-card:has([data-lvl="ready"], [data-lvl="mostly"]){ --rt:var(--good); } .ready-card:has([data-lvl="ease"]){ --rt:var(--warn); } .ready-card:has([data-lvl="rest"]){ --rt:var(--bad); }
+.ready-card{ background:color-mix(in srgb, var(--rt) 9%, var(--panel)); border-color:color-mix(in srgb, var(--rt) 28%, var(--panel)); }
+.ready-card .ready-word{ color:var(--rt); }
 :root[data-palette="twilight"] :is(.tab[aria-selected="true"], .btn.primary, .filter[aria-pressed="true"], .hv-layers button[aria-pressed="true"], .seg button[aria-pressed="true"], .move-row .btn[aria-current="true"]){ background:var(--acc); color:var(--on-acc); border-color:var(--acc); }
 :root[data-palette="twilight"] .strip.cards .sd.today .sd-h b::after{ background:var(--acc); color:var(--on-acc); }
 :root[data-palette="twilight"] .day.today{ border-color:var(--acc-line); box-shadow:0 0 0 1px var(--acc-line); }
@@ -453,7 +463,7 @@ section.first{ margin-top:8px; }
 :root{ --ring-s:#C98A12; --ring-p:#0F766E; --ring-z:#2F55D4; } [data-theme="dark"]{ --ring-s:#FFD56B; --ring-p:#5EEAD4; --ring-z:#8DB0FF; }
 :root[data-palette] .hv-days i.c-run{ color:var(--on-run); } :root[data-palette] .hv-days i.c-str{ color:var(--on-str); } :root[data-palette] .hv-days i.c-walk{ color:var(--on-walk); }
 /* the shortest workouts use the palest circle, so their date needs the opposite ink */
-:root[data-palette] .hv-days i:is(.c-run, .c-walk).pale{ color:var(--on-pale); }
+:root[data-palette] .hv-days i:is(.c-run, .c-str, .c-walk).pale{ color:var(--on-pale); } :root[data-palette][data-theme="light"] .hv-days i.c-run.mid{ color:var(--on-pale); }
 :root[data-palette][data-theme="light"] .hv-days i.c-both{ text-shadow:0 0 2px #071C3B, 0 0 3px #071C3B; }
 :root[data-palette][data-theme="dark"] .hv-days i.c-both{ color:#000; }
 svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ stroke:var(--ring-z); }
@@ -689,7 +699,7 @@ table.splits td{ padding:8px 8px; } table.splits th{ padding:8px 8px; }
 .h-unit{ font-size:12px; font-weight:550; color:var(--faint); margin-left:4px; letter-spacing:0; }
 .g-pr{ grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); }
 @media (max-width:420px){ .g-pr{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; } }
-.rl-off{ margin:2px -12px; padding:8px 12px; border-radius:10px; border-bottom-color:transparent; box-shadow:inset 3px 0 0 var(--c); background:color-mix(in srgb, var(--c) 9%, transparent); }
+.rl-off{ margin:2px -12px; padding:8px 12px; border-radius:10px; border-bottom-color:transparent; background:color-mix(in srgb, var(--c) 9%, transparent); }
 .rl-off.warn{ --c:var(--warn); } .rl-off.good{ --c:var(--good); }
 .rl-why{ font-style:normal; font-size:12px; font-weight:650; color:var(--c); margin-left:8px; }
 @media (min-width:1100px){
@@ -717,7 +727,7 @@ table.splits td{ padding:8px 8px; } table.splits th{ padding:8px 8px; }
 .lg-feel button{ min-height:40px; padding:0 16px; }
 .lg-x{ margin-top:16px; font-size:13px; } .lg-x summary{ cursor:pointer; font-weight:650; color:var(--muted); min-height:32px; }
 .lg-row{ display:flex; gap:8px; margin-top:8px; } .lg-row select{ flex:1; min-height:44px; }
-.cue{ margin-top:8px; font-size:13px; line-height:1.4; padding:8px 12px; border-radius:10px; border-left:3px solid var(--c); background:color-mix(in srgb, var(--c) 8%, transparent); }
+.cue{ margin-top:8px; font-size:13px; line-height:1.4; padding:8px 12px; border-radius:10px; background:color-mix(in srgb, var(--c) 12%, transparent); }
 .cue.warn{ --c:var(--warn); } .cue.good{ --c:var(--good); } .cue.neutral{ --c:var(--faint); }
 @media (max-width:760px), (pointer:coarse){ .lg-scale button, .lg-feel button{ min-height:44px; } }
 
@@ -760,10 +770,12 @@ td.nw, .nw{ white-space:nowrap; }
 .act-rest{ border-top:none; gap:8px; padding:8px; }
 .act-rest .ac{ border:none; background:var(--tile); border-radius:12px; }
 .glance{ gap:8px; padding:8px; }
-.gl, .gl:first-child{ border:none; background:var(--tile); border-radius:12px; }
+.gl, .gl:first-child{ border:none; background:color-mix(in srgb, var(--g) 10%, var(--panel)); border-radius:12px; }
 .m-stats{ gap:8px; border:none; background:transparent; }
 .ms{ box-shadow:none; background:var(--tile); border-radius:12px; }
-.strip.cards .si{ border:none; border-left:4px solid var(--tc, var(--faint)); background:var(--tile); }
+.strip.cards .si{ border:none; padding-left:10px; background:color-mix(in srgb, var(--tc, var(--faint)) 14%, var(--panel)); }
+.day-item[style*="--tc"]{ margin:0 -4px; padding:6px 8px; border-radius:10px; background:color-mix(in srgb, var(--tc) 14%, var(--panel)); }
+.day-item[style*="--tc"] .faint{ color:var(--muted); }
 .strip.cards .si.rest{ border:none; background:var(--tile); opacity:.75; }
 .empty{ border:none; background:var(--tile); }
 .empty-line{ border:none; background:var(--tile); }
@@ -1492,7 +1504,6 @@ function readinessPanel(R, V){
   const lv = (k, t) => `<span class="lv ${k}">${t}</span>`;
   const rd = R.readiness;
   const score = rd && isNum(rd.score) ? rd.score : null;
-  const sc = score == null ? null : score >= 75 ? 'good' : score >= 50 ? 'ok' : 'warn';
   const s = R.sleep;
   if(s) rows.push(['Sleep', `${fmtHM(s.totalSec)}`, s.score ? `score ${s.score} · 7-night avg ${fmt1(R.sleepAvg7)}h` : `7-night avg ${fmt1(R.sleepAvg7)}h`, s.totalSec >= 7*3600 ? lv('good','Full') : s.totalSec >= 6*3600 ? lv('ok','Short') : lv('warn','Low')]);
   else rows.push(['Sleep', '—', 'Not synced yet', '']);
@@ -1516,8 +1527,8 @@ function readinessPanel(R, V){
   const top = flags.sort((a, b) => (a[1] === 'warn' ? 0 : 1) - (b[1] === 'warn' ? 0 : 1)).slice(0, 2);
   const flagOf = k => top.find(f => f[0] === k);
   return `<div class="ready-top">
-      ${score == null ? '' : ring(score/100, {size:76, stroke:8, color: sc === 'good' ? 'var(--good)' : sc === 'ok' ? 'var(--text)' : 'var(--warn)', label:String(score), sub:''})}
-      <div><div class="eyebrow">Readiness</div><div class="ready-word">${esc(V.word)}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Garmin morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
+      ${score == null ? '' : ring(score/100, {size:76, stroke:8, color:'var(--rt)', label:String(score), sub:''})}
+      <div><div class="eyebrow">Readiness</div><div class="ready-word" data-lvl="${esc(V.level)}">${esc(V.word)}</div><div class="tiny muted">${score == null ? 'Garmin scores it after a recorded night.' : `Garmin morning score ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
     </div>
     ${V.text ? `<div class="ready-why">${esc(V.text)}</div>` : ''}
     ${READY_FOCUS ? readyFocus(sleepShort ? rows.filter(r => r[0] !== 'Sleep') : rows, flagOf, sleepShort) : `<div class="ready-list">${rows.map(r => readyRow(r, flagOf)).join('')}</div>`}`;
@@ -1616,7 +1627,7 @@ function weekStrip(){
 }
 
 /* daily activity: steps (today vs goal, last 7 days) + intensity minutes (this week vs goal, Mon-Sun),
-   then a quiet row of the rest. Bars that hit the goal are blue (good); the rest are a faint blue. */
+   then a quiet row of the rest. Bars that hit the goal are green (good); the rest are neutral. */
 function activityCard(tiles){
   const by = k => tiles.find(t => t.key === k);
   const st = by('steps'), im = by('intensity');
@@ -1630,7 +1641,7 @@ function activityCard(tiles){
   const steps = st ? `<div class="act-main">
     <div class="act-top"><div class="eyebrow">Steps today</div>${sPast.length ? `<span class="pill ${sMet >= sPast.length / 2 ? 'good' : 'neutral'}">Goal hit ${sMet} of last ${sPast.length} days</span>` : ''}</div>
     <div class="fuel-big num">${isNum(sv) ? fmtInt(sv) : '—'}${sGoal ? `<span class="u">/ ${fmtInt(sGoal)}</span>` : ''}</div>
-    <div class="track act-track" style="--g:${good}"><i style="width:${sGoal && isNum(sv) ? Math.min(100, sv / sGoal * 100) : 0}%"></i>${isNum(st.avg7) && sGoal ? `<em style="left:${Math.min(100, st.avg7 / sGoal * 100)}%" data-tip="Your 7-day average: ${fmtInt(st.avg7)}"></em>` : ''}</div>
+    <div class="track act-track" style="--g:${isNum(sv) && sGoal && sv >= sGoal ? good : 'var(--body)'}"><i style="width:${sGoal && isNum(sv) ? Math.min(100, sv / sGoal * 100) : 0}%"></i>${isNum(st.avg7) && sGoal ? `<em style="left:${Math.min(100, st.avg7 / sGoal * 100)}%" data-tip="Your 7-day average: ${fmtInt(st.avg7)}"></em>` : ''}</div>
     <div class="tiny muted">${sLeft == null ? 'No steps synced yet today' : sLeft ? `<b>${fmtInt(sLeft)}</b> to go` : '<b>Goal hit</b> for today'}${isNum(st.avg7) ? ` · you average ${fmtInt(st.avg7)} a day` : ''}${isNum(st.yesterday) ? ` · yesterday ${fmtInt(st.yesterday)}` : ''}</div>
     ${barChart(st.spark.map(p => { const g = p.goal || sGoal, isT = p.date === today;
       return {label: isT ? 'Today' : fmtDow(p.date), v: p.v, color: isNum(p.v) && g && p.v >= g ? good : soft,
@@ -1666,7 +1677,7 @@ function activityCard(tiles){
       <div class="ac-label">${esc(t.label)}</div>
       <div class="ac-val num">${t.value == null ? '—' : f(t.value)}<span class="u">${esc(t.unit)}</span></div>
       <div class="tiny muted">${isNum(t.avg7) ? `7-day avg ${f(t.avg7)}` : ''}${isNum(t.goal) ? ` · goal ${fmtInt(t.goal)}` : ''}</div>
-      ${miniBars(t.spark, 'var(--muted)', f)}
+      ${miniBars(t.spark, 'var(--body)', f)}
     </div>`; }).join('');
   return `<div class="card act2"><div class="act-mains">${steps}${intensity}</div>${rest ? `<div class="act-rest">${rest}</div>` : ''}</div>`;
 }
@@ -1677,7 +1688,7 @@ function recoveryCards(R){
   const s = R.sleep;
   if(s){
     const tot = (s.deepSec||0) + (s.lightSec||0) + (s.remSec||0) + (s.awakeSec||0) || 1;
-    const seg = [['Deep', s.deepSec, 'var(--ink-violet)'], ['Light', s.lightSec, 'color-mix(in srgb, var(--ink-violet) 45%, transparent)'], ['REM', s.remSec, 'var(--ink-blue)'], ['Awake', s.awakeSec, 'var(--faint)']];
+    const seg = [['Deep', s.deepSec, 'color-mix(in srgb, var(--body) 72%, var(--text))'], ['REM', s.remSec, 'var(--body)'], ['Light', s.lightSec, 'color-mix(in srgb, var(--body) 42%, var(--panel))'], ['Awake', s.awakeSec, 'var(--faint)']];
     out.push(`<div class="card"><div class="eyebrow">Sleep</div>
       <div class="rec-big num">${fmtHM(s.totalSec)}${s.score ? `<span class="unit">score ${s.score}</span>` : ''}</div>
       <div class="cmp">${cmpText(s.totalSec/3600, R.sleepAvg7, '7-night avg', 'h', fmt1)}</div>
@@ -1691,7 +1702,7 @@ function recoveryCards(R){
   const rd = R.readiness;
   if(rd && isNum(rd.score)){
     const lvl = String(rd.level || '').replace(/_/g, ' ').toLowerCase();
-    const col = rd.score >= 75 ? 'var(--good)' : rd.score >= 50 ? 'var(--text)' : 'var(--warn)';
+    const col = rd.score >= 75 ? 'var(--good)' : rd.score >= 50 ? 'var(--body)' : 'var(--warn)';
     out.push(`<div class="card"><div class="eyebrow">Training readiness (morning)</div>
       <div style="display:flex;gap:18px;align-items:center;margin-top:8px">${ring(rd.score/100, {size:110, stroke:11, color:col, label:String(rd.score), sub:'/ 100'})}
       <div><div class="rec-big" style="font-size:20px;text-transform:capitalize">${esc(lvl)}</div>
@@ -1720,7 +1731,7 @@ function recoveryCards(R){
   // body battery
   const bb = R.bb || {};
   out.push(isNum(bb.bbNow) || isNum(bb.bbHigh) ? `<div class="card"><div class="eyebrow">Body Battery</div>
-    <div style="display:flex;gap:18px;align-items:center;margin-top:8px">${ring((bb.bbNow ?? 0)/100, {size:110, stroke:11, color:'var(--ink-green)', label: String(bb.bbNow ?? '—'), sub:'now'})}
+    <div style="display:flex;gap:18px;align-items:center;margin-top:8px">${ring((bb.bbNow ?? 0)/100, {size:110, stroke:11, color:'var(--body)', label: String(bb.bbNow ?? '—'), sub:'now'})}
     <div class="small"><div>${isNum(bb.bbWake) ? `Woke at <b>${bb.bbWake}</b>` : 'Wake value not recorded'}</div><div class="muted">Range today ${bb.bbLow ?? '—'}–${bb.bbHigh ?? '—'}</div>${isNum(bb.bbCharged) ? `<div class="muted">+${bb.bbCharged} charged · −${bb.bbDrained ?? 0} drained</div>` : ''}</div></div>
     <div class="read">${(bb.bbWake ?? bb.bbHigh ?? 0) >= 70 ? 'Started the day well charged.' : 'Started the day with a low charge. Rest helps it recover.'}</div></div>`
     : `<div class="card"><div class="eyebrow">Body Battery</div>${empty('No Body Battery data yet', '')}</div>`);
@@ -2031,9 +2042,9 @@ function renderTraining(){
 }
 function zonesHtml(zones, z2){
   if(!zones || !zones.length) return '';
-  const cols = ['var(--ink-green)', 'var(--s-cycle)', 'var(--s-strength)', 'var(--bad)'];
+  const cols = ['var(--z1)', 'var(--z2)', 'var(--z3)', 'var(--z5)'];
   const rows = zones.map((z, i) => `<tr><td><span class="cat-dot" style="display:inline-block;margin:0 8px 0 0;background:${cols[i] || 'var(--faint)'}"></span><b>${esc(z.name)}</b></td><td class="r num nw">${z.hr[0]}–${z.hr[1]}</td><td class="r num nw hide-sm">${esc(z.pace)}</td><td class="muted small">${esc(z.use)}</td></tr>`).join('');
-  const bars = (z2 || []).map(w => ({label: weekLabel(w.weekStart), v: isNum(w.share) ? w.share * 100 : null, color: isNum(w.share) && w.share >= .8 ? 'var(--good)' : 'var(--ink-green)', tip: `Week of ${weekLabel(w.weekStart)}: ${isNum(w.share) ? Math.round(w.share*100) + '% of ' + fmt1(w.runMi) + ' mi' : 'no runs'} in Zone 2 (avg HR ≤ 152)`}));
+  const bars = (z2 || []).map(w => ({label: weekLabel(w.weekStart), v: isNum(w.share) ? w.share * 100 : null, color: isNum(w.share) && w.share >= .8 ? 'var(--good)' : 'var(--z2)', tip: `Week of ${weekLabel(w.weekStart)}: ${isNum(w.share) ? Math.round(w.share*100) + '% of ' + fmt1(w.runMi) + ' mi' : 'no runs'} in Zone 2 (avg HR ≤ 152)`}));
   return `<div class="grid g2" style="margin-top:16px">
     <div class="card"><h3>Your heart-rate zones</h3><div class="small muted">From your plan. Working threshold is about 172 bpm.</div><div class="table-wrap"><table><thead><tr><th>Zone</th><th class="r">HR</th><th class="r hide-sm">Pace</th><th>Use</th></tr></thead><tbody>${rows}</tbody></table></div></div>
     <div class="card"><h3>Easy runs kept easy</h3><div class="small muted">Share of each week's run miles from runs averaging Zone 2 (HR 152 or lower). The plan aims for 80% or more.</div>${barChart(bars, {height:160, fmt: v => Math.round(v) + '%', ref: 80, refLabel: '80%'})}</div>
@@ -2316,7 +2327,7 @@ function showSession(iso, i){ const c = findCard(iso); if(!c) return; openSessio
 function findCard(iso){ const TR = DATA.training; return [...TR.thisWeek, ...TR.nextWeek, DATA.today.workout].find(c => c.date === iso); }
 function dayCardHtml(c){
   const d = dt(c.date);
-  const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="day-item" style="text-align:left" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}>${statusIcon(st)}<span><b style="font-weight:600">${esc(p.title)}</b><br><span class="${st === 'done' ? 'day-done' : 'faint'} tiny">${STATUS_TXT[st] || ''}${st !== 'done' && isNum(p.easyCap) ? ` · HR ≤ ${p.easyCap}` : ''}</span>${movedTag(p)}</span></button>`; }).join('');
+  const items = c.planned.map((p, i) => { const st = dayStatus(c, p); return `<button class="day-item" style="text-align:left;--tc:${CAT[p.cat]?.c || 'var(--faint)'}" data-session="${c.date}|${i}"${st !== 'done' ? ` data-drag="${c.date}|${i}"` : ''}>${statusIcon(st)}<span><b style="font-weight:600">${esc(p.title)}</b><br><span class="${st === 'done' ? 'day-done' : 'faint'} tiny">${STATUS_TXT[st] || ''}${st !== 'done' && isNum(p.easyCap) ? ` · HR ≤ ${p.easyCap}` : ''}</span>${movedTag(p)}</span></button>`; }).join('');
   const extras = c.extra.map(a => `<div class="day-item"><span class="cat-dot" style="margin:5px 3px 0;background:${CAT[a.cat].c}"></span><span>${esc(a.name)}<br><span class="faint tiny">${actLine(a)}</span></span></div>`).join('');
   const recorded = c.activities.filter(a => c.planned.some(p => p.cat === a.cat)).map(a => `<div class="day-res num"><b>${actLine(a)}</b>${easyCheck(a)}</div>`).join('');
   const note = manualNote(c.date);
@@ -2502,7 +2513,7 @@ function _streamChart(xs, ys, {W, H=130, color, fmt, invert=false, area=false, u
   return s + '</svg>';
 }
 function streamChart(xs, ys, o){ return slot(W => _streamChart(xs, ys, {...o, W})); }
-const ZONE_C = ['#FBD5D0', '#F8B1A9', '#F58E84', '#B85E68', '#7A4456']; // one-hue ramp: reads by lightness, safe for color blindness
+const ZONE_C = ['var(--z1)', 'var(--z2)', 'var(--z3)', 'var(--z4)', 'var(--z5)']; // one-hue ramp: reads by lightness, safe for color blindness
 function actModal(a){
   const isRun = a.cat === 'run';
   const st = [];
@@ -2681,7 +2692,7 @@ function renderProgress(){
       const t = `${day}${isT ? ' (today)' : ''}: ${what}\n${wk}`;
       let bg = '', cls = '';
       if(h.n && !h.future){ const run = h.cats.includes('run'), str = h.cats.includes('strength'), k = lvl(h.min);
-        cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : '');
+        cls = (run && str ? 'c-both' : run ? 'c-run' : str ? 'c-str' : 'c-walk') + (k < 80 ? ' pale' : k < 100 ? ' mid' : '');
         bg = run && str ? `linear-gradient(135deg, ${mix('var(--s-run)', k)} 50%, ${mix('var(--s-strength)', k)} 50%)` : mix(run ? 'var(--s-run)' : str ? 'var(--s-strength)' : 'var(--s-walk)', k); }
       const d1 = dt(h.date).getDate() === 1;
       const x = habitsOf(h);

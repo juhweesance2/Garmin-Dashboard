@@ -64,8 +64,8 @@
 "sugar": 11.3
 }
 },
-"lastError": "HTTPError: 429 Client Error:  for url: https://cronometer.com/export?nonce=8752bc24114be5ce135d5ecdb583ebc0&generate=dailySummary&start=2026-11-09&end=2026-12-24",
-"lastSync": "2026-12-23",
+"lastError": null,
+"lastSync": "2026-12-24",
 "source": "cronometer",
 "weight": {}
 }

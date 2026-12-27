@@ -153,6 +153,7 @@ def norm_activity(a):
         "anaerobicTE": g("anaerobicTrainingEffect"),
         "load": g("activityTrainingLoad"),
         "cadence": g("averageRunningCadenceInStepsPerMinute"),
+        "steps": g("steps"),
         "elevGainM": g("elevationGain"),
         "sets": g("activeSets") or g("totalSets"),
         "reps": g("totalReps"),

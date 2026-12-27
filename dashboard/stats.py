@@ -9,6 +9,7 @@ import math
 import statistics
 from datetime import date, datetime, timedelta
 
+from .devices import Devices, PAIRS_NEEDED, RANGE_NIGHTS, SCALED
 from .util import mean, num, parse_date, week_start, daterange, rnd
 
 KG_TO_LB = 2.20462
@@ -18,13 +19,14 @@ CATS = ("run", "strength", "walk", "cycle", "climb", "cardio", "other")
 
 
 class Ctx:
-    def __init__(self, days, activities, details, fitness, manual, plan, today):
+    def __init__(self, days, activities, details, fitness, manual, plan, today, oura=None):
         self.today = today
-        self.days = {r["date"]: r for r in days}
         from .fetch import activity_category  # re-categorise cached activities when new categories are added
         for a in activities:
             if a.get("typeKey"):
                 a["cat"] = activity_category(a["typeKey"])
+        self.dev = Devices(days, activities, oura, today)  # Garmin alone until there is an Oura night
+        self.days = self.dev.days
         self.acts = sorted(activities, key=lambda a: (a["date"], a.get("start") or ""), reverse=True)
         self.details = details
         self.fit = fitness or {}
@@ -59,6 +61,19 @@ class Ctx:
             if num(v) is not None:
                 out.append(v)
         return out
+
+    def readings(self, key, start, end, scale=None):
+        """Resting HR ("rhr") or HRV ("hrv") on one device's scale, so two devices are never averaged together."""
+        if not self.dev.active:
+            return self.day_vals("rhr", start, end) if key == "rhr" else self.day_vals("hrv", start, end, sub="lastNight")
+        scale = scale or self.dev.scale[key]
+        return [v for v in (self.dev.reading(self.day(d), key, scale) for d in daterange(start, end)) if num(v) is not None]
+
+    def like_today(self, key, what, start, end, sub=None):
+        """Values from the same device as today's, for "vs your average" lines on numbers the devices score differently."""
+        src = self.dev.src(self.day(self.today), what)
+        return [v for d in daterange(start, end) if self.dev.src(self.day(d), what) == src
+                for v in self.day_vals(key, d, d, sub=sub)]
 
     def acts_in(self, start, end, cat=None):
         s, e = start.isoformat(), end.isoformat()
@@ -160,11 +175,11 @@ def m_sleep_score(ctx, as_of, w=7):
 
 
 def m_rhr(ctx, as_of, w=7):
-    return mean(ctx.day_vals("rhr", *_win(as_of, w)))
+    return mean(ctx.readings("rhr", *_win(as_of, w)))
 
 
 def m_hrv(ctx, as_of, w=7):
-    return mean(ctx.day_vals("hrv", *_win(as_of, w), sub="lastNight"))
+    return mean(ctx.readings("hrv", *_win(as_of, w)))
 
 
 def m_stress(ctx, as_of, w=7):
@@ -458,7 +473,23 @@ def eval_goals(ctx, goals_cfg):
                 baseline = eval_metric(ctx, g["metric"], start + timedelta(days=i))
                 if baseline is not None:
                     break
-        target = g.get("target")
+        target, note, comparing = g.get("target"), g.get("note"), False
+        if ctx.dev.active and g["metric"] in SCALED:
+            off, pairs = ctx.dev.offset.get(g["metric"]), ctx.dev.pairs[g["metric"]]
+            if off is not None:  # goals.json stays in watch terms; the ring's usual difference moves the target with it
+                watch_target = target
+                target = round(target + off) if target is not None else None
+                baseline = round(baseline + off) if g.get("baseline") is not None else baseline
+                if target is not None and target != watch_target:
+                    g = {**g, "name": str(g.get("name") or label).replace(f"{watch_target:g}", f"{target:g}")}
+                    note = (f"7-day average from Oura. Your goal of {watch_target:g} {unit} on the watch is {target:g} on the ring, "
+                            f"from {pairs} nights wearing both.")
+            elif current is None or ctx.dev.scale[g["metric"]] == "oura":
+                comparing = True
+                note = (f"Oura and your watch read this differently, so this goal waits until there are {PAIRS_NEEDED} nights "
+                        f"with both ({pairs} so far). Your goal hasn't changed.")
+            else:
+                note = f"Still graded on your watch's nights while the two devices are compared ({pairs} of {PAIRS_NEEDED} nights with both)."
         prev = eval_metric(ctx, g["metric"], ctx.today - timedelta(days=28))
         trend = trend_read(current, prev, better, 0.03 if g["metric"] in LOOSE else 0.01)
         pct, status = None, "no-data"
@@ -492,11 +523,13 @@ def eval_goals(ctx, goals_cfg):
                 status = "behind" if trend != "improving" else "on-track" if near >= 0.8 else "building"
             if just_started and status not in ("achieved",):
                 status = "started"
+        if comparing:
+            status, pct, trend = "comparing", None, None
         if start > ctx.today:
             status, pct = "not-started", None  # don't grade a plan that hasn't begun
         out.append({
             "id": g.get("id") or g["metric"], "name": g.get("name") or label, "metric": g["metric"], "group": g.get("group") or group,
-            "unit": unit, "fmt": fmt, "better": better, "suggested": bool(g.get("suggested")), "note": g.get("note"),
+            "unit": unit, "fmt": fmt, "better": better, "suggested": bool(g.get("suggested")), "note": note,
             "baseline": rnd(baseline, 3), "current": rnd(current, 3), "target": target, "pct": rnd(pct, 3),
             "status": status, "trend": trend, "start": start.isoformat(), "by": by.isoformat() if by else None,
             "spark": weekly_spark(ctx, g["metric"]), "scoreboard": bool(g.get("scoreboard")),
@@ -762,15 +795,20 @@ def build_today(ctx):
     last7 = [ctx.day(t - timedelta(days=i)) or {"date": (t - timedelta(days=i)).isoformat()} for i in range(6, -1, -1)]
 
     def tile(key, label, unit, goal_key=None, transform=lambda v: v):
+        if key != "steps":  # calories and distance are worked out differently by each device: compare like with like
+            same = lambda r: ctx.dev.src(r, key) == ctx.dev.src(rec, key)
+            week, yest = [r if same(r) else {"date": r["date"]} for r in last7], yday if same(yday) else {}
+        else:
+            week, yest = last7, yday
         v = transform(rec.get(key)) if rec.get(key) is not None else None
-        prior = [transform(r.get(key)) for r in last7[:-1] if r.get(key) is not None]
+        prior = [transform(r.get(key)) for r in week[:-1] if r.get(key) is not None]
         avg = mean(prior)
         goal = rec.get(goal_key) if goal_key else None
         return {"key": key, "label": label, "unit": unit, "value": v, "goal": goal,
                 "pct": rnd(v / goal, 3) if (v is not None and goal) else None,
-                "avg7": rnd(avg, 1), "yesterday": transform(yday.get(key)) if yday.get(key) is not None else None,
+                "avg7": rnd(avg, 1), "yesterday": transform(yest.get(key)) if yest.get(key) is not None else None,
                 "spark": [{"date": r["date"], "v": transform(r.get(key)) if r.get(key) is not None else None,
-                           "goal": r.get(goal_key) if goal_key else None} for r in last7]}
+                           "goal": r.get(goal_key) if goal_key else None} for r in week]}
 
     # intensity minutes: Garmin's goal is weekly (vigorous counts double), so show week-to-date
     ws = week_start(t)
@@ -789,23 +827,41 @@ def build_today(ctx):
     tiles = [tile("steps", "Steps", "steps", "stepGoal"), im_tile,
              tile("activeKcal", "Active calories", "kcal"), tile("floors", "Floors climbed", "floors", "floorsGoal"),
              tile("distanceM", "Distance", "mi", transform=lambda v: round(v / 1609.344, 2))]
+    if ctx.dev.active:
+        tiles[0].update({"device": ctx.dev.src(rec, "steps"), "added": rec.get("stepsAdded") or 0, "partial": bool(rec.get("stepsPartial"))})
+        im_tile["workoutsOnly"] = True
+        tiles = [x for x in tiles if x["key"] != "floors" or x["value"] is not None]  # the ring doesn't count floors
+        for x in tiles:
+            if x["key"] == "distanceM" and ctx.dev.src(rec, "distanceM") == "oura":
+                x["label"] = "Movement, as walking distance"
 
     # recovery: today's sleep may be missing (watch off / not synced) -> fall back with a flag
     sleep = rec.get("sleep")
     sleep_note = None
     if not sleep and (yday.get("sleep")):
         sleep, sleep_note = yday["sleep"], "Last night's sleep isn't synced yet; showing the night before."
-    hrv = rec.get("hrv") or {}
-    hrv_series = [{"date": (t - timedelta(days=i)).isoformat(), "v": ((ctx.day(t - timedelta(days=i)) or {}).get("hrv") or {}).get("lastNight")} for i in range(13, -1, -1)]
+    hrv = dict(rec.get("hrv") or {})
+    night_dev = ctx.dev.src(rec, "night")  # today's readings are only ever compared with the same device's
+    scale = night_dev if ctx.dev.active else None
+    if night_dev == "oura" and hrv:
+        lo, hi, n = ctx.dev.hrv_range(t)
+        hrv.update({"low": lo, "high": hi, "rangeNights": n, "rangeNeeds": RANGE_NIGHTS})
+    hrv_series = [{"date": d.isoformat(), "v": next(iter(ctx.readings("hrv", d, d, scale)), None)} for d in daterange(t - timedelta(days=13), t)]
+    rhr28 = ctx.readings("rhr", t - timedelta(days=28), t - timedelta(days=1), scale)
+    hrv28 = ctx.readings("hrv", t - timedelta(days=28), t - timedelta(days=1), scale)
+    if night_dev == "oura":  # a couple of nights is not an average yet
+        rhr28, hrv28 = (x if len(x) >= 5 else [] for x in (rhr28, hrv28))
     readiness = (rec.get("readiness") or {})
     recovery = {
         "sleep": sleep, "sleepNote": sleep_note, "sleepAvg7": rnd(m_sleep_h(ctx, t - timedelta(days=1), 7), 2),
-        "sleepScoreAvg7": rnd(m_sleep_score(ctx, t - timedelta(days=1), 7), 0),
-        "rhr": rec.get("rhr"), "rhrAvg28": rnd(m_rhr(ctx, t - timedelta(days=1), 28), 1),
-        "hrv": hrv or None, "hrvSeries": hrv_series, "hrvAvg28": rnd(m_hrv(ctx, t - timedelta(days=1), 28), 0),
+        "sleepScoreAvg7": rnd(mean(ctx.like_today("sleep", "night", t - timedelta(days=7), t - timedelta(days=1), sub="score")), 0),
+        "rhr": rec.get("rhr"), "rhrAvg28": rnd(mean(rhr28), 1),
+        "hrv": hrv or None, "hrvSeries": hrv_series, "hrvAvg28": rnd(mean(hrv28), 0),
         "bb": {k: rec.get(k) for k in ("bbWake", "bbNow", "bbHigh", "bbLow", "bbCharged", "bbDrained")} if rec else None,
         "stress": {"avg": rec.get("stressAvg"), "highMin": round(rec["stressHighSec"] / 60) if rec.get("stressHighSec") else None,
                    "avg7": rnd(m_stress(ctx, t - timedelta(days=1), 7), 0)} if rec else None,
+        "device": night_dev, "readinessDevice": ctx.dev.src(rec, "readiness") if readiness else night_dev if ctx.dev.active else "garmin",
+        "dayStress": rec.get("ouraStress"),
         "readiness": readiness.get("morning"), "readinessLatest": readiness.get("latest"),
         "trainingStatus": ctx.fit.get("trainingStatus"),
     }
@@ -830,7 +886,7 @@ def recovery_verdict(ctx, rec):
     rd, hrv, sl = rec.get("readiness") or {}, rec.get("hrv") or {}, rec.get("sleep")
     score = rd.get("score")
     if str(rd.get("level") or "").upper() in ("LOW", "POOR", "VERY_LOW") or (score is not None and score < 50):
-        big.append(f"Garmin readiness is low{f' ({score})' if score is not None else ''}")
+        big.append(f"{'Oura' if rec.get('readinessDevice') == 'oura' else 'Garmin'} readiness is low{f' ({score})' if score is not None else ''}")
     if hrv.get("lastNight") and hrv.get("low") and hrv["lastNight"] < hrv["low"]:
         big.append(f"HRV is {hrv['lastNight']} ms, below your normal {hrv['low']}–{hrv['high']}")
     if rec.get("rhr") and rec.get("rhrAvg28") and rec["rhr"] - rec["rhrAvg28"] >= 5:
@@ -875,6 +931,8 @@ def todays_call(ctx, rec, card, verdict):
     plan_txt = planned[0]["title"] if planned else None
     hard = any(p.get("intensity") == "hard" or p.get("cat") == "strength" for p in planned)
     base = ctx.plan.get("rhrBaseline")
+    if base and rec.get("device") == "oura":  # the plan's baseline was measured on the watch
+        base = round(base + ctx.dev.offset["rhr"]) if "rhr" in ctx.dev.offset else None
     if base and rec.get("rhr") and rec["rhr"] >= base + 5 and any(p.get("intensity") == "hard" for p in planned):
         notes.append(f"Resting HR {rec['rhr']} is 5+ above your {base} baseline: your plan says to go easy instead of doing the hard workout.")
     level = verdict["level"]
@@ -1104,6 +1162,8 @@ def coverage(ctx, days=28):
     start = t - timedelta(days=days - 1)
     rows = []
     for key, sub in COVERAGE_KEYS:
+        if ctx.dev.active and key in ("floors", "stressAvg", "bbHigh"):
+            continue  # watch-only all-day numbers, which the ring replaces or doesn't have
         n = 0
         for d in daterange(start, t):
             r = ctx.day(d) or {}
@@ -1305,6 +1365,7 @@ def build_payload(ctx, goals_cfg, meta):
         "nutrition": build_nutrition(ctx),
         "checkin": build_checkin(ctx),
         "manual": ctx.manual,
+        "oura": ctx.dev.summary(),
     }
 
 

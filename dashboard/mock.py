@@ -239,3 +239,43 @@ def sample_nutrition(today, seed=7):
         lb = 172.4 + i * 0.06 + rnd.uniform(-0.8, 0.8)
         weight[d.isoformat()] = {"kg": round(lb / 2.20462, 2), "src": "cronometer"}
     return {"days": days, "weight": weight, "lastSync": today.isoformat(), "sample": True}
+
+
+def sample_oura(cache, today, nights=24, both=10, seed=11):
+    """Made-up Oura days on top of the mock Garmin cache: both devices worn for the first `both` nights, then
+    the watch only for workouts. The ring reads resting HR about 4 lower and HRV about 6 higher, and it is off
+    during lifts and the latest run."""
+    from datetime import datetime
+    rnd = random.Random(seed)
+    acts = list(cache.activities().values())
+    last_run = max((a["date"] for a in acts if a["cat"] == "run"), default=None)
+    out = {}
+    for i in range(nights - 1, -1, -1):
+        d = today - timedelta(days=i)
+        ds, g = d.isoformat(), cache.day(d) or {"date": d.isoformat()}
+        mine = [a for a in acts if a["date"] == ds]
+        sleep = int(rnd.gauss(7.2, 0.6) * 3600)
+        deep, rem = int(sleep * 0.17), int(sleep * 0.22)
+        bed = int((datetime(d.year, d.month, d.day) - datetime(1970, 1, 1)).total_seconds() * 1000) - rnd.randint(20, 100) * 60000
+        off = []
+        for a in mine:
+            if a["cat"] == "strength" or (a["cat"] == "run" and ds == last_run):
+                t0 = datetime.fromisoformat(f"{ds}T{a['start'].zfill(5)}")
+                off.append([t0.isoformat(timespec="minutes"), (t0 + timedelta(seconds=a["durationSec"] + 600)).isoformat(timespec="minutes")])
+        ringed_run = sum(a["cadence"] * a["movingSec"] / 60 for a in mine if a["cat"] == "run" and ds != last_run)
+        steps = round(rnd.gauss(6900, 1300) * (0.4 if i == 0 else 1) + ringed_run)
+        score = max(55, min(94, round(rnd.gauss(79, 7))))
+        rhr = (g.get("rhr") or 57) - 4 + rnd.choice([-1, 0, 0, 1])
+        hrv = ((g.get("hrv") or {}).get("lastNight") or 53) + 6 + rnd.randint(-2, 2)
+        out[ds] = {"sleep": {"totalSec": sleep, "deepSec": deep, "remSec": rem, "lightSec": sleep - deep - rem,
+                             "awakeSec": rnd.randint(15, 45) * 60, "start": bed, "end": bed + (sleep + 1800) * 1000},
+                   "sleepScore": max(55, min(95, round(rnd.gauss(80, 6)))), "rhr": rhr, "hrv": hrv,
+                   "readiness": {"score": score, "level": "OPTIMAL" if score >= 85 else "GOOD" if score >= 70 else "FAIR" if score >= 60 else "LOW"},
+                   "steps": steps, "activeKcal": round(steps * 0.05), "distanceM": round(steps * 0.78), "nonWearSec": 3600 if off else 600,
+                   "off": off, "stress": {"highSec": rnd.randint(1, 8) * 900, "recoverySec": rnd.randint(2, 9) * 900}}
+        if i < nights - both:  # the watch now only sees the workouts
+            w = [a for a in mine if a["cat"] == "run"]
+            g.update({"steps": round(sum(a["cadence"] * a["movingSec"] / 60 for a in w)), "rhr": 62 if mine else None, "sleep": None, "hrv": None,
+                      "readiness": None, "modMin": 10 if w else 0, "vigMin": 25 if w else 0, "floors": 1.0 if mine else None})
+            cache.put_day(g)
+    return {"days": out, "lastSync": today.isoformat(), "lastError": None, "sample": True}

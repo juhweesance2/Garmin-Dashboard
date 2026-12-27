@@ -161,6 +161,28 @@ To sync right away, tap the **Synced …** chip on the dashboard and then **Sync
 same token as notes; give that token **Actions: read & write** as well as Contents. The page
 reloads itself about a minute after the sync finishes.
 
+## Private site
+
+The page can be published to a private address that asks for a sign-in: a Cloudflare Worker that only serves
+files, with Cloudflare Access in front of it. The repository then goes private, which also takes the GitHub
+Pages site down.
+
+1. Create a Cloudflare account, turn on **Zero Trust** with the Free plan, and open **Workers & Pages** once.
+2. Create an API token from the **Edit Cloudflare Workers** template, limited to that account. Save it in this
+   repo as the Actions secret `CLOUDFLARE_API_TOKEN`.
+3. Run **Actions → Publish private site**. The first run uploads only a blank placeholder.
+4. In Cloudflare: **Workers & Pages → my-dashboard → Access → Protect this Worker behind Access → All traffic**.
+   Choose the policy **Cloudflare account**, and set the session to one month. Don't use **Email domain** with
+   `gmail.com`: it would let in anyone with a Gmail address.
+5. Run **Publish private site** again. The real page goes up, and every sync updates it from then on.
+6. Check the page on each device, then make the repository private.
+
+`dashboard/publish.py` checks the address without a sign-in before and after each upload. If it opens without
+one, the script replaces the page with the placeholder and the run fails. Only the built page is uploaded,
+never `data/`.
+
+A new address is a new site to the browser, so paste the GitHub token again once on each device.
+
 ## Moving planned workouts
 
 Drag a planned session to another day (press and hold on a phone), or tap it and use **Move to**.

@@ -108,3 +108,9 @@ jobs:
           # it instead of letting the push get rejected or racing it.
           git pull --rebase origin main
           git push
+      - name: Publish to the private site
+        # Does nothing until the CLOUDFLARE_API_TOKEN secret exists. It refuses to
+        # upload the page to an address that opens without a sign-in.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python -m dashboard.publish

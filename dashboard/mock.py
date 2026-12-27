@@ -272,7 +272,8 @@ def sample_oura(cache, today, nights=24, both=10, seed=11):
                    "sleepScore": max(55, min(95, round(rnd.gauss(80, 6)))), "rhr": rhr, "hrv": hrv,
                    "readiness": {"score": score, "level": "OPTIMAL" if score >= 85 else "GOOD" if score >= 70 else "FAIR" if score >= 60 else "LOW"},
                    "steps": steps, "activeKcal": round(steps * 0.05), "distanceM": round(steps * 0.78), "nonWearSec": 3600 if off else 600,
-                   "off": off, "stress": {"highSec": rnd.randint(1, 8) * 900, "recoverySec": rnd.randint(2, 9) * 900}}
+                   "off": off, "tempC": round(rnd.gauss(0, 0.15), 2), "spo2": round(rnd.gauss(97.2, 0.5), 1),
+                   "resilience": "adequate" if i > 11 else "solid", "cardioAge": 34 if i > 9 else 33 if i > 3 else 32, "stress": {"highSec": rnd.randint(1, 8) * 900, "recoverySec": rnd.randint(2, 9) * 900}}
         if i < nights - both:  # the watch now only sees the workouts
             w = [a for a in mine if a["cat"] == "run"]
             g.update({"steps": round(sum(a["cadence"] * a["movingSec"] / 60 for a in w)), "rhr": 62 if mine else None, "sleep": None, "hrv": None,

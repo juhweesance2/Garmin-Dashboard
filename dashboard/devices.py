@@ -62,6 +62,8 @@ class Devices:
         self.last_error = (oura or {}).get("lastError")
         self.last_sync = (oura or {}).get("lastSync")
         self.sample = bool((oura or {}).get("sample"))
+        self.refused = (oura or {}).get("refused") or []
+        self.oura_days = od
         self.offset, self.pairs, self.scale = {}, {}, {}
         self.days = {r["date"]: dict(r) for r in days}
         if not self.active:
@@ -112,19 +114,21 @@ class Devices:
         if o.get("stress"):
             r["ouraStress"] = o["stress"]
             r["stressAvg"] = r["stressHighSec"] = None
+        for k in ("tempC", "spo2"):
+            r[k] = o.get(k)
         if num(o.get("steps")) is not None:
             shares = [(a, _off_share(a, o.get("off"))) for a in acts]
             extra = round(sum(_act_steps(a) * s for a, s in shares))
             r["steps"], r["stepsAdded"] = o["steps"] + extra, extra
-            src["steps"] = "oura"
+            src["steps"] = "both" if extra else "oura"
             if (o.get("nonWearSec") or 0) >= RING_OFF_LONG and (g.get("steps") or 0) > r["steps"]:
                 r["steps"], r["stepsAdded"], src["steps"] = g["steps"], 0, "garmin"  # ring off for hours: the watch saw more
             if num(o.get("activeKcal")) is not None:
                 r["activeKcal"] = o["activeKcal"] + round(sum((a.get("kcal") or 0) * s for a, s in shares))
-                src["activeKcal"] = "oura"
+                src["activeKcal"] = "both" if r["activeKcal"] != o["activeKcal"] else "oura"
             if num(o.get("distanceM")) is not None:
                 r["distanceM"] = o["distanceM"] + round(sum((a.get("distanceM") or 0) * s for a, s in shares))
-                src["distanceM"] = "oura"
+                src["distanceM"] = "both" if r["distanceM"] != o["distanceM"] else "oura"
         elif not worn:
             # only a workout's worth of steps: fine to show for today so far, wrong as a whole past day
             r["stepsPartial"] = True
@@ -132,6 +136,24 @@ class Devices:
                 r["steps"] = r["activeKcal"] = r["distanceM"] = None
         r["src"] = src
         return r
+
+    # ---- slow-moving Oura measures
+
+    def resilience(self):
+        """The latest level, and since when it has been that."""
+        xs = [(d, r["resilience"]) for d, r in sorted(self.oura_days.items()) if r.get("resilience")]
+        if not xs or (self.today - datetime.fromisoformat(xs[-1][0]).date()).days > 14:
+            return None
+        since, level = xs[-1]
+        for d, v in reversed(xs):
+            if v != level:
+                break
+            since = d
+        before = next((v for d, v in reversed(xs) if d < since), None)
+        return {"level": level, "since": since, "before": before}
+
+    def cardio_age(self):
+        return [{"date": d, "v": r["cardioAge"]} for d, r in sorted(self.oura_days.items()) if num(r.get("cardioAge")) is not None]
 
     # ---- which device
 
@@ -163,4 +185,4 @@ class Devices:
     def summary(self):
         return {"active": self.active, "start": self.start, "lastNight": self.nights[-1] if self.active else None,
                 "nights": len(self.nights), "pairs": self.pairs.get("rhr", 0), "pairsNeeded": PAIRS_NEEDED,
-                "offset": self.offset, "scale": self.scale, "lastError": self.last_error, "lastSync": self.last_sync, "sample": self.sample}
+                "offset": self.offset, "scale": self.scale, "lastError": self.last_error, "lastSync": self.last_sync, "refused": self.refused, "sample": self.sample}

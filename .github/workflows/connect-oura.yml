@@ -30,6 +30,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       OURA_CLIENT_ID: ${{ vars.OURA_CLIENT_ID }}
       OURA_CLIENT_SECRET: ${{ secrets.OURA_CLIENT_SECRET }}
+      OURA_SCOPES: ${{ vars.OURA_SCOPES }}               # optional, only if Oura's portal lacks one of the usual four
+      OURA_REDIRECT_URI: ${{ vars.OURA_REDIRECT_URI }}   # optional, only if the portal turns down http://localhost/oura
       HAS_ADDRESS: ${{ inputs.address != '' }}   # the address itself is read from the event file, so it never reaches the log
     steps:
       - uses: actions/checkout@v4

@@ -24,10 +24,15 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from .util import num
 
 AUTHORIZE_URL = "https://cloud.ouraring.com/oauth/authorize"
-TOKEN_URL = "https://api.ouraring.com/oauth/token"
+# Oura runs two sign-in systems. Apps made in the new portal (developer.ouraring.com) must trade their code at
+# "new"; apps from the old portal at "old". A code works once, so the right one is picked from the address Oura
+# sent the browser to (its "iss" part) and never guessed by trying both.
+TOKEN_URLS = {"new": "https://moi.ouraring.com/oauth/v2/ext/oauth-token", "old": "https://api.ouraring.com/oauth/token"}
 API = "https://api.ouraring.com/v2/usercollection/"
-REDIRECT_URI = "http://localhost/oura"
-SCOPES = "daily"            # daily summaries of sleep, activity and readiness; nothing else is asked for
+REDIRECT_URI = os.environ.get("OURA_REDIRECT_URI") or "http://localhost/oura"
+# daily: sleep, activity, readiness, temperature. spo2: blood oxygen. heart_health: cardiovascular age and
+# (as other apps found; Oura doesn't document it) resilience. stress: daytime stress.
+SCOPES = os.environ.get("OURA_SCOPES") or "daily spo2 heart_health stress"
 
 FIRST_FETCH_DAYS = 60
 FETCH_DAYS = 14             # the ring syncs through the phone, so nights can land days late
@@ -38,6 +43,10 @@ RECONNECT = "Oura needs to be reconnected"
 
 class OuraError(Exception):
     pass
+
+
+class Refused(OuraError):
+    """Oura said no (401 or 403): a missing permission, or for the main endpoints a dead sign-in."""
 
 
 def data_allowed():
@@ -80,16 +89,18 @@ def save_token(data_dir, tok):
     os.replace(tmp, _token_path(data_dir))
 
 
-def _token_request(form):
+def _token_request(form, server):
     import requests
-    r = requests.post(TOKEN_URL, timeout=30, data={**form, "client_id": os.environ["OURA_CLIENT_ID"],
+    r = requests.post(TOKEN_URLS[server], timeout=30, data={**form, "client_id": os.environ["OURA_CLIENT_ID"],
                                                    "client_secret": os.environ["OURA_CLIENT_SECRET"]})
     if r.status_code != 200:
         raise OuraError(f"Oura refused the sign-in (HTTP {r.status_code})")  # never print the body: it can echo tokens
     j = r.json()
-    if not j.get("access_token") or not j.get("refresh_token"):
+    if not j.get("access_token"):
         raise OuraError("Oura's answer had no token in it")
-    return {"access": j["access_token"], "refresh": j["refresh_token"], "expires": int(time.time()) + int(j.get("expires_in") or 86400)}
+    if not (j.get("refresh_token") or form.get("refresh_token")):
+        print("  ! Oura gave no way to renew this sign-in, so it will need reconnecting when it expires")
+    return {"access": j["access_token"], "refresh": j.get("refresh_token") or form.get("refresh_token"), "server": server, "expires": int(time.time()) + int(j.get("expires_in") or 86400)}
 
 
 def approval_link(client_id):
@@ -108,19 +119,26 @@ def code_from(pasted):
     return (q.get("code") or [""])[0]
 
 
+def server_from(pasted):
+    iss = (parse_qs(urlparse((pasted or "").strip()).query).get("iss") or [None])[0]
+    if iss:
+        return "new" if urlparse(iss).hostname == "moi.ouraring.com" else "old"
+    return "old" if "code=" in (pasted or "") else "new"  # the new system always adds iss to the address
+
+
 def connect(data_dir, pasted):
     code = code_from(pasted)
     if not code:
         raise OuraError("There is no code in what was pasted")
-    save_token(data_dir, _token_request({"grant_type": "authorization_code", "code": code, "redirect_uri": REDIRECT_URI}))
+    save_token(data_dir, _token_request({"grant_type": "authorization_code", "code": code, "redirect_uri": REDIRECT_URI}, server_from(pasted)))
 
 
 def renew(data_dir, now=None):
     """True when a new token was saved (the caller must store the file at once)."""
     tok = load_token(data_dir)
-    if not tok or tok["expires"] - (now or time.time()) > RENEW_BEFORE_DAYS * 86400:
+    if not tok or not tok.get("refresh") or tok["expires"] - (now or time.time()) > RENEW_BEFORE_DAYS * 86400:
         return False
-    save_token(data_dir, _token_request({"grant_type": "refresh_token", "refresh_token": tok["refresh"]}))
+    save_token(data_dir, _token_request({"grant_type": "refresh_token", "refresh_token": tok["refresh"]}, tok["server"]))
     return True
 
 # ---------------------------------------------------------------- normalizers
@@ -206,9 +224,9 @@ def _get(access, path, start, end):
     while True:
         r = requests.get(API + path, params=params, headers={"Authorization": f"Bearer {access}"}, timeout=30)
         if r.status_code == 401:
-            raise OuraError(RECONNECT)
+            raise Refused(RECONNECT)
         if r.status_code == 403:
-            raise OuraError("Oura turned down the request. Check that your membership is active")
+            raise Refused("Oura turned down the request. Check that your membership is active")
         if r.status_code != 200:
             raise OuraError(f"Oura {path} failed (HTTP {r.status_code})")
         j = r.json()
@@ -218,8 +236,23 @@ def _get(access, path, start, end):
         params["next_token"] = j["next_token"]
 
 
+def _stress(r):
+    high = num(r.get("stress_high"))
+    return {"highSec": high, "recoverySec": num(r.get("recovery_high"))} if high is not None else None
+
+
+RESILIENCE = ("limited", "adequate", "solid", "strong", "exceptional")
+EXTRAS = {
+    "daily_stress": ("daytime stress", _stress),
+    "daily_spo2": ("blood oxygen", lambda r: num((r.get("spo2_percentage") or {}).get("average")) or None),
+    "daily_resilience": ("resilience", lambda r: r.get("level") if r.get("level") in RESILIENCE else None),
+    "daily_cardiovascular_age": ("cardiovascular age", lambda r: num(r.get("vascular_age"))),
+}
+EXTRA_KEYS = {"daily_stress": "stress", "daily_spo2": "spo2", "daily_resilience": "resilience", "daily_cardiovascular_age": "cardioAge"}
+
+
 def collect(access, start, today, get=_get):
-    """{day: record} for start..today. Oura has been seen treating end_date as "before this day" on the
+    """({day: record} for start..today, [measures Oura refused]). Oura has been seen treating end_date as "before this day" on the
     sleep endpoint, so every request asks for one day more on both sides and the extra days are dropped."""
     a, b = start - timedelta(days=1), today + timedelta(days=1)
     days = {}
@@ -232,16 +265,23 @@ def collect(access, start, today, get=_get):
     for r in get(access, "daily_readiness", a, b):
         if r.get("day") and num(r.get("score")) is not None:
             rec(r["day"])["readiness"] = {"score": r["score"], "level": readiness_level(r["score"])}
+        if r.get("day") and num(r.get("temperature_deviation")) is not None:
+            rec(r["day"])["tempC"] = r["temperature_deviation"]
     for r in get(access, "daily_activity", a, b):
         if r.get("day"):
             rec(r["day"]).update(norm_activity(r))
-    try:  # a bonus: a problem here must not cost the night's sleep
-        for r in get(access, "daily_stress", a, b):
-            if r.get("day") and num(r.get("stress_high")) is not None:
-                rec(r["day"])["stress"] = {"highSec": r["stress_high"], "recoverySec": num(r.get("recovery_high"))}
-    except OuraError as e:
-        print(f"  · Oura daytime stress skipped: {e}")
-    return {d: v for d, v in days.items() if start.isoformat() <= d <= today.isoformat()}
+    refused = []
+    for path, (label, pick) in EXTRAS.items():  # each has its own permission: one missing must not cost the night's sleep
+        try:
+            for r in get(access, path, a, b):
+                v = pick(r)
+                if r.get("day") and v is not None:
+                    rec(r["day"])[EXTRA_KEYS[path]] = v
+        except OuraError as e:
+            print(f"  · Oura {label} skipped")
+            if isinstance(e, Refused):
+                refused.append(label)
+    return {d: v for d, v in days.items() if start.isoformat() <= d <= today.isoformat()}, refused
 
 
 def refresh(data_dir, today):
@@ -262,10 +302,10 @@ def refresh(data_dir, today):
             raise OuraError(RECONNECT)
         old = cache.get("days") or {}
         start = today - timedelta(days=(FETCH_DAYS if old else FIRST_FETCH_DAYS) - 1)
-        fresh = collect(tok["access"], start, today)
+        fresh, refused = collect(tok["access"], start, today)
         for d, r in fresh.items():
             old[d] = {**old.get(d, {}), **{k: v for k, v in r.items() if v is not None}}
-        cache.update({"days": old, "lastSync": today.isoformat(), "lastError": None})
+        cache.update({"days": old, "lastSync": today.isoformat(), "lastError": None, "refused": refused})
         print(f"  · Oura: {len(fresh)} days, {sum(1 for r in fresh.values() if r.get('sleep'))} nights")
     except Exception as e:  # Oura being down must never stop the Garmin sync
         cache["lastError"] = str(e) if isinstance(e, OuraError) else type(e).__name__

@@ -796,7 +796,8 @@ def build_today(ctx):
 
     def tile(key, label, unit, goal_key=None, transform=lambda v: v):
         if key != "steps":  # calories and distance are worked out differently by each device: compare like with like
-            same = lambda r: ctx.dev.src(r, key) == ctx.dev.src(rec, key)
+            ring = lambda r: ctx.dev.src(r, key) != "garmin"  # "both" is the ring plus a workout it missed
+            same = lambda r: ring(r) == ring(rec)
             week, yest = [r if same(r) else {"date": r["date"]} for r in last7], yday if same(yday) else {}
         else:
             week, yest = last7, yday
@@ -828,12 +829,16 @@ def build_today(ctx):
              tile("activeKcal", "Active calories", "kcal"), tile("floors", "Floors climbed", "floors", "floorsGoal"),
              tile("distanceM", "Distance", "mi", transform=lambda v: round(v / 1609.344, 2))]
     if ctx.dev.active:
-        tiles[0].update({"device": ctx.dev.src(rec, "steps"), "added": rec.get("stepsAdded") or 0, "partial": bool(rec.get("stepsPartial"))})
+        tiles[0].update({"added": rec.get("stepsAdded") or 0, "partial": bool(rec.get("stepsPartial"))})
         im_tile["workoutsOnly"] = True
         tiles = [x for x in tiles if x["key"] != "floors" or x["value"] is not None]  # the ring doesn't count floors
         for x in tiles:
-            if x["key"] == "distanceM" and ctx.dev.src(rec, "distanceM") == "oura":
+            if x["key"] == "distanceM" and ctx.dev.src(rec, "distanceM") != "garmin":
                 x["label"] = "Movement, as walking distance"
+            x["device"] = "garmin" if x["key"] in ("intensity", "floors") else ctx.dev.src(rec, x["key"])
+            if x["key"] == "steps":
+                for p in x["spark"]:
+                    p["device"] = ctx.dev.src(ctx.day(p["date"]), "steps")
 
     # recovery: today's sleep may be missing (watch off / not synced) -> fall back with a flag
     sleep = rec.get("sleep")
@@ -862,6 +867,9 @@ def build_today(ctx):
                    "avg7": rnd(m_stress(ctx, t - timedelta(days=1), 7), 0)} if rec else None,
         "device": night_dev, "readinessDevice": ctx.dev.src(rec, "readiness") if readiness else night_dev if ctx.dev.active else "garmin",
         "dayStress": rec.get("ouraStress"),
+        "tempF": rnd(rec["tempC"] * 1.8, 1) if num(rec.get("tempC")) is not None else None,
+        "spo2": rnd(rec.get("spo2"), 1), "spo2Avg28": rnd(mean(ctx.day_vals("spo2", t - timedelta(days=28), t - timedelta(days=1))), 1),
+        "dayStressAvg7": rnd(mean(ctx.day_vals("ouraStress", t - timedelta(days=7), t - timedelta(days=1), sub="highSec")), 0),
         "readiness": readiness.get("morning"), "readinessLatest": readiness.get("latest"),
         "trainingStatus": ctx.fit.get("trainingStatus"),
     }
@@ -875,6 +883,7 @@ def build_today(ctx):
 
 
 SLEEP_TARGET_H = 7      # the check-in's green line
+TEMP_HIGH_F = 0.9        # 0.5°C above your own normal
 SLEEP_WEEK_RED_H = 6.5  # the check-in's red line
 
 
@@ -891,6 +900,8 @@ def recovery_verdict(ctx, rec):
         big.append(f"HRV is {hrv['lastNight']} ms, below your normal {hrv['low']}–{hrv['high']}")
     if rec.get("rhr") and rec.get("rhrAvg28") and rec["rhr"] - rec["rhrAvg28"] >= 5:
         big.append(f"resting HR is {rec['rhr'] - rec['rhrAvg28']:.0f} bpm above your 4-week average")
+    if (rec.get("tempF") or 0) >= TEMP_HIGH_F:  # often an early sign of illness, so it counts double when it is large
+        (big if rec["tempF"] >= 2 * TEMP_HIGH_F else small).append(f"your temperature is {rec['tempF']:.1f}°F above your normal")
     acwr = (rec.get("trainingStatus") or {}).get("acwr")
     if acwr and acwr > 1.5:
         big.append(f"training load is climbing fast (this past week is {acwr:.1f}x your 4-week average)")
@@ -1095,6 +1106,7 @@ def build_progress(ctx, goals_cfg):
         sl = rec.get("sleep") or {}
         food = ((ctx.nut or {}).get("days") or {}).get(d.isoformat()) or {}
         heat[-1].update({"steps": rec.get("steps"), "stepGoal": rec.get("stepGoal"),
+                         **({"stepsFrom": ctx.dev.src(rec, "steps"), "sleepFrom": ctx.dev.src(rec, "night")} if ctx.dev.active else {}),
                          "protein": food.get("protein"), "sleepH": rnd(sl["totalSec"] / 3600, 1) if sl.get("totalSec") else None})
     week_hits = []
     for i in range(1, 27):
@@ -1148,6 +1160,7 @@ def build_progress(ctx, goals_cfg):
             "runPace": weekly_spark(ctx, "run_pace", 16, 28),
         },
         "sleepConsistency": {"bedtimeSdMin": bed_sd, "avgBedtimeMin": rnd(bed_avg % 1440, 0) if bed_avg else None, "nights": len(beds)},
+        "resilience": ctx.dev.resilience(), "cardioAge": ctx.dev.cardio_age(),
         "loadBalance": (ctx.fit.get("trainingStatus") or {}).get("loadBalance"),
     }
 

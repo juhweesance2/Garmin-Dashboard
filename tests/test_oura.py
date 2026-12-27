@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dashboard import oura
 from dashboard.devices import Devices
-from dashboard.stats import Ctx, eval_goals, eval_metric
+from dashboard.stats import Ctx, build_today, eval_goals, eval_metric
 
 T = date(2026, 12, 27)
 D = lambda i: (T - timedelta(days=i)).isoformat()
@@ -56,6 +56,23 @@ class Steps(unittest.TestCase):
         c = ctx([watch(1, night=False, steps=6000), watch(0, night=False, steps=600)], {D(3): ring()})
         self.assertIsNone(c.day(D(1))["steps"])
         self.assertEqual((c.day(D(0))["steps"], c.day(D(0))["stepsPartial"]), (600, True))
+
+
+class Signals(unittest.TestCase):
+    def test_source_says_both_when_a_workout_is_added(self):
+        off = ring(steps=4000, off=[[f"{D(1)}T16:50", f"{D(1)}T18:00"]])
+        self.assertEqual(ctx([watch(1, night=False)], {D(1): off}, [run(1)]).day(D(1))["src"]["steps"], "both")
+        self.assertEqual(ctx([watch(1)], {D(1): ring()}, [run(1)]).day(D(1))["src"]["steps"], "oura")
+
+    def test_temperature_reaches_the_verdict(self):
+        def level(temp):
+            return build_today(ctx([watch(0, night=False)], {D(0): ring(tempC=temp)}))["verdict"]["level"]
+        self.assertEqual([level(t) for t in (0.1, 0.6, 1.2)], ["ready", "mostly", "ease"])
+
+    def test_resilience_since(self):
+        lv = ["solid", "solid", "adequate", "adequate"]
+        r = ctx([], {D(i): ring(resilience=v) for i, v in enumerate(lv)}).dev.resilience()
+        self.assertEqual(r, {"level": "solid", "since": D(1), "before": "adequate"})
 
 
 class Scales(unittest.TestCase):
@@ -105,20 +122,32 @@ class Fetch(unittest.TestCase):
                            "bedtime_start": f"{D(1)}T23:10:00-08:00", "bedtime_end": f"{D(0)}T06:50:00-08:00"},
                           {"type": "long_sleep", "day": D(20), "total_sleep_duration": 25000}],
                 "daily_activity": [{"day": D(0), "steps": 5000, "timestamp": f"{D(0)}T04:00:00-08:00", "class_5_min": "11" + "0" * 12 + "33"}],
-                "daily_readiness": [{"day": D(0), "score": 72}], "daily_sleep": [{"day": D(0), "score": 80}]}
+                "daily_readiness": [{"day": D(0), "score": 72, "temperature_deviation": 0.6}],
+                "daily_spo2": [{"day": D(0), "spo2_percentage": {"average": 97.4}}, {"day": D(1), "spo2_percentage": None}],
+                "daily_cardiovascular_age": [{"day": D(0), "vascular_age": 33}], "daily_sleep": [{"day": D(0), "score": 80}]}
         asked = []
 
         def get(tok, path, a, b):
             asked.append((a, b))
             if path == "daily_stress":
-                raise oura.OuraError("no")
+                raise oura.Refused("no")
+            if path == "daily_resilience":
+                raise oura.OuraError("down")
             return rows[path]
-        out = oura.collect("t", T - timedelta(days=13), T, get)
+        out, refused = oura.collect("t", T - timedelta(days=13), T, get)
         self.assertEqual(list(out), [D(0)])
         self.assertEqual((out[D(0)]["sleep"]["totalSec"], out[D(0)]["rhr"]), (25000, 51))
         self.assertEqual(out[D(0)]["off"], [[f"{D(0)}T04:10", f"{D(0)}T05:10"]])
         self.assertEqual(out[D(0)]["sleep"]["end"] % 86400000, (6 * 60 + 50) * 60000)
+        self.assertEqual((out[D(0)]["tempC"], out[D(0)]["spo2"], out[D(0)]["cardioAge"]), (0.6, 97.4, 33))
+        self.assertEqual(refused, ["daytime stress"])  # a passing failure is not a missing permission
         self.assertTrue(all(b == T + timedelta(days=1) for _, b in asked))
+
+    def test_sign_in_system_comes_from_the_address(self):
+        a = "http://localhost/oura?code=x&state=dashboard"
+        self.assertEqual(oura.server_from(a + "&iss=https%3A%2F%2Fmoi.ouraring.com%2Foauth%2Fv2%2Fext%2Foauth-anonymous"), "new")
+        self.assertEqual(oura.server_from(a), "old")
+        self.assertEqual(oura.server_from("x"), "new")
 
     def test_code_from(self):
         self.assertEqual(oura.code_from("http://localhost/oura?code=AB%2FC&scope=daily&state=dashboard"), "AB/C")
@@ -134,7 +163,7 @@ class Token(unittest.TestCase):
         env.start(); self.addCleanup(env.stop)
 
     def test_encrypted_and_renewed_once(self):
-        oura.save_token(self.dir, {"access": "acc-1", "refresh": "ref-1", "expires": time.time() + 3 * 86400})
+        oura.save_token(self.dir, {"access": "acc-1", "refresh": "ref-1", "server": "new", "expires": time.time() + 3 * 86400})
         with open(oura._token_path(self.dir), "rb") as f:
             self.assertNotIn(b"ref-1", f.read())
         new = {"access": "acc-2", "refresh": "ref-2", "expires": time.time() + 30 * 86400}
@@ -143,6 +172,7 @@ class Token(unittest.TestCase):
             self.assertFalse(oura.renew(self.dir))
         req.assert_called_once()
         self.assertEqual(req.call_args[0][0]["refresh_token"], "ref-1")
+        self.assertEqual(req.call_args[0][1], "new")
         self.assertEqual(oura.load_token(self.dir)["refresh"], "ref-2")
 
     def test_public_repository_is_refused(self):

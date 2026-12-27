@@ -505,6 +505,7 @@ svg .a0{ stroke:var(--ring-s); } svg .a1{ stroke:var(--ring-p); } svg .a2{ strok
 .act-track > i.seg:first-child{ border-radius:99px 0 0 99px; }
 .act-track > em{ position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; background:var(--text); border-radius:2px; opacity:.7; }
 .act-main .chart{ margin-top:12px; }
+.res{ display:flex; gap:4px; margin:12px 0 8px; } .res i{ flex:1; height:8px; border-radius:99px; background:var(--bar-empty); } .res i.on{ background:var(--body); }
 .act-rest{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border-top:1px solid var(--border); }
 .act-rest .ac{ padding:16px 20px; }
 .act-rest .ac-val{ font-size:20px; } .act-rest .ac-val .u{ font-size:12px; font-weight:550; color:var(--muted); margin-left:4px; }
@@ -718,6 +719,8 @@ table.splits td{ padding:8px 8px; } table.splits th{ padding:8px 8px; }
 .empty-line{ margin-top:12px; padding:12px 12px; border:1px dashed var(--border); border-radius:10px; font-size:13px; color:var(--muted); }
 .nowrap{ white-space:nowrap; }
 
+.src{ display:inline-block; margin-left:8px; font-size:12px; font-weight:550; letter-spacing:0; text-transform:none; color:var(--muted); white-space:nowrap; }
+.src::before{ content:""; display:inline-block; width:6px; height:6px; margin-right:5px; border-radius:50%; border:1.5px solid currentColor; vertical-align:1px; }
 .cov-badge{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:99px; background:var(--raised); color:var(--muted); font-size:12px; font-weight:650; letter-spacing:0; text-transform:none; vertical-align:2px; }
 
 .lg-f{ margin:12px 0 0; } .lg-f > label{ display:block; font-size:13px; font-weight:650; margin-bottom:8px; } .lg-f > label .faint{ font-weight:500; }
@@ -997,7 +1000,7 @@ function chartTitle(svg){
   const own = svg.getAttribute('aria-label'); if(own && own !== 'Last 7 days') return own;
   for(let n = svg.parentElement; n && !n.matches('.view, dialog'); n = n.parentElement){
     const h = n.querySelector(':scope > h3, :scope > h4, :scope > .act-top .eyebrow, :scope > .eyebrow, :scope > .ac-label, :scope > .chart-t, :scope > .gr-btn .gr-name');
-    if(h){ const c = h.cloneNode(true); c.querySelectorAll('.cov-badge, .pill, details').forEach(x => x.remove()); c.querySelectorAll('.h-unit').forEach(x => { x.textContent = ', ' + x.textContent; }); return c.textContent.trim().replace(/\s+/g, ' ').replace(/ ,/g, ','); }
+    if(h){ const c = h.cloneNode(true); c.querySelectorAll('.cov-badge, .src, .pill, details').forEach(x => x.remove()); c.querySelectorAll('.h-unit').forEach(x => { x.textContent = ', ' + x.textContent; }); return c.textContent.trim().replace(/\s+/g, ' ').replace(/ ,/g, ','); }
   }
   return 'Chart';
 }
@@ -1497,6 +1500,10 @@ function planLine(PS){
 
 /* which device: from the first Oura night the ring covers the day and night, and the watch covers workouts */
 const OURA = DATA.oura || {}, RING = !!OURA.active;
+/* a quiet tag that says where a number came from; hidden until there are two devices to tell apart */
+const SRC_NAME = {oura:'Oura', garmin:'Garmin', both:'Oura + Garmin'};
+const src = d => RING && SRC_NAME[d] ? `<span class="src">${SRC_NAME[d]}</span>` : '';
+const refused = k => (OURA.refused || []).includes(k);
 const ringNote = () => OURA.lastError ? `<div class="tiny" style="margin-top:8px"><b>${/reconnect/i.test(OURA.lastError) ? 'Oura needs to be reconnected.' : 'The last Oura sync failed.'}</b> ${/reconnect/i.test(OURA.lastError) ? 'Run “Connect Oura” on GitHub again. ' : /membership/i.test(OURA.lastError) ? 'Check that your Oura Membership is active. ' : 'The next sync tries again. '}These are the last numbers it sent.</div>` : '';
 /* readiness: progressive disclosure. Only metrics that moved off your baseline show here;
    the full set lives in Recovery details so the card answers "how recovered am I?" without repeating it. */
@@ -1510,6 +1517,7 @@ function readyFocus(rows, flagOf, sleepShort){
     <div class="ready-rest tiny muted">${esc(restTxt)}${learning.length ? ` ${esc(learning.map(r => `${r[0]} ${r[4]} (${r[2]})`).join(', '))}.` : ''}${missing.length ? ` No ${esc(missing.join(' or '))} reading yet.` : ''}</div>
     <button class="link ready-more" data-open-rec>Recovery details →</button>`;
 }
+const tempTxt = f => f === 0 ? 'no change' : `${f > 0 ? '+' : '−'}${fmt1(Math.abs(f))}°F`;
 function readinessPanel(R, V){
   V = V || {level:'unknown', word:'No reading yet', text:''};
   const rows = [];
@@ -1528,6 +1536,7 @@ function readinessPanel(R, V){
   if(isNum(bb.bbNow) || isNum(bb.bbWake)) rows.push(['Body Battery', `${bb.bbNow ?? '—'}`, isNum(bb.bbWake) ? `woke at ${bb.bbWake}` : '', (bb.bbWake ?? bb.bbHigh ?? 0) >= 70 ? lv('good','Charged') : lv('ok','Low')]);
   const st = R.stress || {};
   if(isNum(st.avg)) rows.push(['Stress', `${st.avg}`, isNum(st.avg7) ? `7-day avg ${fmtInt(st.avg7)}` : '', st.avg <= 25 ? lv('good','Calm') : st.avg <= 50 ? lv('ok','Moderate') : lv('warn','High')]);
+  if(isNum(R.tempF)) rows.push(['Temperature', `${tempTxt(R.tempF)}`, 'vs your normal', R.tempF >= 0.9 ? lv('warn','High') : lv('good','Normal'), tempTxt(R.tempF)]);
   // flag at most two rows that moved meaningfully from your baseline, warnings first
   const flags = [];
   const sleepShort = s && !R.sleepNote && s.totalSec < 7*3600;   // already said in the verdict line, so no row of its own
@@ -1536,11 +1545,12 @@ function readinessPanel(R, V){
   if(isNum(R.rhr) && isNum(R.rhrAvg28)){ const d = R.rhr - R.rhrAvg28; if(d >= 5 || d <= -3) flags.push(['Resting HR', d >= 5 ? 'warn' : 'good', `${d > 0 ? '+' : '−'}${fmtInt(Math.abs(d))} vs avg`]); }
   if(isNum(st.avg) && isNum(st.avg7) && st.avg - st.avg7 >= 10) flags.push(['Stress', 'warn', `+${fmtInt(st.avg - st.avg7)} vs avg`]);
   if(isNum(bb.bbWake) && bb.bbWake < 40) flags.push(['Body Battery', 'warn', 'low on waking']);
+  if(isNum(R.tempF) && R.tempF >= 0.9) flags.unshift(['Temperature', 'warn', 'above your normal']);
   const top = flags.sort((a, b) => (a[1] === 'warn' ? 0 : 1) - (b[1] === 'warn' ? 0 : 1)).slice(0, 2);
   const flagOf = k => top.find(f => f[0] === k);
   return `<div class="ready-top">
       ${score == null ? '' : ring(score/100, {size:76, stroke:8, color:'var(--rt)', label:String(score), sub:''})}
-      <div><div class="eyebrow">Readiness</div><div class="ready-word" data-lvl="${esc(V.level)}">${esc(V.word)}</div><div class="tiny muted">${score == null ? (RING ? 'No score yet. Open the Oura app so last night can sync.' : 'Garmin gives a score once it has a night of sleep from your watch.') : `${R.readinessDevice === 'oura' ? 'Oura readiness' : 'Garmin morning score'} ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
+      <div><div class="eyebrow">Readiness${src(rd ? R.readinessDevice : R.device)}</div><div class="ready-word" data-lvl="${esc(V.level)}">${esc(V.word)}</div><div class="tiny muted">${score == null ? (RING ? 'No score yet. Open the Oura app so last night can sync.' : 'Garmin gives a score once it has a night of sleep from your watch.') : `${R.readinessDevice === 'oura' ? 'Score' : 'Garmin morning score'} ${score}/100${R.readinessLatest && isNum(R.readinessLatest.score) && R.readinessLatest.score !== score ? ` · post-workout ${R.readinessLatest.score}<span class="faint"> (drops after training, refills overnight)</span>` : ''}`}</div></div>
     </div>
     ${V.text ? `<div class="ready-why">${esc(V.text)}</div>` : ''}${ringNote()}
     ${READY_FOCUS ? readyFocus(sleepShort ? rows.filter(r => r[0] !== 'Sleep') : rows, flagOf, sleepShort) : `<div class="ready-list">${rows.map(r => readyRow(r, flagOf)).join('')}</div>`}`;
@@ -1574,6 +1584,7 @@ function goalDetail(g){
     ${tr ? `<div class="trend ${tr[0]}">${tr[1]}${tr[2]} over the last 4 weeks</div>` : ''}
     ${g.metric === 'hr_drift' ? '<div class="small">Drift is how much your heart rate climbs over a run at the same pace. Less means better endurance.</div>' : ''}
     ${g.note ? `<div class="small muted">${esc(g.note)}</div>` : ''}
+    ${RING ? `<div class="tiny faint">From ${{rhr: OURA.scale.rhr === 'garmin' ? 'Garmin' : (OURA.offset || {}).rhr != null ? 'Oura, with older nights from Garmin' : 'Oura', weight:'your weigh-ins', protein_avg:'Cronometer', protein_days:'Cronometer', strength_week:'Garmin and your check-offs'}[g.metric] || 'Garmin'}</div>` : ''}
     ${g.by ? `<div class="tiny faint">Target date ${fmtDay(g.by)}, ${dt(g.by).getFullYear()}</div>` : ''}
   </div>`;
 }
@@ -1651,13 +1662,13 @@ function activityCard(tiles){
   const sMet = sPast.filter(p => p.v >= (p.goal || sGoal)).length;
   const sLeft = isNum(sv) && sGoal ? Math.max(0, sGoal - sv) : null;
   const steps = st ? `<div class="act-main">
-    <div class="act-top"><div class="eyebrow">Steps today</div>${sPast.length ? `<span class="pill ${sMet >= sPast.length / 2 ? 'good' : 'neutral'}">Goal hit ${sMet} of last ${sPast.length} days</span>` : ''}</div>
+    <div class="act-top"><div class="eyebrow">Steps today${src(st.device)}</div>${sPast.length ? `<span class="pill ${sMet >= sPast.length / 2 ? 'good' : 'neutral'}">Goal hit ${sMet} of last ${sPast.length} days</span>` : ''}</div>
     <div class="fuel-big num">${isNum(sv) ? fmtInt(sv) : '—'}${sGoal ? `<span class="u">/ ${fmtInt(sGoal)}</span>` : ''}</div>
     <div class="track act-track" style="--g:${isNum(sv) && sGoal && sv >= sGoal ? good : 'var(--body)'}"><i style="width:${sGoal && isNum(sv) ? Math.min(100, sv / sGoal * 100) : 0}%"></i>${isNum(st.avg7) && sGoal ? `<em style="left:${Math.min(100, st.avg7 / sGoal * 100)}%" data-tip="Your 7-day average: ${fmtInt(st.avg7)}"></em>` : ''}</div>
-    <div class="tiny muted">${sLeft == null ? 'No steps synced yet today' : sLeft ? `<b>${fmtInt(sLeft)}</b> to go` : '<b>Goal hit</b> for today'}${isNum(st.avg7) ? ` · you average ${fmtInt(st.avg7)} a day` : ''}${isNum(st.yesterday) ? ` · yesterday ${fmtInt(st.yesterday)}` : ''}</div>${st.partial && isNum(sv) ? '<div class="tiny muted">Only from your watch so far. Your Oura steps haven’t synced yet.</div>' : st.added ? `<div class="tiny muted">Includes ${fmtInt(st.added)} from a workout you did with the ring off.</div>` : ''}
+    <div class="tiny muted">${sLeft == null ? 'No steps synced yet today' : sLeft ? `<b>${fmtInt(sLeft)}</b> to go` : '<b>Goal hit</b> for today'}${isNum(st.avg7) ? ` · you average ${fmtInt(st.avg7)} a day` : ''}${isNum(st.yesterday) ? ` · yesterday ${fmtInt(st.yesterday)}${RING && (st.spark.slice(-2)[0] || {}).device === 'both' ? ' (Oura + Garmin)' : ''}` : ''}</div>${st.partial && isNum(sv) ? '<div class="tiny muted">Only from your watch so far. Your Oura steps haven’t synced yet.</div>' : st.added ? `<div class="tiny muted">${fmtInt(sv - st.added)} from Oura, plus ${fmtInt(st.added)} from Garmin for a workout with the ring off.</div>` : ''}
     ${barChart(st.spark.map(p => { const g = p.goal || sGoal, isT = p.date === today;
       return {label: isT ? 'Today' : fmtDow(p.date), v: p.v, color: isNum(p.v) && g && p.v >= g ? good : soft,
-        tip: `${fmtDow(p.date)} ${fmtDay(p.date)}: ${isNum(p.v) ? fmtInt(p.v) + ' steps' + (g ? (p.v >= g ? ', goal hit' : `, ${fmtInt(g - p.v)} short`) : '') : 'no data'}${isT ? ' (so far)' : ''}`}; }),
+        tip: `${fmtDow(p.date)} ${fmtDay(p.date)}: ${isNum(p.v) ? fmtInt(p.v) + ' steps' + (g ? (p.v >= g ? ', goal hit' : `, ${fmtInt(g - p.v)} short`) : '') : 'no data'}${isT ? ' (so far)' : ''}${isNum(p.v) && RING ? `\nFrom ${SRC_NAME[p.device]}` : ''}`}; }),
       {height:130, ref: sGoal, refLabel: sGoal ? fmtInt(sGoal) + ' goal' : '', fmt: v => v >= 1000 ? +(v/1000).toFixed(1) + 'k' : fmtInt(v)})}
   </div>` : '';
   // intensity minutes, week to date
@@ -1671,7 +1682,7 @@ function activityCard(tiles){
     const segs = []; let acc = 0;
     wk.forEach(d => { const m = (d.mod || 0) + 2 * (d.vig || 0); if(m > 0 && !d.future){ segs.push(`<i class="seg" style="left:${Math.min(100, acc / g * 100)}%;width:${Math.min(100 - acc / g * 100, m / g * 100)}%" data-tip="${fmtDow(d.date)}: ${m} min"></i>`); acc += m; } });
     intensity = `<div class="act-main">
-    <div class="act-top"><div class="eyebrow">Intensity minutes this week${im.workoutsOnly ? ', from workouts' : ''}</div><span class="pill ${status[0]}">${status[1]}</span></div>
+    <div class="act-top"><div class="eyebrow">Intensity minutes this week${src(im.device)}</div><span class="pill ${status[0]}">${status[1]}</span></div>
     <div class="fuel-big num">${fmtInt(v)}<span class="u">/ ${fmtInt(g)} min</span></div>
     <div class="track act-track seg-track" style="--g:${v >= g ? good : 'var(--body)'}">${segs.join('')}${v < g ? `<em style="left:${pace / g * 100}%" data-tip="Where you'd be on an even pace today: ${pace} min"></em>` : ''}</div>
     <div class="tiny muted">${left ? `<b>${left}</b> to go · about ${Math.ceil(left / daysLeft)} a day for the ${daysLeft === 1 ? 'last day' : daysLeft + ' days left'}` : '<b>Done for the week.</b> Anything more is a bonus'}. Vigorous minutes count double.${im.workoutsOnly ? ' Your watch measures these, so only time you wear it counts.' : ''}</div>
@@ -1686,7 +1697,7 @@ function activityCard(tiles){
     const f = t.key === 'distanceM' ? fmt1 : t.key === 'floors' ? fmt1 : fmtInt;
     const d = isNum(t.value) && isNum(t.avg7) && t.avg7 ? t.value - t.avg7 : null;
     return `<div class="ac">
-      <div class="ac-label">${esc(t.label)}</div>
+      <div class="ac-label">${esc(t.label)}${src(t.device)}</div>
       <div class="ac-val num">${t.value == null ? '—' : f(t.value)}<span class="u">${esc(t.unit)}</span></div>
       <div class="tiny muted">${isNum(t.avg7) ? `7-day avg ${f(t.avg7)}` : ''}${isNum(t.goal) ? ` · goal ${fmtInt(t.goal)}` : ''}</div>
       ${miniBars(t.spark, 'var(--body)', f)}
@@ -1694,6 +1705,7 @@ function activityCard(tiles){
   return `<div class="card act2"><div class="act-mains">${steps}${intensity}</div>${rest ? `<div class="act-rest"${tiles.some(t => t.key === 'floors') ? '' : ' style="grid-template-columns:1fr 1fr"'}>${rest}</div>` : ''}</div>`;
 }
 
+const REFUSED_TXT = 'Oura didn’t get permission to share this. Run “Connect Oura” on GitHub again and allow it.';
 function recoveryCards(R){
   const out = [];
   // sleep
@@ -1701,7 +1713,7 @@ function recoveryCards(R){
   if(s){
     const tot = (s.deepSec||0) + (s.lightSec||0) + (s.remSec||0) + (s.awakeSec||0) || 1;
     const seg = [['Deep', s.deepSec, 'color-mix(in srgb, var(--body) 72%, var(--text))'], ['REM', s.remSec, 'var(--body)'], ['Light', s.lightSec, 'color-mix(in srgb, var(--body) 42%, var(--panel))'], ['Awake', s.awakeSec, 'var(--faint)']];
-    out.push(`<div class="card"><div class="eyebrow">Sleep</div>
+    out.push(`<div class="card"><div class="eyebrow">Sleep${src(R.device)}</div>
       <div class="rec-big num">${fmtHM(s.totalSec)}${s.score ? `<span class="unit">score ${s.score}</span>` : ''}</div>
       <div class="cmp">${cmpText(s.totalSec/3600, R.sleepAvg7, '7-night avg', 'h', fmt1)}</div>
       <div class="stage-bar">${seg.filter(x => x[1]).map(x => `<i style="width:${x[1]/tot*100}%;background:${x[2]}" data-tip="${x[0]}: ${fmtHM(x[1])}"></i>`).join('')}</div>
@@ -1716,7 +1728,7 @@ function recoveryCards(R){
     const lvl = String(rd.level || '').replace(/_/g, ' ').toLowerCase();
     const oR = R.readinessDevice === 'oura', hi = oR ? 70 : 75, mid = oR ? 60 : 50;
     const col = rd.score >= hi ? 'var(--good)' : rd.score >= mid ? 'var(--body)' : 'var(--warn)';
-    out.push(`<div class="card"><div class="eyebrow">${R.readinessDevice === 'oura' ? 'Oura readiness' : 'Training readiness (morning)'}</div>
+    out.push(`<div class="card"><div class="eyebrow">${R.readinessDevice === 'oura' ? 'Readiness' : 'Training readiness (morning)'}${src(R.readinessDevice)}</div>
       <div style="display:flex;gap:18px;align-items:center;margin-top:8px">${ring(rd.score/100, {size:110, stroke:11, color:col, label:String(rd.score), sub:'/ 100'})}
       <div><div class="rec-big" style="font-size:20px;text-transform:capitalize">${esc(lvl)}</div>
       ${R.readinessLatest && R.readinessLatest.score !== rd.score ? `<div class="cmp">Post-workout ${R.readinessLatest.score}/100. It drops after training and refills overnight.</div>` : ''}</div></div>
@@ -1727,7 +1739,7 @@ function recoveryCards(R){
   const h = R.hrv;
   if(h && isNum(h.lastNight)){
     const inRange = isNum(h.low) ? (h.lastNight >= h.low && h.lastNight <= h.high ? 'within' : h.lastNight < h.low ? 'below' : 'above') : null;
-    out.push(`<div class="card"><div class="eyebrow">HRV (overnight)${covBadge('hrv.lastNight', 'nights')}</div>
+    out.push(`<div class="card"><div class="eyebrow">HRV (overnight)${src(R.device)}${covBadge('hrv.lastNight', 'nights')}</div>
       <div class="rec-big num">${fmtInt(h.lastNight)}<span class="unit">ms</span></div>
       <div class="cmp">${isNum(h.low) ? `Normal range ${h.low}–${h.high} ms` : isNum(h.rangeNights) ? `Your normal range on Oura needs ${h.rangeNeeds} nights, ${h.rangeNights} so far` : 'Normal range still being learned by Garmin'}${h.status ? ` · ${esc(h.status.toLowerCase())}` : ''}</div>
       ${lineChart(R.hrvSeries.map(p => ({v: p.v, tip: `${fmtDay(p.date)}: ${p.v == null ? 'no data' : p.v + ' ms'}`})), {height:110, color:'var(--ink-violet)', band: isNum(h.low) ? [h.low, h.high] : null, dots:false, fmt:fmtInt})}
@@ -1735,7 +1747,7 @@ function recoveryCards(R){
   } else out.push(`<div class="card"><div class="eyebrow">HRV</div>${empty('No HRV reading last night', 'HRV is recorded during sleep.')}</div>`);
 
   // resting HR
-  out.push(isNum(R.rhr) ? `<div class="card"><div class="eyebrow">Resting heart rate</div>
+  out.push(isNum(R.rhr) ? `<div class="card"><div class="eyebrow">Resting heart rate${src(R.device)}</div>
     <div class="rec-big num">${R.rhr}<span class="unit">bpm</span></div>
     <div class="cmp">${RING ? 'Last night’s lowest.' : 'This morning.'} ${cmpText(R.rhr, R.rhrAvg28, '4-week avg', ' bpm', fmtInt, 'lower')}</div>
     <div class="read">${isNum(R.rhrAvg28) && R.rhr - R.rhrAvg28 >= 5 ? 'Noticeably above normal: possible fatigue, stress or illness.' : 'Lower over the months generally means better aerobic fitness.'}</div></div>`
@@ -1743,7 +1755,7 @@ function recoveryCards(R){
 
   // body battery
   const bb = R.bb || {};
-  out.push(isNum(bb.bbNow) || isNum(bb.bbHigh) ? `<div class="card"><div class="eyebrow">Body Battery</div>
+  out.push(isNum(bb.bbNow) || isNum(bb.bbHigh) ? `<div class="card"><div class="eyebrow">Body Battery${src('garmin')}</div>
     <div style="display:flex;gap:18px;align-items:center;margin-top:8px">${ring((bb.bbNow ?? 0)/100, {size:110, stroke:11, color:'var(--body)', label: String(bb.bbNow ?? '—'), sub:'now'})}
     <div class="small"><div>${isNum(bb.bbWake) ? `Woke at <b>${bb.bbWake}</b>` : 'Wake value not recorded'}</div><div class="muted">Range today ${bb.bbLow ?? '—'}–${bb.bbHigh ?? '—'}</div>${isNum(bb.bbCharged) ? `<div class="muted">+${bb.bbCharged} charged · −${bb.bbDrained ?? 0} drained</div>` : ''}</div></div>
     <div class="read">${(bb.bbWake ?? bb.bbHigh ?? 0) >= 70 ? 'Started the day well charged.' : 'Started the day with a low charge. Rest helps it recover.'}</div></div>`
@@ -1756,11 +1768,19 @@ function recoveryCards(R){
     <div class="cmp">${cmpText(st.avg, st.avg7, '7-day avg', '', fmtInt, 'lower')}</div>
     <div class="cmp">${isNum(st.highMin) ? `${fmtInt(st.highMin)} min in high stress today` : ''}</div>
     <div class="read">${st.avg <= 25 ? 'Restful day so far.' : st.avg <= 50 ? 'Moderate stress. Normal for a busy day.' : 'High stress. Recovery may be slower today.'}</div></div>`
-    : R.dayStress ? `<div class="card"><div class="eyebrow">Daytime stress</div>
+    : R.dayStress ? `<div class="card"><div class="eyebrow">Daytime stress${src('oura')}</div>
     <div class="rec-big num">${fmtHM(R.dayStress.highSec)}<span class="unit">high stress today</span></div>
+    ${isNum(R.dayStressAvg7) ? `<div class="cmp">7-day avg ${fmtHM(R.dayStressAvg7)} a day</div>` : ''}
     ${isNum(R.dayStress.recoverySec) ? `<div class="cmp">${fmtHM(R.dayStress.recoverySec)} of daytime recovery</div>` : ''}
-    <div class="read">Measured by Oura as time spent stressed, so it can’t be compared with Garmin’s 0 to 100 score.</div></div>`
-    : `<div class="card"><div class="eyebrow">Stress</div>${empty('No stress data yet today', '')}</div>`);
+    <div class="read">Time your body showed signs of stress while awake. Oura counts time, so this can’t be compared with Garmin’s 0 to 100 score.</div></div>`
+    : `<div class="card"><div class="eyebrow">Stress</div>${empty('No stress data yet today', RING && refused('daytime stress') ? REFUSED_TXT : '')}</div>`);
+
+  // temperature + blood oxygen share a card: both are "is anything off?" readings
+  if(RING) out.push(`<div class="card"><div class="eyebrow">Temperature and blood oxygen${src('oura')}</div>
+    <div class="rec-big num">${isNum(R.tempF) ? tempTxt(R.tempF) : '—'}<span class="unit">skin temperature vs your normal</span></div>
+    <div class="rec-big num" style="margin-top:8px">${isNum(R.spo2) ? fmt1(R.spo2) + '%' : '—'}<span class="unit">average blood oxygen overnight</span></div>
+    ${isNum(R.spo2) && isNum(R.spo2Avg28) ? `<div class="cmp">4-week avg ${fmt1(R.spo2Avg28)}%</div>` : ''}
+    <div class="read">${isNum(R.tempF) && R.tempF >= 0.9 ? 'Warmer than your normal. This can come before you feel sick, so take it easy if you feel off.' : refused('blood oxygen') ? REFUSED_TXT : isNum(R.tempF) ? 'Close to your normal.' : 'Oura needs a few nights to learn your normal.'}</div></div>`);
   return out.join('');
 }
 
@@ -2035,7 +2055,7 @@ function renderTraining(){
     <div class="card" style="padding:8px 14px">${weekList(weeks)}</div>
   </section>
   <section>
-    <div class="sec-head" id="hist-head"><h2>Workout history</h2><span class="sec-note">Tap a workout for its map, charts, splits or sets.</span></div>
+    <div class="sec-head" id="hist-head"><h2>Workout history${src('garmin')}</h2><span class="sec-note">Tap a workout for its map, charts, splits or sets.</span></div>
     <div class="card">
       <div class="hist-tools">
         <div class="seg" role="group" aria-label="Workout type">${LOG_TYPES.map(([k, l]) => `<button data-filter="${k}" aria-pressed="${logFilter === k}">${l}</button>`).join('')}</div>
@@ -2675,6 +2695,7 @@ function renderProgress(){
   // health trends small multiples
   const ser = P.series;
   const sm = (title, pts, color, fmt, unit, invert=false, note='') => `<div class="card"><h3>${title}</h3>${note ? `<div class="tiny muted">${note}</div>` : ''}${lineChart(pts, {height:130, color, fmt, invert, dots:false, xLabels: pts.length > 2 && pts[0].date ? [[0, fmtDay(pts[0].date)], [pts.length-1, fmtDay(pts[pts.length-1].date)]] : null})}</div>`;
+  const trendSrc = k => !RING ? '' : OURA.scale[k] === 'garmin' ? 'garmin' : (OURA.offset || {})[k] != null ? 'both' : 'oura';
   const scaleNote = (k, u) => { if(!RING) return ''; const o = (OURA.offset || {})[k];
     return o != null ? ` Shown in Oura numbers. Older watch nights are moved by ${o > 0 ? '+' : '−'}${fmt1(Math.abs(o))} ${u}, the usual gap between your devices.` : OURA.scale[k] === 'garmin' ? ` From your watch, until there are ${OURA.pairsNeeded} nights with both devices (${OURA.pairs} so far).` : ' Oura nights only. There weren’t enough nights with both devices to convert the watch’s.'; };
   const wk = (s, f, u) => s.map(p => ({date:p.date, v:p.v, tip:`7 days to ${fmtDay(p.date)}: ${p.v == null ? 'no data' : f(p.v) + u}`}));
@@ -2694,12 +2715,13 @@ function renderProgress(){
   const weeks = []; for(let i = 0; i < C.heatmap.length; i += 7) weeks.push(C.heatmap.slice(i, i + 7));
   // other daily habits (steps, protein, sleep) for the optional extra layer on the calendar
   const PHIT = DATA.nutrition && DATA.nutrition.hit, PTGT = DATA.nutrition && DATA.nutrition.proteinTarget, SLEEP_H = 7;
+  const from = d => RING && SRC_NAME[d] ? `, ${SRC_NAME[d]}` : '';
   const habitsOf = h => { if(h.future) return null;
     const g = h.stepGoal || 8000, r = (v, t) => Math.max(0, Math.min(1, v / t));
     return {
-      s: isNum(h.steps) ? {hit: h.steps >= g, r: r(h.steps, g), txt: `${fmtInt(h.steps)} steps${h.steps >= g ? ' (goal hit)' : ` of ${fmtInt(g)}`}`} : null,
+      s: isNum(h.steps) ? {hit: h.steps >= g, r: r(h.steps, g), txt: `${fmtInt(h.steps)} steps${h.steps >= g ? ' (goal hit)' : ` of ${fmtInt(g)}`}${from(h.stepsFrom)}`} : null,
       p: isNum(h.protein) && PHIT ? {hit: h.protein >= PHIT, r: r(h.protein, PTGT), txt: `${fmtInt(h.protein)} g protein${h.protein >= PHIT ? ' (target hit)' : ` of ${PTGT}`}`} : null,
-      z: isNum(h.sleepH) ? {hit: h.sleepH >= SLEEP_H, r: r(h.sleepH, SLEEP_H), txt: `${fmt1(h.sleepH)} h sleep${h.sleepH >= SLEEP_H ? '' : ' (under 7 h)'}`} : null }; };
+      z: isNum(h.sleepH) ? {hit: h.sleepH >= SLEEP_H, r: r(h.sleepH, SLEEP_H), txt: `${fmt1(h.sleepH)} h sleep${h.sleepH >= SLEEP_H ? '' : ' (under 7 h)'}${from(h.sleepFrom)}`} : null }; };
   const heatRows = weeks.map(w => {
     const ws = w[0].date, done = w.filter(h => h.n && !h.future), mins = done.reduce((a, h) => a + h.min, 0);
     const wn = PSt && dt(ws) <= dt(PSt.end) && dt(w[6].date) >= dt(PSt.start) ? Math.round((dt(ws).getTime() - pm) / (7 * 864e5)) + 1 : null;
@@ -2763,7 +2785,7 @@ function renderProgress(){
     </div>
   </section>
   <section id="p-speed">
-    <div class="sec-head"><h2>Speed</h2><span class="sec-note">Higher on these charts is faster.</span></div>
+    <div class="sec-head"><h2>Speed${src('garmin')}</h2><span class="sec-note">Higher on these charts is faster.</span></div>
     <div class="grid g2">
       <div class="card"><h3>5K prediction</h3>${lastPred ? `<div class="small muted">Now: 5K ${fmtTime(lastPred['5K'])} · 10K ${fmtTime(lastPred['10K'])} · Half ${fmtTime(lastPred.Half)}</div>` : ''}${predChart}</div>
       <div class="card"><h3>Average pace, runs of 2 mi or more</h3><div class="small muted">Averaged over 4 weeks.</div>${lineChart(ser.runPace.map(p => ({v:p.v, tip:`4 weeks to ${fmtDay(p.date)}: ${p.v == null ? 'no runs' : fmtPace(p.v) + '/mi'}`})), {height:150, color:'var(--speed)', fmt:fmtPace, invert:true, xLabels: xl(ser.runPace)})}</div>
@@ -2777,11 +2799,12 @@ function renderProgress(){
   <section id="p-health">${fold('health', foldHead('Health trends', healthSum), `
     <div class="tiny muted" style="margin-bottom:12px">Weekly averages over the last 16 weeks.</div>
     <div class="grid g3">
-      ${sm('VO2 max', vo2, 'var(--ink-blue)', fmt1, '', false, 'Garmin’s estimate of aerobic capacity. Up is better.')}
-      ${sm('Resting heart rate', wk(ser.rhr, fmt1, ' bpm'), 'var(--ink-violet)', fmtInt, ' bpm', false, 'Down over time is better.' + scaleNote('rhr', 'bpm'))}
-      ${sm('Overnight HRV' + covBadge('hrv.lastNight', 'nights'), wk(ser.hrv, fmtInt, ' ms'), 'var(--ink-violet)', fmtInt, ' ms', false, 'Up over time is better.' + scaleNote('hrv', 'ms'))}
-      ${sm('Sleep' + covBadge('sleep.totalSec', 'nights'), wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, give or take ${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
-      ${sm('Daily steps', wk(ser.steps, fmtInt, ' steps'), 'var(--ink-slate)', v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v), '')}
+      ${sm('VO2 max' + src('garmin'), vo2, 'var(--ink-blue)', fmt1, '', false, 'Garmin’s estimate of aerobic capacity. Up is better.')}
+      ${sm('Resting heart rate' + src(trendSrc('rhr')), wk(ser.rhr, fmt1, ' bpm'), 'var(--ink-violet)', fmtInt, ' bpm', false, 'Down over time is better.' + scaleNote('rhr', 'bpm'))}
+      ${sm('Overnight HRV' + src(trendSrc('hrv')) + covBadge('hrv.lastNight', 'nights'), wk(ser.hrv, fmtInt, ' ms'), 'var(--ink-violet)', fmtInt, ' ms', false, 'Up over time is better.' + scaleNote('hrv', 'ms'))}
+      ${sm('Sleep' + src('both') + covBadge('sleep.totalSec', 'nights'), wk(ser.sleep, fmt1, ' h'), 'var(--ink-violet)', v => fmt1(v) + 'h', 'h', false, bed ? `Average bedtime ${bed}, give or take ${fmtInt(sc.bedtimeSdMin)} min (last ${sc.nights} nights).` : 'Average per night.')}
+      ${sm('Daily steps' + src('both'), wk(ser.steps, fmtInt, ' steps'), 'var(--ink-slate)', v => v >= 1000 ? fmt1(v/1000) + 'k' : fmtInt(v), '')}
+      ${RING ? resilienceCard(P.resilience) + cardioAgeCard(P.cardioAge || [], sm) : ''}
       ${loadBalanceCard(P.loadBalance, DATA.today.recovery.trainingStatus)}
     </div>`)}
   </section>
@@ -2797,13 +2820,28 @@ function loadRead(code){
   const n = {AEROBIC_LOW:'low aerobic', AEROBIC_HIGH:'high aerobic', ANAEROBIC:'anaerobic'}[m[1]];
   return m[2] === 'FOCUS' ? `your training is mostly ${n}` : `you could use more ${n} training`;
 }
+const RES = ['limited', 'adequate', 'solid', 'strong', 'exceptional'];
+function resilienceCard(r){
+  const head = `<h3>Resilience${src('oura')}</h3><div class="tiny muted">How well you recover from stress and training, over about two weeks.</div>`;
+  if(!r) return `<div class="card">${head}${empty('No resilience level yet', refused('resilience') ? REFUSED_TXT : 'Oura needs about two weeks of nights and days first.')}</div>`;
+  const i = RES.indexOf(r.level), was = RES.indexOf(r.before);
+  return `<div class="card">${head}<div class="rec-big" style="text-transform:capitalize;margin-top:12px">${esc(r.level)}</div>
+    <div class="res" role="img" aria-label="Level ${i + 1} of 5">${RES.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="cmp">Level ${i + 1} of 5 since ${fmtDay(r.since)}${was >= 0 ? `, ${was < i ? 'up' : 'down'} from ${esc(r.before)}` : ''}</div></div>`;
+}
+function cardioAgeCard(pts, sm){
+  const t = 'Cardiovascular age' + src('oura');
+  if(!pts.length) return `<div class="card"><h3>${t}</h3>${empty('No estimate yet', refused('cardiovascular age') ? REFUSED_TXT : 'Oura needs about two weeks of nights first.')}</div>`;
+  const now = pts[pts.length - 1].v;
+  return sm(t, pts.map(p => ({date:p.date, v:p.v, tip:`${fmtDay(p.date)}: ${p.v} years`})), 'var(--ink-violet)', fmtInt, '', false, `Now <b>${now}</b>. Oura’s estimate of how old your blood vessels look. Lower than your real age is better.`);
+}
 function loadBalanceCard(lb, ts){
   const status = ts && ts.status ? String(ts.status).replace(/_\d+$/, '').replace(/_/g, ' ').toLowerCase() : null;
-  if(!lb) return `<div class="card"><h3>Training load balance</h3>${empty('No load balance from Garmin', 'Garmin needs a few weeks of training with heart rate to estimate it.')}</div>`;
+  if(!lb) return `<div class="card"><h3>Training load balance${src('garmin')}</h3>${empty('No load balance from Garmin', 'Garmin needs a few weeks of training with heart rate to estimate it.')}</div>`;
   const rows = [['Low aerobic', lb.aerobicLow, lb.aerobicLowTarget, 'Easy runs and walks'], ['High aerobic', lb.aerobicHigh, lb.aerobicHighTarget, 'Tempo and threshold'], ['Anaerobic', lb.anaerobic, lb.anaerobicTarget, 'Intervals and sprints']];
   const max = Math.max(...rows.map(r => Math.max(r[1] || 0, (r[2] || [])[1] || 0)), 1);
   const fb = loadRead(lb.feedback);
-  return `<div class="card"><h3>Training load balance</h3><div class="tiny muted">Last 4 weeks of training load by intensity. The shaded band is Garmin's target range.${status ? ` Training status: <b>${esc(status)}</b>.` : ''}</div>
+  return `<div class="card"><h3>Training load balance${src('garmin')}</h3><div class="tiny muted">Last 4 weeks of training load by intensity. The shaded band is Garmin's target range.${status ? ` Training status: <b>${esc(status)}</b>.` : ''}</div>
     ${rows.map(([n, v, t, hint]) => { const lo = (t||[])[0], hi = (t||[])[1]; const st = !isNum(v) || !isNum(lo) ? '' : v < lo ? 'below target' : v > hi ? 'above target' : 'in range';
       return `<div style="margin-top:10px"><div style="display:flex;justify-content:space-between" class="small"><span>${n} <span class="faint tiny">${hint}</span></span><span class="num">${fmtInt(v)} <span class="faint tiny">${st}</span></span></div>
       <div style="position:relative;height:10px;border-radius:99px;background:var(--bar-empty);margin-top:4px;overflow:hidden">${isNum(lo) ? `<span style="position:absolute;top:0;bottom:0;left:${lo/max*100}%;width:${(hi-lo)/max*100}%;background:var(--good);opacity:.22"></span>` : ''}<span style="position:absolute;top:2px;bottom:2px;left:0;width:${Math.max(1, (v||0)/max*100)}%;background:var(--ink-blue);border-radius:99px"></span></div></div>`; }).join('')}
@@ -2827,7 +2865,7 @@ function renderHeader(){
   if(DATA.meta.mock) $('#mock-banner').innerHTML = '<div class="mock-banner">Preview with made-up data. Numbers are illustrative, not yours.</div>';
   const cov = DATA.meta.coverage.filter(r => r.of ? r.days < r.of * 0.5 : r.days === 0);
   $('#footer').innerHTML = `<details><summary>About this data (${DATA.meta.version})</summary><div class="small" style="margin-top:10px">
-    ${RING ? `Workouts come from Garmin Connect. Steps, sleep and recovery come from Oura since ${fmtDay(OURA.start)}. Food comes from Cronometer.` : 'Workouts and recovery come from Garmin Connect, and food comes from Cronometer.'} A copy is kept in the repo, so your history stays here even when ${RING ? 'a service' : 'Garmin'} can't be reached. The table counts the last 28 days unless it says otherwise.${cov.length ? ` Little or no data for: ${cov.map(r => `<b>${esc(covName(r.metric).replace(' (all time)', ''))}</b> (${r.days}${r.of ? ' of ' + r.of : ''})`).join(', ')}.` : ''}
+    ${RING ? `Workouts come from Garmin Connect. Steps, sleep and recovery come from Oura since ${fmtDay(OURA.start)}. Food comes from Cronometer.${(OURA.refused || []).length ? ` Oura didn't get permission to share: <b>${esc(OURA.refused.join(', '))}</b>.` : ''}` : 'Workouts and recovery come from Garmin Connect, and food comes from Cronometer.'} A copy is kept in the repo, so your history stays here even when ${RING ? 'a service' : 'Garmin'} can't be reached. The table counts the last 28 days unless it says otherwise.${cov.length ? ` Little or no data for: ${cov.map(r => `<b>${esc(covName(r.metric).replace(' (all time)', ''))}</b> (${r.days}${r.of ? ' of ' + r.of : ''})`).join(', ')}.` : ''}
     <div class="table-wrap" style="margin-top:8px"><table><tbody>${DATA.meta.coverage.map(r => `<tr><td>${esc(covName(r.metric))}</td><td class="r num">${r.days}${r.of > 1 ? ' of ' + r.of + ' days' : ''}</td></tr>`).join('')}</tbody></table></div></div></details>`;
 }
 function showView(v, push=true){

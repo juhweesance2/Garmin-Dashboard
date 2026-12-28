@@ -3039,7 +3039,7 @@
   "kcal": 178.0,
   "load": 4.7731781005859375,
   "maxHr": 143.0,
-  "modMin": null,
+  "modMin": 18,
   "movingSec": 898.10498046875,
   "name": "Strength",
   "pr": false,
@@ -3047,6 +3047,6 @@
   "sets": 23,
   "start": "16:48",
   "typeKey": "strength_training",
-  "vigMin": null
+  "vigMin": 0
  }
 }

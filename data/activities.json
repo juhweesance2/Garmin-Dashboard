@@ -3023,5 +3023,30 @@
   "start": "10:20",
   "typeKey": "running",
   "vigMin": 34
+ },
+ "25527728659": {
+  "aerobicTE": 0.5,
+  "anaerobicTE": 0.0,
+  "avgHr": 102.0,
+  "cadence": null,
+  "cat": "strength",
+  "date": "2026-12-27",
+  "distanceM": 0.0,
+  "durationSec": 2769.969970703125,
+  "elevGainM": null,
+  "id": 25527728659,
+  "isRace": false,
+  "kcal": 178.0,
+  "load": 4.7731781005859375,
+  "maxHr": 143.0,
+  "modMin": null,
+  "movingSec": 898.10498046875,
+  "name": "Strength",
+  "pr": false,
+  "reps": 192,
+  "sets": 23,
+  "start": "16:48",
+  "typeKey": "strength_training",
+  "vigMin": null
  }
 }

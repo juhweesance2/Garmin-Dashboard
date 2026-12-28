@@ -1,0 +1,142 @@
+{
+ "sets": [
+  {
+   "durSec": 39.095,
+   "exercise": "Triceps Extension",
+   "reps": 7,
+   "weightKg": 43.1
+  },
+  {
+   "durSec": 33.366,
+   "exercise": "Bench Press",
+   "reps": 8,
+   "weightKg": 52.2
+  },
+  {
+   "durSec": 40.483,
+   "exercise": "Shoulder Press",
+   "reps": 8,
+   "weightKg": 52.2
+  },
+  {
+   "durSec": 46.428,
+   "exercise": "Unknown",
+   "reps": 3,
+   "weightKg": 61.2
+  },
+  {
+   "durSec": 40.546,
+   "exercise": "Triceps Extension",
+   "reps": 8,
+   "weightKg": 13.6
+  },
+  {
+   "durSec": 42.821,
+   "exercise": "Triceps Extension",
+   "reps": 8,
+   "weightKg": 13.6
+  },
+  {
+   "durSec": 38.824,
+   "exercise": "Triceps Extension",
+   "reps": 6,
+   "weightKg": 13.6
+  },
+  {
+   "durSec": 44.249,
+   "exercise": "Shoulder Press",
+   "reps": 7,
+   "weightKg": 13.6
+  },
+  {
+   "durSec": 33.088,
+   "exercise": "Curl",
+   "reps": 12,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 41.553,
+   "exercise": "Shoulder Press",
+   "reps": 10,
+   "weightKg": 13.6
+  },
+  {
+   "durSec": 43.026,
+   "exercise": "Curl",
+   "reps": 12,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 59.476,
+   "exercise": "Bench Press",
+   "reps": 10,
+   "weightKg": 13.6
+  },
+  {
+   "durSec": 35.782,
+   "exercise": "Curl",
+   "reps": 10,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 30.833,
+   "exercise": "Shoulder Press",
+   "reps": 8,
+   "weightKg": 20.4
+  },
+  {
+   "durSec": 27.63,
+   "exercise": "Curl",
+   "reps": 8,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 34.43,
+   "exercise": "Bench Press",
+   "reps": 10,
+   "weightKg": 20.4
+  },
+  {
+   "durSec": 41.267,
+   "exercise": "Curl",
+   "reps": 7,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 31.051,
+   "exercise": "Shoulder Press",
+   "reps": 10,
+   "weightKg": 20.4
+  },
+  {
+   "durSec": 42.323,
+   "exercise": "Curl",
+   "reps": 7,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 48.835,
+   "exercise": "Lateral Raise",
+   "reps": 10,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 31.69,
+   "exercise": "Lateral Raise",
+   "reps": 8,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 33.096,
+   "exercise": "Lateral Raise",
+   "reps": 10,
+   "weightKg": 9.1
+  },
+  {
+   "durSec": 38.213,
+   "exercise": "Bench Press",
+   "reps": 5,
+   "weightKg": 11.3
+  }
+ ]
+}

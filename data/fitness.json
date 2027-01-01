@@ -247,16 +247,16 @@
    "Marathon": 20001
   },
   "2027-01-01": {
-   "10K": 3854,
+   "10K": 3855,
    "5K": 1775,
    "Half": 8913,
-   "Marathon": 20001
+   "Marathon": 20004
   }
  },
  "trainingStatus": {
-  "acuteLoad": 37,
-  "acwr": 0.2,
-  "chronicLoad": 159,
+  "acuteLoad": 28,
+  "acwr": 0.1,
+  "chronicLoad": 150,
   "loadBalance": {
    "aerobicHigh": 131.06604,
    "aerobicHighTarget": [
@@ -277,7 +277,7 @@
   },
   "status": "STRAINED_3"
  },
- "updated": "2027-01-01T13:45",
+ "updated": "2027-01-01T22:20",
  "vo2": {
   "2026-09-20": 42.8,
   "2026-09-27": 42.7,

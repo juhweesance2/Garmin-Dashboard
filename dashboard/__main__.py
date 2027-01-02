@@ -32,7 +32,11 @@ def main():
     ap.add_argument("--today", help="YYYY-MM-DD override (testing)")
     ap.add_argument("--no-fetch", action="store_true", help="render from the existing cache only")
     ap.add_argument("--sample-nutrition", action="store_true", help="fill made-up food numbers (preview only, never committed)")
+    ap.add_argument("--sample-oura", type=int, nargs="?", const=24, metavar="NIGHTS",
+                    help="with --mock: add made-up Oura nights (default 24, the first 10 with the watch on too)")
     args = ap.parse_args()
+    if args.sample_oura and not args.mock:
+        ap.error("--sample-oura only works with --mock, so made-up nights never mix with real ones")
 
     # The Action runs in UTC; an evening Pacific run would otherwise see tomorrow's date.
     today = date.fromisoformat(args.today) if args.today else datetime.now(TZ).date()
@@ -56,6 +60,15 @@ def main():
         from .mock import sample_nutrition
         nutrition = sample_nutrition(today)
 
+    from . import oura
+    if args.mock:
+        from .mock import sample_oura
+        rings = sample_oura(cache, today, args.sample_oura) if args.sample_oura else {}
+    else:
+        rings = oura.load(args.data_dir) if args.no_fetch else oura.refresh(args.data_dir, today)
+        if not oura.data_allowed():
+            rings = {}
+
     days = cache.days(today - timedelta(days=180), today)
     acts = list(cache.activities().values())
     details = {}
@@ -72,7 +85,7 @@ def main():
     # Cronometer weigh-ins fill days Garmin has none for (Garmin wins on the same day)
     for d, w in (nutrition.get("weight") or {}).items():
         fitness.setdefault("weight", {}).setdefault(d, w)
-    ctx = Ctx(days, acts, details, fitness, manual, plan, today)
+    ctx = Ctx(days, acts, details, fitness, manual, plan, today, rings)
     ctx.nut = nutrition
     meta = {
         "version": VERSION, "mock": args.mock,

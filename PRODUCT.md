@@ -24,7 +24,7 @@ It reads real watch and food data against the owner's own written training plan.
 - **Training:** the week-by-week plan against what was done, the weekly check-in, and workout history.
 - **Progress:** goals, consistency, speed, strength, health trends, and food and weight.
 - Syncs are scheduled three times a day, in the morning, afternoon and evening Pacific time. GitHub can run them late, so the page shows how old its data is.
-- Runs and lifts come from the watch. Food totals and weigh-ins come from Cronometer. Notes, check-offs, moved workouts and check-in answers are entered on the page.
+- Runs and lifts come from the watch. Steps, sleep and recovery come from an Oura ring once it is connected; the watch is then worn only for workouts, and the two devices' readings are never mixed unconverted. Food totals and weigh-ins come from Cronometer. Notes, check-offs, moved workouts and check-in answers are entered on the page.
 
 ## Capabilities and Constraints
 

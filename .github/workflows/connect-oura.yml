@@ -1,0 +1,64 @@
+name: Connect Oura
+
+# Run this once to connect your Oura account, and again only if the dashboard says "Oura needs to be reconnected".
+#   1. Run it with the box empty. Its summary shows a link. Open the link on a computer and approve access.
+#   2. Your browser lands on a page that can't open (http://localhost/oura?code=...). That's expected.
+#      Copy that whole address, run this again right away, and paste the address into the box.
+# Needs the variable OURA_CLIENT_ID and the secret OURA_CLIENT_SECRET. Stops if the repository is public.
+on:
+  workflow_dispatch:
+    inputs:
+      address:
+        description: "Leave empty to get the approval link. Then paste the address your browser landed on."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write   # starts a sync once connected
+
+# Shares the sync's lock, so the sign-in is never renewed and replaced at the same moment.
+concurrency:
+  group: garmin-dashboard-update
+  cancel-in-progress: false
+
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OURA_CLIENT_ID: ${{ vars.OURA_CLIENT_ID }}
+      OURA_CLIENT_SECRET: ${{ secrets.OURA_CLIENT_SECRET }}
+      OURA_SCOPES: ${{ vars.OURA_SCOPES }}               # optional, only if Oura's portal lacks one of the usual four
+      OURA_REDIRECT_URI: ${{ vars.OURA_REDIRECT_URI }}   # optional, only if the portal turns down http://localhost/oura
+      HAS_ADDRESS: ${{ inputs.address != '' }}   # the address itself is read from the event file, so it never reaches the log
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests cryptography
+      - name: Check the setup
+        run: |
+          if [ -z "$OURA_CLIENT_ID" ] || [ -z "$OURA_CLIENT_SECRET" ]; then
+            echo "::error::Add the variable OURA_CLIENT_ID and the secret OURA_CLIENT_SECRET first (Settings, Secrets and variables, Actions)."; exit 1
+          fi
+          ok=$(gh api "repos/${{ github.repository }}" --jq '.private and (.has_pages | not)' || echo false)
+          echo "OURA_PRIVATE_OK=$ok" >> "$GITHUB_ENV"
+      - name: Show the approval link
+        if: env.HAS_ADDRESS == 'false'
+        run: |
+          link=$(python -m dashboard.oura link)
+          printf '### [Approve access on Oura](%s)\n\nAfter you approve, the browser shows a page that cannot open. Copy its whole address, then run **Connect Oura** again right away and paste the address into the box.\n' "$link" >> "$GITHUB_STEP_SUMMARY"
+      - name: Connect
+        if: env.HAS_ADDRESS == 'true'
+        run: python -m dashboard.oura connect
+      - name: Save the encrypted sign-in and start a sync
+        if: env.HAS_ADDRESS == 'true'
+        run: |
+          bash .github/save-oura-token.sh
+          gh workflow run update.yml --ref main
+          echo "### Oura is connected. A sync is starting, and your ring's numbers show in a few minutes." >> "$GITHUB_STEP_SUMMARY"

@@ -151,6 +151,44 @@ Where it shows: **Today** has a Food card (protein vs 150 g, calories, carb day)
 Sunday check-in: sleep, training, protein and weight score themselves; knee/tendon and energy are tapped in
 (saved to `manual_data.json` like notes). Days you didn't log are blank, not zero.
 
+## Oura: steps, sleep and recovery
+
+Oura covers the day and night, and the Garmin watch covers workouts. The sync won't touch Oura until this
+repository is private **and** GitHub Pages is off, because the numbers are saved in `data/oura.json`.
+
+Set it up once, on a computer:
+
+1. At [developer.ouraring.com](https://developer.ouraring.com), create an application. Use
+   `http://localhost/oura` as the redirect URI, exactly, and allow these scopes: `daily`, `spo2`, `heart_health`
+   and `stress`. If the portal doesn't offer one of them, allow the rest and add a repository variable
+   `OURA_SCOPES` that lists what you did allow, separated by spaces.
+2. In this repository, open **Settings → Secrets and variables → Actions**. On the **Variables** tab add
+   `OURA_CLIENT_ID`. On the **Secrets** tab add `OURA_CLIENT_SECRET`.
+3. Open **Actions → Connect Oura → Run workflow** and leave the box empty. Open the finished run and tap the
+   approval link in its summary.
+4. After you approve, the browser shows a page that can't open. That's expected. Copy its whole address, run
+   **Connect Oura** again right away, and paste the address into the box.
+
+After that every sync renews the sign-in by itself. It is stored encrypted in `data/oura_token.enc`. If the
+page says "Oura needs to be reconnected", repeat steps 3 and 4.
+
+`daily` covers sleep, activity, readiness and temperature. `spo2` is blood oxygen. `heart_health` is
+cardiovascular age and, as other apps have found, resilience. If Oura refuses one, only that measure stays empty.
+
+How the two devices are combined (`dashboard/devices.py`):
+
+- **Steps** come from Oura and are never added to Garmin's. If the ring was off during a run or walk, the watch's
+  steps for just those minutes are added. If the ring was off for 4 hours or more, the higher count is used.
+- **Resting HR and HRV** read differently on each device. After 7 nights wearing both, the usual difference is
+  used to convert older watch nights and the resting HR goal. `goals.json` stays in watch terms.
+- **Where a number came from** is shown beside it: Oura, Garmin, or Oura + Garmin when both contributed.
+- **Your normal HRV range** on Oura appears after 14 nights.
+- **Intensity minutes** come from the watch, so they count only the time you wear it.
+- **Body Battery, floors and Garmin's stress score** aren't shown on days the watch wasn't worn overnight.
+
+Preview with made-up nights: `python -m dashboard --mock --sample-oura --data-dir /tmp/mock --out preview.html`.
+Tests: `python -m unittest discover tests`.
+
 ## Sync schedule and Sync now
 
 `update.yml` runs about 8:30 AM, 2:00 PM and 8:00 PM Pacific, each with a backup slot ~80 minutes
